@@ -91,8 +91,8 @@ func assessmentDefs() []assessmentDef {
 			},
 		},
 		{
-			// E-R: intentos entregados en revisión. Sin respuesta corta (el docente no
-			// puede puntuarla).
+			// E-R: intentos entregados en revisión. Sin respuesta corta: se sembró así
+			// cuando el docente aún no podía puntuarla (desde la HU-KMP.8 ya puede).
 			ID: AssessmentReviewID, SubjectID: SubjectLanguageID, Title: "Comprensión lectora: la fábula",
 			Description: "Lectura de «La cigarra y la hormiga».", Status: "published", Purpose: "exam",
 			MaxAttempts: &one, CreatedDays: -9, Offering: ptr(OfferingLanguageID), AssignDays: -5,
