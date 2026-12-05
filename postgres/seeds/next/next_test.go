@@ -222,6 +222,7 @@ func TestValidateNamesTheBrokenRow(t *testing.T) {
 			if !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("Validate error = %q, want it to contain %q", err, tc.want)
 			}
+			t.Logf("rojo, como debe: %v", err)
 		})
 	}
 }
