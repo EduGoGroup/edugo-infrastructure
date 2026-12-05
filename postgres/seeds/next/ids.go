@@ -1,0 +1,101 @@
+package next
+
+import (
+	"fmt"
+
+	"github.com/google/uuid"
+)
+
+// Ids del contrato: rango propio del paquete, 5eed00DD-…, partido por dominio.
+// No coinciden con los de system/ a propósito: la línea nueva no hereda nada.
+const (
+	RoleSuperAdminID = "5eed0001-0000-0000-0000-000000000001"
+	RoleTeacherID    = "5eed0001-0000-0000-0000-000000000002"
+	RoleStudentID    = "5eed0001-0000-0000-0000-000000000003"
+
+	ResourceAcademicID      = "5eed0002-0000-0000-0000-000000000001"
+	ResourceAnnouncementsID = "5eed0002-0000-0000-0000-000000000002"
+
+	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
+	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
+	PermAnnouncementsUpdateID = "5eed0003-0000-0000-0000-000000000003"
+	PermAnnouncementsDeleteID = "5eed0003-0000-0000-0000-000000000004"
+
+	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
+	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
+
+	ScreenAnnouncementsListID = "5eed0006-0000-0000-0000-000000000001"
+	ScreenAnnouncementFormID  = "5eed0006-0000-0000-0000-000000000002"
+
+	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
+	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
+
+	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
+	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
+)
+
+// Dominio de los ids derivados (los de iam.role_grants).
+const domRoleGrant = 0x0004
+
+// Ids de las tres cuentas: son el `sub` de identity-core. El canje busca al
+// usuario por ese id (FindByID(identity.Subject)), así que sembrar otro deja la
+// cuenta sin entrar.
+const (
+	SuperUserID   = "00000000-0000-0000-0000-000000000001"
+	TeacherUserID = "00000000-0000-0000-0000-000000000005"
+	StudentUserID = "00000000-0000-0000-0000-000000000009"
+
+	SuperEmail   = "super@edugo.test"
+	TeacherEmail = "prof.martinez@edugo.test"
+	StudentEmail = "est.sofia@edugo.test"
+)
+
+// Ids del mundo: los de playground_v2/base, a propósito. Los fixtures del
+// cliente, los textos de sus pruebas y los criterios del MVP-01 los nombran. El
+// único que base no trae es AnnouncementOtherAuthorID, que nace con la línea.
+const (
+	SchoolSanIgnacioID = "b1000000-0000-0000-0000-000000000001"
+	SchoolAcademyID    = "b3000000-0000-0000-0000-000000000003"
+
+	UnitSanIgnacioRootID = "ac000000-0000-0000-0000-000000000001"
+	UnitFifthAID         = "ac000000-0000-0000-0000-000000000003"
+	UnitAcademyRootID    = "ac000000-0000-0000-0000-000000000012"
+	UnitClassMondayID    = "ac000000-0000-0000-0000-000000000014"
+
+	PeriodSanIgnacioID = "ff000000-0000-0000-0000-000000000001"
+	PeriodAcademyID    = "ff000000-0000-0000-0000-000000000005"
+
+	SubjectMathID  = "dd000000-0000-0000-0000-000000000001"
+	OfferingMathID = "c5000000-0000-0000-0000-000000000001"
+
+	MembershipStudentFifthAID      = "bb000000-0000-0000-0000-000000000003"
+	MembershipTeacherFifthAID      = "bb000000-0000-0000-0000-000000000008"
+	MembershipTeacherClassMondayID = "bb000000-0000-0000-0000-000000000009"
+
+	UserRoleSuperID          = "cc000000-0000-0000-0000-000000000001"
+	UserRoleTeacherIgnacioID = "cc000000-0000-0000-0000-000000000006"
+	UserRoleTeacherAcademyID = "cc000000-0000-0000-0000-000000000007"
+	UserRoleStudentIgnacioID = "cc000000-0000-0000-0000-000000000012"
+
+	// AnnouncementMathTestID es el anuncio propio del docente que espera
+	// `cargo xtask field-data`. AnnouncementOtherAuthorID es el de otra autora
+	// (super@edugo.test), para el 403 de autoría del formulario.
+	AnnouncementMathTestID    = "a3000000-0000-0000-0000-000000000002"
+	AnnouncementOtherAuthorID = "a3000000-0000-0000-0000-000000000003"
+)
+
+// id convierte un literal de este fichero a uuid.UUID. Un literal malformado
+// queda como uuid.Nil, y Validate lo rechaza con el nombre de la fila antes de
+// escribir nada: el seed no entra en pánico.
+func id(s string) uuid.UUID {
+	parsed, err := uuid.Parse(s)
+	if err != nil {
+		return uuid.Nil
+	}
+	return parsed
+}
+
+// derivedID arma un id del rango del paquete para el dominio y el ordinal dados.
+func derivedID(domain, n int) uuid.UUID {
+	return id(fmt.Sprintf("5eed%04x-0000-0000-0000-%012d", domain, n))
+}

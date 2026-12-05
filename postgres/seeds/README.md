@@ -19,7 +19,19 @@ playground_v2/         — ÚNICO mundo de datos (fotos inmutables, componibles)
   common/              (helpers compartidos Seed*)
 
 e2e/                   — Framework Fase C de fixtures compositivas + scenarios
+
+next/                  — LÍNEA NUEVA (R-091): contrato y mundo juntos, para la base edugo_next. NO entra al hash.
+  next.go              (SeedVersion, Apply, Validate)
+  ids.go               (los ids literales del contrato y del mundo)
+  contract.go          (roles, permisos, grants, recursos, tipos de invitación)
+  screens.go           (plantillas, instancias SDUI, resource_screens)
+  world.go             (2 escuelas, 3 usuarios @edugo.test, 2 anuncios)
 ```
+
+> **Dos líneas de seed (AR-02.2, 2026-12-04):** una base lleva `system` + `playground_v2` (la de hoy) o
+> `next` (la nueva), nunca las dos. `next` se siembra con `make docker-recreate-next` (migrador
+> `-seed-line=next`) en la base `edugo_next`, y crece con cada MVP: cada fila entra con la ficha que la usa.
+> La de hoy no se toca. Reglas en `CLAUDE.md`.
 
 > **MP-09 (2026-06-14):** se eliminaron `seeds/demo/` y `seeds/playground/` (v1). El default de
 > `docker-recreate`/`cloud-migrate` es ahora `system` + `playground_v2/base`. Para un fixture autónomo:
@@ -50,6 +62,9 @@ make docker-playground-v2 P=mp10_material
 # identidad y luego se aplica playground_v2.ApplyOnTop. Pedirlos por el migrador
 # sobre una BD recién recreada falla listando los usuarios ausentes.
 
+# Recrear la base edugo_next con la línea nueva (no toca la base edugo)
+make docker-recreate-next
+
 # Aplicar hasta una capa específica del contrato
 make docker-seed-layer LAYER=l4
 
@@ -74,5 +89,7 @@ Al modificar un seed del **contrato** (`system/`):
 2. Incrementar `SchemaVersion` en `../migrations/version.go` si el cambio altera `ComputeFilesHash()` o cierra una fase del rebuild.
 
 Los fixtures de `playground_v2/` (incl. `base`) **no entran al hash** → no exigen bump.
+
+La línea `next/` tampoco entra al hash: lleva su `seedVersion` en `next/next.go`, que se sube al añadir filas, y `SeedVersion()` le añade la huella del contenido.
 
 Ver reglas completas en `CLAUDE.md`.
