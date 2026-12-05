@@ -239,7 +239,8 @@ func TestSeedVersionIsSet(t *testing.T) {
 // lineContentHash es la huella de las filas de la línea para pinnedSeedVersion.
 // La versión entra en el hash de la fila de versión; el contenido, no. Esta
 // prueba los ata: quien cambia una fila sube seedVersion y pone aquí la huella
-// nueva, o una base ya sembrada se daría por al día con filas viejas.
+// nueva, o una base ya sembrada se daría por al día con filas viejas. La
+// huella también se mueve si alguien añade un campo a una entidad compartida.
 const (
 	pinnedSeedVersion = "0.1.0"
 	lineContentHash   = "a4af3634a354fd076f0ee9abfb96a5fa191968a93e94b65d9acfa6b3870b20cf"
