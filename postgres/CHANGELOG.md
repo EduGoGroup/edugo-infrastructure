@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.35] - 2026-12-05
+
 AR-02.2 (MVP-02, fase 2): la línea nueva de seed, `next`. **Sin DDL, sin tocar `system/` ni
 `playground_v2/`**; `SchemaVersion` y `ComputeFilesHash()` no cambian. Tag previsto: `postgres/v0.900.35`.
 
