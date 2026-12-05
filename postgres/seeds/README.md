@@ -90,6 +90,6 @@ Al modificar un seed del **contrato** (`system/`):
 
 Los fixtures de `playground_v2/` (incl. `base`) **no entran al hash** → no exigen bump.
 
-La línea `next/` tampoco entra al hash: lleva su `seedVersion` en `next/next.go`, que se sube al añadir filas.
+La línea `next/` tampoco entra al hash: lleva su `seedVersion` en `next/next.go`, que se sube al añadir filas, y `SeedVersion()` le añade la huella del contenido.
 
 Ver reglas completas en `CLAUDE.md`.

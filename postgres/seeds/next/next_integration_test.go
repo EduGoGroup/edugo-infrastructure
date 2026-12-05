@@ -10,8 +10,10 @@ import (
 	"os"
 	"testing"
 
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/migrations"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/next"
+	"github.com/google/uuid"
 	_ "github.com/lib/pq"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
@@ -192,6 +194,27 @@ func startLineDB(tb testing.TB) *gorm.DB {
 		tb.Fatalf("next integration: gorm.Open: %v", err)
 	}
 	return gdb
+}
+
+// TestInsertDoesNotSwallowAnotherUniqueKey: el conflicto que insert ignora es
+// solo el del id. Un usuario con otro id y un email ya sembrado es un error,
+// no una fila que se pierde en silencio.
+func TestInsertDoesNotSwallowAnotherUniqueKey(t *testing.T) {
+	gdb := startLineDB(t)
+
+	clash := next.BuildWorld().Users[0]
+	clash.ID = uuid.MustParse("5eed00ff-0000-0000-0000-000000000001")
+	if err := next.InsertUsersForTest(gdb, []entities.User{clash}); err == nil {
+		t.Fatal("insert swallowed a clash on the email unique key")
+	} else {
+		t.Logf("rojo, como debe: %v", err)
+	}
+
+	same := next.BuildWorld().Users[0]
+	if err := next.InsertUsersForTest(gdb, []entities.User{same}); err != nil {
+		t.Fatalf("insert of a row that already exists by id: %v", err)
+	}
+	expectInt(t, gdb, int64(len(next.BuildWorld().Users)), "SELECT count(*) FROM auth.users")
 }
 
 func expectInt(t *testing.T, gdb *gorm.DB, want int64, query string, args ...any) {

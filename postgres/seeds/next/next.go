@@ -29,6 +29,8 @@
 package next
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -38,14 +40,38 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-// seedVersion es la versión semántica del contenido de la línea. Se sube en
-// cada cambio de una fila: entra en el hash de la fila de versión.
+// seedVersion es la versión semántica de la línea, para quien la lee. Se sube
+// al añadir o cambiar filas.
 //
 // 0.1.0 (2026-12-04, AR-02.2): nace con la rodaja del MVP-01.
 const seedVersion = "0.1.0"
 
-// SeedVersion devuelve la versión del contenido de la línea.
-func SeedVersion() string { return seedVersion }
+// SeedVersion devuelve la versión de la línea seguida de la huella de sus
+// filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
+// versión: la huella sale del contenido, así que una fila cambiada mueve ese
+// hash aunque nadie se acuerde de subir seedVersion.
+func SeedVersion() string {
+	return seedVersion + "+" + fingerprint(BuildContract(), BuildWorld())
+}
+
+// unhashable es la huella de un contenido que no se pudo serializar. No debe
+// salir nunca (las entidades son datos planos); una prueba lo afirma.
+const unhashable = "unhashable"
+
+// fingerprint resume las filas de la línea en 12 hex. También se mueve si una
+// entidad compartida gana un campo: la base pasa a «desactualizada», que es el
+// lado seguro.
+func fingerprint(c Contract, w World) string {
+	raw, err := json.Marshal(struct {
+		Contract Contract
+		World    World
+	}{c, w})
+	if err != nil {
+		return unhashable
+	}
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:])[:12]
+}
 
 // Apply siembra la línea en una transacción: primero el contrato, luego el
 // mundo. Valida antes de escribir, así que un contrato incoherente no llega a la
@@ -267,6 +293,9 @@ func duplicateID(c Contract, w World) error {
 	seen := map[uuid.UUID]string{}
 	for kind, ids := range groups {
 		for _, v := range ids {
+			if v == uuid.Nil {
+				return fmt.Errorf("%s con id nulo: un literal de ids.go está malformado", kind)
+			}
 			if prev, ok := seen[v]; ok {
 				return fmt.Errorf("id repetido %s (%s y %s)", v, prev, kind)
 			}

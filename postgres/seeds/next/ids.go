@@ -84,11 +84,18 @@ const (
 	AnnouncementOtherAuthorID = "a3000000-0000-0000-0000-000000000003"
 )
 
-// id convierte un literal de este fichero a uuid.UUID; un literal malformado es
-// un bug del seed, no un error recuperable.
-func id(s string) uuid.UUID { return uuid.MustParse(s) }
+// id convierte un literal de este fichero a uuid.UUID. Un literal malformado
+// queda como uuid.Nil, y Validate lo rechaza con el nombre de la fila antes de
+// escribir nada: el seed no entra en pánico.
+func id(s string) uuid.UUID {
+	parsed, err := uuid.Parse(s)
+	if err != nil {
+		return uuid.Nil
+	}
+	return parsed
+}
 
 // derivedID arma un id del rango del paquete para el dominio y el ordinal dados.
 func derivedID(domain, n int) uuid.UUID {
-	return uuid.MustParse(fmt.Sprintf("5eed%04x-0000-0000-0000-%012d", domain, n))
+	return id(fmt.Sprintf("5eed%04x-0000-0000-0000-%012d", domain, n))
 }

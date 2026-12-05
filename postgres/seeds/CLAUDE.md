@@ -65,9 +65,9 @@ Una base lleva **una línea o la otra**, nunca las dos:
 **Cómo crece**: cada fila entra con la ficha (HU o arranque) que la usa. Nada «por si acaso»: un rol, un
 permiso o una pantalla que ninguna ruta de la tabla de la ficha use no se copia. Al añadir filas:
 
-1. Añádelas al `Contract` o al `World`, sube `seedVersion` en `next.go` y fija la versión y la huella nuevas
-   (`pinnedSeedVersion`, `lineContentHash`) en `next_test.go`: `TestSeedVersionMovesWithTheContent` falla y
-   dice la huella que toca.
+1. Añádelas al `Contract` o al `World` y sube `seedVersion` en `next.go` (es para quien lo lee). El hash de la
+   fila de versión no depende de acordarse: `SeedVersion()` lleva detrás la huella de las filas
+   (`0.1.0+<12 hex>`), que se calcula del contenido.
 2. `Validate` debe seguir pasando: cada grant apunta a un permiso del contrato, cada pantalla lleva
    `rendering`, `api_base_path` y un permiso del contrato, cada landing es una pantalla de la línea.
 3. Sube los conteos de `next_integration_test.go` (`lineRowCounts`): la prueba afirma el número exacto de

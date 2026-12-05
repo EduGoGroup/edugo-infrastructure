@@ -22,7 +22,7 @@ AR-02.2 (MVP-02, fase 2): la línea nueva de seed, `next`. **Sin DDL, sin tocar 
   `system.ApplySystem` y `playground_v2`, y llama a `next.Apply`. Se valida antes de borrar los esquemas:
   `next` con `PlaygroundV2` o `SeedUpToLayer`, o una línea desconocida, es un error y la base no se toca.
 - **`ExpectedContentHashForLine(line)`**: el hash de la fila de versión de una base `next` mezcla el de las
-  migraciones con `next.SeedVersion()`, así que un `Status` sin línea la da por desactualizada. El hash de la
+  migraciones con `next.SeedVersion()` (la versión más la huella de las filas, calculada del contenido), así que un `Status` sin línea la da por desactualizada. El hash de la
   línea de hoy (`ExpectedContentHash()`) es el mismo de antes.
 - Pruebas: `seeds/next/next_test.go` (puras), `seeds/next/next_integration_test.go` y
   `migrations/migrate_next_integration_test.go` (Postgres real).
