@@ -1,0 +1,297 @@
+// Package next es la línea nueva de seed de EduGo (MVP-02, R-091): un seed
+// mínimo que crece con cada MVP. Lleva juntos su contrato (roles, permisos,
+// grants, recursos del menú, plantillas e instancias de pantalla) y su mundo
+// (escuelas, aulas, usuarios, anuncios), y sustituye a system/ y a
+// playground_v2/ en la base que lo usa: una base lleva una línea o la otra.
+//
+// Hoy trae solo la rodaja del MVP-01: la entrada, el menú, `announcements-list`
+// y `announcement-form`; los roles teacher, student y super_admin; y las cuentas
+// prof.martinez@edugo.test y est.sofia@edugo.test (más super@edugo.test, que
+// solo firma un anuncio).
+//
+// Reglas de la línea:
+//   - Una fila entra con la ficha de la historia que la usa. Ningún rol,
+//     permiso, recurso ni pantalla «por si acaso».
+//   - Cada fila tiene una prueba que la cruza con quien la usa: Validate aquí, y
+//     la tabla ruta por permiso por rol en edugo-dev-environment
+//     (test/integration/next_line_routes).
+//   - El seed manda y el cliente no suple: lo que una pantalla necesita para
+//     pintarse (la paginación, la clave de los ítems) viaja en su slot_data.
+//   - No importa nada de system/ ni de playground_v2/. Las tablas y las
+//     entidades son las mismas; los ids del contrato son propios (ids.go).
+//   - Queda fuera de seeds.ComputeFilesHash(): cambiarlo no toca el hash del
+//     contrato de hoy. La fila de versión de una base de esta línea guarda un
+//     hash propio (migrations.ExpectedContentHashForLine), que sí depende de
+//     SeedVersion().
+//
+// Se aplica con migrations.Migrate y MigrateOptions.SeedLine = "next" (el flag
+// -seed-line=next del migrador), siempre sobre una base recién recreada.
+package next
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
+// seedVersion es la versión semántica del contenido de la línea. Se sube en
+// cada cambio de una fila: entra en el hash de la fila de versión.
+//
+// 0.1.0 (2026-12-04, AR-02.2): nace con la rodaja del MVP-01.
+const seedVersion = "0.1.0"
+
+// SeedVersion devuelve la versión del contenido de la línea.
+func SeedVersion() string { return seedVersion }
+
+// Apply siembra la línea en una transacción: primero el contrato, luego el
+// mundo. Valida antes de escribir, así que un contrato incoherente no llega a la
+// base. Es re-ejecutable (OnConflict DoNothing por clave primaria), pero no
+// actualiza una fila que ya existe: para eso se recrea la base.
+func Apply(gdb *gorm.DB) error {
+	c, w := BuildContract(), BuildWorld()
+	if err := Validate(c, w); err != nil {
+		return fmt.Errorf("seeds/next: %w", err)
+	}
+	return gdb.Transaction(func(tx *gorm.DB) error {
+		if err := writeContract(tx, c); err != nil {
+			return fmt.Errorf("seeds/next: contrato: %w", err)
+		}
+		if err := writeWorld(tx, w); err != nil {
+			return fmt.Errorf("seeds/next: mundo: %w", err)
+		}
+		return nil
+	})
+}
+
+// insert crea las filas ignorando las que ya existen por su clave primaria. Va
+// fila a fila para que corran los hooks de la entidad (el scope_pattern de
+// user_roles).
+func insert[T any](tx *gorm.DB, rows []T) error {
+	for i := range rows {
+		if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&rows[i]).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// requiredSlotKeys son las claves que toda instancia de la línea lleva en su
+// slot_data: la vía de la pantalla (R-092, P4) y la ruta base de su API, que se
+// escribe siempre explícita (si falta, la plataforma la deriva del permiso: la
+// causa de la deuda 252).
+var requiredSlotKeys = []string{"rendering", "api_base_path"}
+
+// Validate cruza el contrato con el mundo, sin base. Devuelve el primer fallo
+// con el nombre de la fila que lo causa:
+//   - cada grant apunta a una clave de permiso del contrato; solo super_admin
+//     lleva el comodín;
+//   - cada pantalla tiene su permiso (y está en el contrato), su plantilla y las
+//     claves de requiredSlotKeys en un slot_data que es un objeto JSON; y el
+//     permiso de cada acción que hereda de la plantilla (slot.permission) está
+//     en el contrato;
+//   - cada landing de un rol es una pantalla del contrato o NULL;
+//   - cada pantalla por recurso apunta a un recurso y a una pantalla que existen;
+//   - cada membresía y cada rol de usuario apuntan a un tipo de invitación, un
+//     rol y un usuario que existen;
+//   - no hay ids repetidos.
+func Validate(c Contract, w World) error {
+	permissions := map[string]bool{}
+	for _, p := range c.Permissions {
+		permissions[p.Name] = true
+	}
+	roleNames := map[uuid.UUID]string{}
+	for _, r := range c.Roles {
+		roleNames[r.ID] = r.Name
+	}
+	templates := map[uuid.UUID][]string{}
+	for _, t := range c.Templates {
+		actions, err := templateActionPermissions(t.Definition)
+		if err != nil {
+			return fmt.Errorf("plantilla %q: %w", t.Name, err)
+		}
+		templates[t.ID] = actions
+	}
+	screens := map[string]bool{}
+	for _, s := range c.Screens {
+		screens[s.ScreenKey] = true
+	}
+
+	for _, g := range c.Grants {
+		role, ok := roleNames[g.RoleID]
+		if !ok {
+			return fmt.Errorf("grant %q: su rol %s no está en el contrato", g.Pattern, g.RoleID)
+		}
+		if g.Pattern == GrantAll {
+			if role != RoleSuperAdmin {
+				return fmt.Errorf("grant %q del rol %q: el comodín es solo de %q", g.Pattern, role, RoleSuperAdmin)
+			}
+			continue
+		}
+		if !permissions[g.Pattern] {
+			return fmt.Errorf("grant %q del rol %q: la clave no es un permiso del contrato", g.Pattern, role)
+		}
+	}
+
+	for _, s := range c.Screens {
+		if s.RequiredPermission == nil || *s.RequiredPermission == "" {
+			return fmt.Errorf("pantalla %q: sin permiso (slot.permission)", s.ScreenKey)
+		}
+		if !permissions[*s.RequiredPermission] {
+			return fmt.Errorf("pantalla %q: su permiso %q no es un permiso del contrato", s.ScreenKey, *s.RequiredPermission)
+		}
+		actions, ok := templates[s.TemplateID]
+		if !ok {
+			return fmt.Errorf("pantalla %q: su plantilla %s no está en el contrato", s.ScreenKey, s.TemplateID)
+		}
+		// slot.permission (ADR 0003): el permiso de cada acción, ya con
+		// `$resource$` expandido como lo hace la plataforma.
+		resource := *s.RequiredPermission
+		if i := strings.LastIndex(resource, "."); i > 0 {
+			resource = resource[:i]
+		}
+		for _, action := range actions {
+			permission := strings.ReplaceAll(action, "$resource$", resource)
+			if !permissions[permission] {
+				return fmt.Errorf("pantalla %q: el permiso %q de una acción (slot.permission) no es un permiso del contrato", s.ScreenKey, permission)
+			}
+		}
+		var slot map[string]json.RawMessage
+		if err := json.Unmarshal(s.SlotData, &slot); err != nil {
+			return fmt.Errorf("pantalla %q: slot_data no es un objeto JSON: %w", s.ScreenKey, err)
+		}
+		for _, key := range requiredSlotKeys {
+			if _, ok := slot[key]; !ok {
+				return fmt.Errorf("pantalla %q: a su slot_data le falta %q", s.ScreenKey, key)
+			}
+		}
+	}
+
+	for _, r := range c.Roles {
+		if r.LandingScreenKey != nil && !screens[*r.LandingScreenKey] {
+			return fmt.Errorf("rol %q: su landing %q no es una pantalla del contrato", r.Name, *r.LandingScreenKey)
+		}
+	}
+
+	resources := map[uuid.UUID]string{}
+	for _, r := range c.Resources {
+		resources[r.ID] = r.Key
+	}
+	for _, r := range c.Resources {
+		if r.ParentID != nil {
+			if _, ok := resources[*r.ParentID]; !ok {
+				return fmt.Errorf("recurso %q: su padre %s no está en el contrato", r.Key, *r.ParentID)
+			}
+		}
+	}
+	for _, p := range c.Permissions {
+		if _, ok := resources[p.ResourceID]; !ok {
+			return fmt.Errorf("permiso %q: su recurso %s no está en el contrato", p.Name, p.ResourceID)
+		}
+	}
+	for _, rs := range c.ResourceScreens {
+		if key, ok := resources[rs.ResourceID]; !ok || key != rs.ResourceKey {
+			return fmt.Errorf("pantalla por recurso %q/%q: el recurso no está en el contrato", rs.ResourceKey, rs.ScreenKey)
+		}
+		if !screens[rs.ScreenKey] {
+			return fmt.Errorf("pantalla por recurso %q/%q: la pantalla no está en el contrato", rs.ResourceKey, rs.ScreenKey)
+		}
+	}
+
+	invitationTypes := map[uuid.UUID]bool{}
+	for _, t := range c.InvitationTypes {
+		invitationTypes[t.ID] = true
+	}
+	users := map[uuid.UUID]string{}
+	for _, u := range w.Users {
+		users[u.ID] = u.Email
+	}
+	for _, m := range w.Memberships {
+		if !invitationTypes[m.InvitationTypeID] {
+			return fmt.Errorf("membresía %s: su tipo de invitación %s no está en el contrato", m.ID, m.InvitationTypeID)
+		}
+		if _, ok := users[m.UserID]; !ok {
+			return fmt.Errorf("membresía %s: su usuario %s no está en el mundo", m.ID, m.UserID)
+		}
+	}
+	for _, ur := range w.UserRoles {
+		if _, ok := roleNames[ur.RoleID]; !ok {
+			return fmt.Errorf("rol de usuario %s: su rol %s no está en el contrato", ur.ID, ur.RoleID)
+		}
+		if _, ok := users[ur.UserID]; !ok {
+			return fmt.Errorf("rol de usuario %s: su usuario %s no está en el mundo", ur.ID, ur.UserID)
+		}
+	}
+	for _, a := range w.Announcements {
+		if _, ok := users[a.AuthorID]; !ok {
+			return fmt.Errorf("anuncio %q: su autor %s no está en el mundo", a.Title, a.AuthorID)
+		}
+	}
+
+	return duplicateID(c, w)
+}
+
+// duplicateID devuelve un error si un id aparece dos veces entre el contrato y
+// el mundo.
+func duplicateID(c Contract, w World) error {
+	groups := w.worldIDs()
+	for _, r := range c.Roles {
+		groups["role"] = append(groups["role"], r.ID)
+	}
+	for _, r := range c.Resources {
+		groups["resource"] = append(groups["resource"], r.ID)
+	}
+	for _, r := range c.Permissions {
+		groups["permission"] = append(groups["permission"], r.ID)
+	}
+	for _, r := range c.Grants {
+		groups["grant"] = append(groups["grant"], r.ID)
+	}
+	for _, r := range c.InvitationTypes {
+		groups["invitation_type"] = append(groups["invitation_type"], r.ID)
+	}
+	for _, r := range c.Templates {
+		groups["template"] = append(groups["template"], r.ID)
+	}
+	for _, r := range c.Screens {
+		groups["screen"] = append(groups["screen"], r.ID)
+	}
+	for _, r := range c.ResourceScreens {
+		groups["resource_screen"] = append(groups["resource_screen"], r.ID)
+	}
+	seen := map[uuid.UUID]string{}
+	for kind, ids := range groups {
+		for _, v := range ids {
+			if prev, ok := seen[v]; ok {
+				return fmt.Errorf("id repetido %s (%s y %s)", v, prev, kind)
+			}
+			seen[v] = kind
+		}
+	}
+	return nil
+}
+
+// templateActionPermissions devuelve el permiso de cada default_action de una
+// plantilla, con el marcador `$resource$` sin expandir.
+func templateActionPermissions(definition json.RawMessage) ([]string, error) {
+	var parsed struct {
+		DefaultActions []struct {
+			ID         string `json:"id"`
+			Permission string `json:"permission"`
+		} `json:"default_actions"`
+	}
+	if err := json.Unmarshal(definition, &parsed); err != nil {
+		return nil, fmt.Errorf("definition no es un objeto JSON: %w", err)
+	}
+	out := make([]string, 0, len(parsed.DefaultActions))
+	for _, a := range parsed.DefaultActions {
+		if a.Permission == "" {
+			return nil, fmt.Errorf("la acción %q no declara permiso", a.ID)
+		}
+		out = append(out, a.Permission)
+	}
+	return out, nil
+}

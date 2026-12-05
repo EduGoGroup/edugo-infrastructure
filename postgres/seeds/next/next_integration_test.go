@@ -1,0 +1,206 @@
+//go:build integration
+// +build integration
+
+package next_test
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"os"
+	"testing"
+
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/migrations"
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/next"
+	_ "github.com/lib/pq"
+	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/wait"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+	gormlogger "gorm.io/gorm/logger"
+)
+
+// lineRowCounts es el número exacto de filas que la línea deja en cada tabla
+// que toca: las dos tablas del §2 de la ficha AR-02.2, ni una más.
+var lineRowCounts = map[string]int64{
+	"iam.roles":                  3,
+	"iam.permissions":            4,
+	"iam.role_grants":            5,
+	"iam.resources":              2,
+	"academic.invitation_types":  2,
+	"ui_config.screen_templates": 2,
+	"ui_config.screen_instances": 2,
+	"ui_config.resource_screens": 2,
+	"academic.schools":           2,
+	"academic.academic_units":    4,
+	"academic.academic_periods":  2,
+	"academic.subjects":          1,
+	"academic.subject_offerings": 1,
+	"auth.users":                 3,
+	"academic.memberships":       3,
+	"iam.user_roles":             4,
+	"academic.announcements":     2,
+}
+
+// systemOnlyTables son tablas que el seed de hoy llena y la línea nueva no toca.
+var systemOnlyTables = []string{
+	"academic.school_invitation_roles",
+	"academic.concept_types",
+	"academic.school_concepts",
+	"iam.user_grants",
+	"content.materials",
+	"assessment.assessment",
+}
+
+// TestApplyLeavesExactlyTheLine migra una base vacía con la línea nueva (el
+// esquema y, encima, next.Apply) y cuenta las filas tabla a tabla. Con eso
+// queda medido también el mínimo que exige cada clave foránea: si faltara una
+// fila, Apply habría fallado.
+func TestApplyLeavesExactlyTheLine(t *testing.T) {
+	gdb := startLineDB(t)
+
+	for table, want := range lineRowCounts {
+		expectInt(t, gdb, want, "SELECT count(*) FROM "+table)
+	}
+	for _, table := range systemOnlyTables {
+		expectInt(t, gdb, 0, "SELECT count(*) FROM "+table)
+	}
+
+	// Ningún rol fuera de los tres: no queda nada de system.
+	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.roles WHERE name NOT IN ('super_admin','teacher','student')`)
+	expectInt(t, gdb, 0, `SELECT count(*) FROM auth.users WHERE email NOT LIKE '%@edugo.test'`)
+
+	// Las cuentas llevan el `sub` de identity-core.
+	for email, id := range map[string]string{
+		next.SuperEmail:   next.SuperUserID,
+		next.TeacherEmail: next.TeacherUserID,
+		next.StudentEmail: next.StudentUserID,
+	} {
+		expectInt(t, gdb, 1, `SELECT count(*) FROM auth.users WHERE email = ? AND id = ?`, email, id)
+	}
+
+	// El docente, en dos escuelas; la estudiante, en una. Cada membresía tiene
+	// un rol aplicable en su escuela (el canje exige las dos cosas).
+	expectInt(t, gdb, 2, `SELECT count(DISTINCT m.school_id) FROM academic.memberships m
+		JOIN iam.user_roles ur ON ur.user_id = m.user_id AND ur.school_id = m.school_id
+		WHERE m.user_id = ? AND m.status = 'active'`, next.TeacherUserID)
+	expectInt(t, gdb, 1, `SELECT count(DISTINCT m.school_id) FROM academic.memberships m
+		JOIN iam.user_roles ur ON ur.user_id = m.user_id AND ur.school_id = m.school_id
+		WHERE m.user_id = ? AND m.status = 'active'`, next.StudentUserID)
+
+	// scope_pattern lo calcula el hook de la entidad.
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = '*'`, next.UserRoleSuperID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = ?`,
+		next.UserRoleTeacherIgnacioID, "school:"+next.SchoolSanIgnacioID)
+
+	// La estudiante no tiene grants ni landing; el docente aterriza en la lista.
+	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleStudentID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key IS NULL`, next.RoleStudentID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key = 'announcements-list'`, next.RoleTeacherID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = '*'`, next.RoleSuperAdminID)
+
+	// El menú: Académico › Anuncios, con sus dos pantallas.
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
+		WHERE c.key = 'announcements' AND p.key = 'academic' AND c.is_menu_visible AND p.is_menu_visible`)
+	expectInt(t, gdb, 2, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'announcements' AND is_active`)
+
+	// Las dos pantallas, con lo que el cliente necesita en su slot_data.
+	expectInt(t, gdb, 2, `SELECT count(*) FROM ui_config.screen_instances
+		WHERE slot_data->>'rendering' = 'sdui' AND slot_data->>'api_base_path' = '/api/v1/announcements'
+		AND slot_data->>'api_prefix' = 'platform' AND required_permission = 'academic.announcements.read'`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.screen_instances
+		WHERE screen_key = 'announcements-list' AND (slot_data->'pagination'->>'size')::int = 10
+		AND slot_data->>'items_key' = 'data' AND slot_data->>'total_key' = 'total'`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.screen_instances
+		WHERE screen_key = 'announcement-form' AND slot_data->>'item_path' = '/{id}'
+		AND jsonb_array_length(slot_data->'always_send') = 0`)
+
+	// Los dos anuncios: el propio del docente y el de otra autora.
+	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.announcements
+		WHERE id = ? AND author_id = ? AND academic_unit_id = ? AND scope = 'unit'`,
+		next.AnnouncementMathTestID, next.TeacherUserID, next.UnitFifthAID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.announcements WHERE id = ? AND author_id = ? AND title = ?`,
+		next.AnnouncementOtherAuthorID, next.SuperUserID, next.OtherAuthorAnnouncementTitle)
+}
+
+// TestApplyTwiceDoesNotDuplicate: Apply es re-ejecutable.
+func TestApplyTwiceDoesNotDuplicate(t *testing.T) {
+	gdb := startLineDB(t)
+	if err := next.Apply(gdb); err != nil {
+		t.Fatalf("second Apply: %v", err)
+	}
+	for table, want := range lineRowCounts {
+		expectInt(t, gdb, want, "SELECT count(*) FROM "+table)
+	}
+}
+
+// startLineDB arranca un Postgres efímero y lo migra con la línea nueva.
+func startLineDB(tb testing.TB) *gorm.DB {
+	tb.Helper()
+	if os.Getenv("ENABLE_INTEGRATION_TESTS") != "true" {
+		tb.Skip("Set ENABLE_INTEGRATION_TESTS=true to run integration tests")
+	}
+	ctx := context.Background()
+	container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
+		ContainerRequest: testcontainers.ContainerRequest{
+			Image:        "postgres:15-alpine",
+			ExposedPorts: []string{"5432/tcp"},
+			Env: map[string]string{
+				"POSTGRES_USER":     "test",
+				"POSTGRES_PASSWORD": "test",
+				"POSTGRES_DB":       "testdb",
+			},
+			WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
+		},
+		Started: true,
+	})
+	if err != nil {
+		tb.Fatalf("next integration: GenericContainer: %v", err)
+	}
+	tb.Cleanup(func() { _ = container.Terminate(ctx) })
+
+	host, err := container.Host(ctx)
+	if err != nil {
+		tb.Fatalf("next integration: Host: %v", err)
+	}
+	port, err := container.MappedPort(ctx, "5432")
+	if err != nil {
+		tb.Fatalf("next integration: MappedPort: %v", err)
+	}
+	sqlDB, err := sql.Open("postgres", fmt.Sprintf(
+		"host=%s port=%s user=test password=test dbname=testdb sslmode=disable", host, port.Port()))
+	if err != nil {
+		tb.Fatalf("next integration: sql.Open: %v", err)
+	}
+	if err := sqlDB.Ping(); err != nil {
+		tb.Fatalf("next integration: ping: %v", err)
+	}
+	tb.Cleanup(func() { _ = sqlDB.Close() })
+
+	if _, err := migrations.Migrate(sqlDB, migrations.MigrateOptions{
+		Force:    true,
+		DBUser:   "test",
+		SeedLine: migrations.SeedLineNext,
+	}); err != nil {
+		tb.Fatalf("next integration: Migrate: %v", err)
+	}
+
+	gdb, err := gorm.Open(postgres.New(postgres.Config{Conn: sqlDB}), &gorm.Config{
+		Logger: gormlogger.Default.LogMode(gormlogger.Silent),
+	})
+	if err != nil {
+		tb.Fatalf("next integration: gorm.Open: %v", err)
+	}
+	return gdb
+}
+
+func expectInt(t *testing.T, gdb *gorm.DB, want int64, query string, args ...any) {
+	t.Helper()
+	var got int64
+	if err := gdb.Raw(query, args...).Scan(&got).Error; err != nil {
+		t.Fatalf("%s: %v", query, err)
+	}
+	if got != want {
+		t.Errorf("got %d, want %d: %s %v", got, want, query, args)
+	}
+}
