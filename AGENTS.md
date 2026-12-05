@@ -56,6 +56,11 @@ Scripts en `scripts/`: `dev-setup.sh` (ambiente local), `seed-data.sh` (aplicar 
   `scripts/plan-b/demo-db-guard.sh`, en el repo raíz.
   Los 6 escenarios con usuarios son **on-top** (plan 053 T5.2): no crean usuarios; sus usuarios
   (`playground_v2.ScenarioUsers`) los crea la API y luego se llama a `playground_v2.ApplyOnTop`. `seeds/demo/` y `seeds/playground/` (v1) **fueron eliminados** (`playground_v2/demo/` es otra cosa).
+- **Dos líneas de seed (R-091, AR-02.2):** además de la de hoy existe `postgres/seeds/next/`, con su contrato
+  y su mundo juntos, para la base `edugo_next` (`make docker-recreate-next`, `migrator -seed-line=next`,
+  `MigrateOptions.SeedLine = "next"`). Una base lleva una línea o la otra. `next` no importa `system/` ni
+  `playground_v2/`, no entra en `ComputeFilesHash()` y crece con cada MVP: cada fila entra con la ficha que la
+  usa. La de hoy **no se toca**. Reglas en `postgres/seeds/CLAUDE.md`.
 - **Schemas separados, una sola BD**: Postgres está particionado por schemas de dominio; cada API declara
   su `search_path` (p.ej. identity `auth,iam,academic,audit,public`; learning `content,assessment,auth,public`).
   Las entities y migraciones aquí definen esos schemas.
