@@ -22,6 +22,7 @@ e2e/                   — Framework Fase C de fixtures compositivas + scenarios
 
 next/                  — LÍNEA NUEVA (R-091): contrato y mundo juntos, para la base edugo_next. NO entra al hash.
   next.go              (SeedVersion, Apply, Validate)
+  ids.go               (los ids literales del contrato y del mundo)
   contract.go          (roles, permisos, grants, recursos, tipos de invitación)
   screens.go           (plantillas, instancias SDUI, resource_screens)
   world.go             (2 escuelas, 3 usuarios @edugo.test, 2 anuncios)

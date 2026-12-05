@@ -67,12 +67,14 @@ func Apply(gdb *gorm.DB) error {
 	})
 }
 
-// insert crea las filas ignorando las que ya existen por su clave primaria. Va
+// insert crea las filas ignorando las que ya existen por su clave primaria. El
+// conflicto se limita al id: un choque por otra clave única (un email o un
+// grant repetidos) es un error, no una fila que se pierde en silencio. Va
 // fila a fila para que corran los hooks de la entidad (el scope_pattern de
 // user_roles).
 func insert[T any](tx *gorm.DB, rows []T) error {
 	for i := range rows {
-		if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&rows[i]).Error; err != nil {
+		if err := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "id"}}, DoNothing: true}).Create(&rows[i]).Error; err != nil {
 			return err
 		}
 	}

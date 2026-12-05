@@ -1,6 +1,8 @@
 package next
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"sort"
 	"strings"
@@ -231,5 +233,33 @@ func TestValidateNamesTheBrokenRow(t *testing.T) {
 func TestSeedVersionIsSet(t *testing.T) {
 	if SeedVersion() == "" {
 		t.Fatal("SeedVersion is empty")
+	}
+}
+
+// lineContentHash es la huella de las filas de la línea para pinnedSeedVersion.
+// La versión entra en el hash de la fila de versión; el contenido, no. Esta
+// prueba los ata: quien cambia una fila sube seedVersion y pone aquí la huella
+// nueva, o una base ya sembrada se daría por al día con filas viejas.
+const (
+	pinnedSeedVersion = "0.1.0"
+	lineContentHash   = "a4af3634a354fd076f0ee9abfb96a5fa191968a93e94b65d9acfa6b3870b20cf"
+)
+
+func TestSeedVersionMovesWithTheContent(t *testing.T) {
+	raw, err := json.Marshal(struct {
+		Contract Contract
+		World    World
+	}{BuildContract(), BuildWorld()})
+	if err != nil {
+		t.Fatalf("marshal the line: %v", err)
+	}
+	sum := sha256.Sum256(raw)
+	got := hex.EncodeToString(sum[:])
+
+	if got != lineContentHash {
+		t.Fatalf("the rows of the line changed (hash %s, pinned %s): bump seedVersion in next.go and pin the new hash and version here", got, lineContentHash)
+	}
+	if SeedVersion() != pinnedSeedVersion {
+		t.Fatalf("seedVersion is %q but the pinned content belongs to %q: pin both together", SeedVersion(), pinnedSeedVersion)
 	}
 }

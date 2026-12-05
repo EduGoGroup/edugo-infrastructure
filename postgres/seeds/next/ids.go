@@ -51,7 +51,8 @@ const (
 )
 
 // Ids del mundo: los de playground_v2/base, a propósito. Los fixtures del
-// cliente, los textos de sus pruebas y los criterios del MVP-01 los nombran.
+// cliente, los textos de sus pruebas y los criterios del MVP-01 los nombran. El
+// único que base no trae es AnnouncementOtherAuthorID, que nace con la línea.
 const (
 	SchoolSanIgnacioID = "b1000000-0000-0000-0000-000000000001"
 	SchoolAcademyID    = "b3000000-0000-0000-0000-000000000003"

@@ -15,8 +15,8 @@ AR-02.2 (MVP-02, fase 2): la línea nueva de seed, `next`. **Sin DDL, sin tocar 
   `edugo_next`. Tres roles (`super_admin`, `teacher`, `student`), los cuatro permisos de anuncios, los grants
   literales del docente (la estudiante, ninguno), los recursos `academic` y `announcements`, las plantillas
   `list-basic-v1` y `form-basic-v1`, las pantallas `announcements-list` y `announcement-form` con su
-  `slot_data` completo (`rendering`, `api_base_path`, paginación, `items_key`, `total_key`, `item_path`,
-  `always_send`), dos escuelas, cuatro unidades, tres usuarios y dos anuncios. `next.Validate` falla con el
+  `slot_data` completo (las dos, `rendering` y `api_base_path`; la lista, la paginación, `items_key` y
+  `total_key`; el formulario, `item_path` y `always_send`), dos escuelas, cuatro unidades, tres usuarios y dos anuncios. `next.Validate` falla con el
   nombre de la fila si un grant, una pantalla o un landing apuntan al vacío.
 - **`MigrateOptions.SeedLine`** (`""`/`current` = la de hoy; `next`): con `next`, `Migrate` salta
   `system.ApplySystem` y `playground_v2`, y llama a `next.Apply`. Se valida antes de borrar los esquemas:
