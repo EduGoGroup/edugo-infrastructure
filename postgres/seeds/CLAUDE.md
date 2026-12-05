@@ -13,6 +13,11 @@ Fuera del rebuild, cualquier cambio que altere el output de `ComputeFilesHash()`
 > — son fotos de datos, no contrato. Cambiar `base` u otro fixture v2 no exige bump de `SchemaVersion`.
 > Solo el contrato (`system/`) cuenta para el hash.
 
+> **Nota (AR-02.2, 2026-12-04):** `next/` tampoco entra en `ComputeFilesHash()` ni exige bump de
+> `SchemaVersion`. Lleva su propia versión (`next.SeedVersion()`), que entra en el hash de la fila de versión
+> **solo** cuando se migra con `SeedLine: "next"` (`migrations.ExpectedContentHashForLine`). El hash de la
+> línea de hoy no cambia.
+
 **Regla de e2e**: cualquier cambio bajo `e2e/framework/`, `e2e/fixtures/`, `e2e/scenarios/` o `e2e/exports/` también requiere bump — el framework forma parte del contrato que valida el migrator.
 
 ## Estructura
@@ -36,6 +41,41 @@ Fuera del rebuild, cualquier cambio que altere el output de `ComputeFilesHash()`
 > - **Eliminados:** `seeds/demo/` y `seeds/playground/` (v1). Ya no existen ni se invocan. Si ves
 >   referencias a ellos en docs viejas/journal, es historia. `playground_v2/demo/` es otra cosa: el
 >   fixture de la demo en KMP.
+
+### Dos líneas de seed (R-091, AR-02.2)
+
+Una base lleva **una línea o la otra**, nunca las dos:
+
+- **La de hoy**: `system/` + `playground_v2/` (lo de arriba). Es lo que siembran `make docker-recreate`,
+  `cloud-migrate` y los gates de integración. **No se toca** mientras dure el MVP-02.
+- **La nueva**: `next/`, con su contrato y su mundo juntos, en la base `edugo_next`
+  (`make docker-recreate-next`, `migrator -seed-line=next`, `MigrateOptions.SeedLine = "next"`). Con ella
+  `Migrate` salta `system.ApplySystem` y `playground_v2`, y llama a `next.Apply`.
+
+### next/ — La línea nueva (contrato y mundo, crece con cada MVP)
+
+| Fichero | Qué lleva |
+|---|---|
+| `next.go` | `SeedVersion()`, `Apply(db)` (valida y escribe en una transacción) y `Validate(contract, world)` |
+| `ids.go` | Los ids literales: los del contrato (rango `5eed00DD-…`) y los del mundo (los de `base`, a propósito) |
+| `contract.go` | Roles, permisos, grants, recursos del menú y tipos de invitación |
+| `screens.go` | Plantillas, instancias SDUI (con su `slot_data` completo) y `resource_screens` |
+| `world.go` | Escuelas, unidades, períodos, materia y oferta, usuarios, membresías, `user_roles` y anuncios |
+
+**Cómo crece**: cada fila entra con la ficha (HU o arranque) que la usa. Nada «por si acaso»: un rol, un
+permiso o una pantalla que ninguna ruta de la tabla de la ficha use no se copia. Al añadir filas:
+
+1. Añádelas al `Contract` o al `World` y sube `seedVersion` en `next.go` (es para quien lo lee). El hash de la
+   fila de versión no depende de acordarse: `SeedVersion()` lleva detrás la huella de las filas
+   (`0.1.0+<12 hex>`), que se calcula del contenido.
+2. `Validate` debe seguir pasando: cada grant apunta a un permiso del contrato, cada pantalla lleva
+   `rendering`, `api_base_path` y un permiso del contrato, cada landing es una pantalla de la línea.
+3. Sube los conteos de `next_integration_test.go` (`lineRowCounts`): la prueba afirma el número exacto de
+   filas por tabla, ni una más.
+4. Añade la ruta nueva a `routeTable` en `edugo-dev-environment/test/integration/next_line_routes/`.
+
+**Lo que no hace**: no importa `system/` ni `playground_v2/` (tampoco `playground_v2/common`, que arrastra
+`system/l4`). Los usuarios no llevan credencial: entran por identity-core, igual que los de `base`.
 
 ### system/ — Datos del sistema (SIEMPRE se aplican)
 

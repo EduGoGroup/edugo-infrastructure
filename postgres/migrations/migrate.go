@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	postgresSeeds "github.com/EduGoGroup/edugo-infrastructure/postgres/seeds"
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/next"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/playground_v2"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/system"
 )
@@ -16,6 +17,33 @@ type MigrateOptions struct {
 	SeedUpToLayer string // Aplicar system seed hasta esta capa (vacío = todas)
 	PlaygroundV2  string // Si se setea, aplica el playground v2 tras ApplySystem.
 	DBUser        string // Usuario PostgreSQL (para GRANT tras drop)
+	// SeedLine elige la línea de seed. Vacío o SeedLineCurrent = la de hoy
+	// (system + el mundo de PlaygroundV2). SeedLineNext = la línea nueva
+	// (seeds/next): salta system y playground_v2 y no admite SeedUpToLayer ni
+	// PlaygroundV2.
+	SeedLine string
+}
+
+// Líneas de seed que acepta MigrateOptions.SeedLine.
+const (
+	SeedLineCurrent = "current"
+	SeedLineNext    = "next"
+)
+
+// validateSeedLine normaliza la línea ("" y "current" son la de hoy) y rechaza
+// las combinaciones sin sentido. Se llama antes de tocar la base.
+func validateSeedLine(opts MigrateOptions) (string, error) {
+	switch opts.SeedLine {
+	case "", SeedLineCurrent:
+		return SeedLineCurrent, nil
+	case SeedLineNext:
+		if opts.PlaygroundV2 != "" || opts.SeedUpToLayer != "" {
+			return "", fmt.Errorf("SeedLine %q no admite PlaygroundV2 ni SeedUpToLayer", SeedLineNext)
+		}
+		return SeedLineNext, nil
+	default:
+		return "", fmt.Errorf("SeedLine desconocida %q (válidas: %q, %q)", opts.SeedLine, SeedLineCurrent, SeedLineNext)
+	}
 }
 
 // MigrateResult contiene el resultado de una migración.
@@ -38,11 +66,30 @@ func ExpectedContentHash() string {
 	return fmt.Sprintf("%x", combined.Sum(nil))[:16]
 }
 
+// ExpectedContentHashForLine es el hash que guarda la fila de versión de una
+// base sembrada con la línea dada. Para la línea de hoy ("" o "current") es
+// ExpectedContentHash, sin cambios; para "next" mezcla el hash de las
+// migraciones con next.SeedVersion(), de modo que un Status sin línea diga
+// «desactualizada» sobre una base de la línea nueva, y al revés.
+func ExpectedContentHashForLine(line string) string {
+	if line != SeedLineNext {
+		return ExpectedContentHash()
+	}
+	combined := sha256.New()
+	combined.Write([]byte(ComputeFilesHash()))
+	combined.Write([]byte("seed-line:" + SeedLineNext + ":" + next.SeedVersion()))
+	return fmt.Sprintf("%x", combined.Sum(nil))[:16]
+}
+
 // Migrate ejecuta el flujo completo de migración de PostgreSQL.
 // Flujo: ApplyPreGORM → autoMigrateAll (GORM) → ApplyPostGORM → seeds.
 // Si la BD ya tiene tablas y no se fuerza, retorna Skipped=true.
 func Migrate(db *sql.DB, opts MigrateOptions) (MigrateResult, error) {
-	expectedHash := ExpectedContentHash()
+	line, err := validateSeedLine(opts)
+	if err != nil {
+		return MigrateResult{}, err
+	}
+	expectedHash := ExpectedContentHashForLine(line)
 
 	if opts.Force {
 		if err := dropSchemas(db, opts.DBUser); err != nil {
@@ -83,11 +130,17 @@ func Migrate(db *sql.DB, opts MigrateOptions) (MigrateResult, error) {
 		return MigrateResult{}, fmt.Errorf("error en post-GORM: %w", err)
 	}
 
-	if err := system.ApplySystem(db, opts.SeedUpToLayer); err != nil {
+	if line == SeedLineNext {
+		// La línea nueva trae su contrato y su mundo juntos: ni system ni
+		// playground_v2 corren.
+		if err := next.Apply(gdb); err != nil {
+			return MigrateResult{}, fmt.Errorf("error aplicando la línea de seed %q: %w", SeedLineNext, err)
+		}
+	} else if err := system.ApplySystem(db, opts.SeedUpToLayer); err != nil {
 		return MigrateResult{}, fmt.Errorf("error aplicando system seeds: %w", err)
 	}
 
-	if opts.PlaygroundV2 != "" {
+	if line != SeedLineNext && opts.PlaygroundV2 != "" {
 		// playground_v2.Apply usa registry propio. "all" expande a los fixtures
 		// autónomos (base, mp10_material, f6_representante); un escenario on-top
 		// (plan 053 T5.2) falla aquí listando los usuarios ausentes, porque en una

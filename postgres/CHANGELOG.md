@@ -6,6 +6,29 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.35] - 2026-12-05
+
+AR-02.2 (MVP-02, fase 2): la línea nueva de seed, `next`. **Sin DDL, sin tocar `system/` ni
+`playground_v2/`**; `SchemaVersion` y `ComputeFilesHash()` no cambian. Tag previsto: `postgres/v0.900.35`.
+
+### Added
+
+- **Paquete `seeds/next`**: contrato y mundo de la rodaja del MVP-01 en un solo paquete, para la base
+  `edugo_next`. Tres roles (`super_admin`, `teacher`, `student`), los cuatro permisos de anuncios, los grants
+  literales del docente (la estudiante, ninguno), los recursos `academic` y `announcements`, las plantillas
+  `list-basic-v1` y `form-basic-v1`, las pantallas `announcements-list` y `announcement-form` con su
+  `slot_data` completo (las dos, `rendering` y `api_base_path`; la lista, la paginación, `items_key` y
+  `total_key`; el formulario, `item_path` y `always_send`), dos escuelas, cuatro unidades, tres usuarios y dos anuncios. `next.Validate` falla con el
+  nombre de la fila si un grant, una pantalla o un landing apuntan al vacío.
+- **`MigrateOptions.SeedLine`** (`""`/`current` = la de hoy; `next`): con `next`, `Migrate` salta
+  `system.ApplySystem` y `playground_v2`, y llama a `next.Apply`. Se valida antes de borrar los esquemas:
+  `next` con `PlaygroundV2` o `SeedUpToLayer`, o una línea desconocida, es un error y la base no se toca.
+- **`ExpectedContentHashForLine(line)`**: el hash de la fila de versión de una base `next` mezcla el de las
+  migraciones con `next.SeedVersion()` (la versión más la huella de las filas, calculada del contenido), así que un `Status` sin línea la da por desactualizada. El hash de la
+  línea de hoy (`ExpectedContentHash()`) es el mismo de antes.
+- Pruebas: `seeds/next/next_test.go` (puras), `seeds/next/next_integration_test.go` y
+  `migrations/migrate_next_integration_test.go` (Postgres real).
+
 ## [0.900.34] - 2026-11-26
 
 HU-IA.7 (MVP-IA, fase 5), PR 1 de 3: «Fallos de la IA» en el menú de la docente. `SchemaVersion`
