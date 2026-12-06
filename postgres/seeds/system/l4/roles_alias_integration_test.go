@@ -4,20 +4,16 @@
 package l4_test
 
 import (
-	"context"
-	"database/sql"
-	"fmt"
 	"os"
 	"strings"
 	"testing"
 
 	_ "github.com/lib/pq"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/wait"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/internal/pgtest"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/migrations"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/system/l4"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/system/layers"
@@ -52,7 +48,7 @@ import (
 //	    go test -tags=integration -run TestL4_RolesAlias -count=1 \
 //	        ./postgres/seeds/system/l4/...
 //
-// Requiere docker corriendo (testcontainers).
+// Requiere docker corriendo (la base la da internal/pgtest).
 func TestL4_RolesAlias_Seeded(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
@@ -440,53 +436,13 @@ func isMutation(action string) bool {
 	return false
 }
 
-// startPostgresForL4AliasTest levanta postgres:15-alpine y ejecuta
+// startPostgresForL4AliasTest pide una base vacía a pgtest (un servidor
+// Postgres por corrida) y ejecuta
 // migrations.Migrate(Force=true, SeedUpToLayer=L4_LAYER_NAME) — siembra
-// L0+L1+L2+L3+L4 una vez. Replica el patrón de startPostgresForL3Test.
+// L0+L1+L2+L3+L4 una vez.
 func startPostgresForL4AliasTest(tb testing.TB) *gorm.DB {
 	tb.Helper()
-	ctx := context.Background()
-
-	req := testcontainers.ContainerRequest{
-		Image:        "postgres:15-alpine",
-		ExposedPorts: []string{"5432/tcp"},
-		Env: map[string]string{
-			"POSTGRES_USER":     "test",
-			"POSTGRES_PASSWORD": "test",
-			"POSTGRES_DB":       "testdb",
-		},
-		WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
-	}
-	container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-		ContainerRequest: req,
-		Started:          true,
-	})
-	if err != nil {
-		tb.Fatalf("l4 alias integration: testcontainers GenericContainer: %v", err)
-	}
-	tb.Cleanup(func() { _ = container.Terminate(ctx) })
-
-	host, err := container.Host(ctx)
-	if err != nil {
-		tb.Fatalf("l4 alias integration: container.Host: %v", err)
-	}
-	port, err := container.MappedPort(ctx, "5432")
-	if err != nil {
-		tb.Fatalf("l4 alias integration: container.MappedPort: %v", err)
-	}
-	connStr := fmt.Sprintf(
-		"host=%s port=%s user=test password=test dbname=testdb sslmode=disable",
-		host, port.Port(),
-	)
-
-	sqlDB, err := sql.Open("postgres", connStr)
-	if err != nil {
-		tb.Fatalf("l4 alias integration: sql.Open: %v", err)
-	}
-	if err := sqlDB.Ping(); err != nil {
-		tb.Fatalf("l4 alias integration: ping: %v", err)
-	}
-	tb.Cleanup(func() { _ = sqlDB.Close() })
+	sqlDB := pgtest.NewDatabase(tb)
 
 	if _, err := migrations.Migrate(sqlDB, migrations.MigrateOptions{
 		Force:         true,

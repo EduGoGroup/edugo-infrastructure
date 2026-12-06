@@ -6,6 +6,21 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+Cambio suelto, pedido por Jhoan el 2026-12-06: la integración levanta **un Postgres por corrida** y no uno por
+prueba. Solo toca pruebas y su arranque: sin DDL, sin datos de seed, `SchemaVersion` no cambia.
+
+### Changed
+
+- **`internal/pgtest`** (nuevo): `NewDatabase(tb)` da a cada prueba una base vacía, de dueño `test`, en un
+  servidor compartido, y la borra al limpiar. El servidor es el de `EDUGO_TEST_PG_ADDR` o, en un `go test`
+  suelto, un contenedor por binario que el paquete arranca y que reemplaza si Docker no publica su puerto.
+- Los doce sitios que arrancaban su propio contenedor (`migrations`, `seeds/e2e/internal/testdb`, `seeds/next`,
+  `playground_v2` y su `demo`, `system/l4` y las cuatro capas de `system/layers`) piden su base a `pgtest`.
+- **`make test-integration`** corre bajo `../scripts/with-test-postgres.sh`, que arranca un solo
+  `postgres:15-alpine`, espera a que acepte conexiones por TCP, exporta su dirección y lo borra al salir. Sin
+  `-p 1`: los paquetes corren en paralelo, cada uno en sus bases. Las mismas 188 pruebas, en unos 15 s (antes,
+  unos 4 min y un rojo intermitente: `MappedPort: port "5432/tcp" not found`).
+
 ## [0.900.38] - 2026-12-06
 
 HU-02.3 (MVP-02, fase 2): el resultado de un intento en la línea `next` (PR 58). **Sin DDL, sin tocar `system/` ni
