@@ -52,7 +52,10 @@ import (
 // Contenido › Mis evaluaciones, `assigned-assessments-list`, la plantilla
 // `take-v1` y `assessment-take`) y las cinco evaluaciones de Matemáticas de
 // 5to A con sus preguntas, su asignación y los dos intentos entregados de sofia.
-const seedVersion = "0.3.0"
+// 0.4.0 (2026-12-06, HU-02.3): el resultado de un intento (la plantilla
+// `detail-result-v1`, `assessment-result` y su enlace `result` con «Mis
+// evaluaciones»). Sin datos nuevos: E-4 y la entrega de E-1 lo pintan.
+const seedVersion = "0.4.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
