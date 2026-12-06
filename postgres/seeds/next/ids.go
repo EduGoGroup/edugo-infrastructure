@@ -15,20 +15,30 @@ const (
 
 	ResourceAcademicID      = "5eed0002-0000-0000-0000-000000000001"
 	ResourceAnnouncementsID = "5eed0002-0000-0000-0000-000000000002"
+	ResourceContentID       = "5eed0002-0000-0000-0000-000000000003"
+	ResourceMaterialsID     = "5eed0002-0000-0000-0000-000000000004"
 
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
 	PermAnnouncementsUpdateID = "5eed0003-0000-0000-0000-000000000003"
 	PermAnnouncementsDeleteID = "5eed0003-0000-0000-0000-000000000004"
+	PermMaterialsReadID       = "5eed0003-0000-0000-0000-000000000005"
+	PermMaterialsDownloadID   = "5eed0003-0000-0000-0000-000000000006"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
+	TemplateListReadID  = "5eed0005-0000-0000-0000-000000000003"
+	TemplateDetailID    = "5eed0005-0000-0000-0000-000000000004"
 
 	ScreenAnnouncementsListID = "5eed0006-0000-0000-0000-000000000001"
 	ScreenAnnouncementFormID  = "5eed0006-0000-0000-0000-000000000002"
+	ScreenMyMaterialsListID   = "5eed0006-0000-0000-0000-000000000003"
+	ScreenMaterialDetailID    = "5eed0006-0000-0000-0000-000000000004"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
+	ResourceScreenMaterialsListID     = "5eed0007-0000-0000-0000-000000000003"
+	ResourceScreenMaterialsDetailID   = "5eed0007-0000-0000-0000-000000000004"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
@@ -82,6 +92,14 @@ const (
 	// (super@edugo.test), para el 403 de autoría del formulario.
 	AnnouncementMathTestID    = "a3000000-0000-0000-0000-000000000002"
 	AnnouncementOtherAuthorID = "a3000000-0000-0000-0000-000000000003"
+
+	// El material de Matemáticas de 5to A con su PDF y su asignación (HU-02.1).
+	// Nacen con la línea: `base` no trae material con archivo. El archivo es
+	// la fila; el objeto en MinIO lo sube scripts/next-materials-upload.sh
+	// del raíz (AR-02.6, propuesta 6).
+	MaterialFractionsID      = "e1000000-0000-0000-0000-000000000001"
+	MaterialFractionsFileID  = "e2000000-0000-0000-0000-000000000001"
+	MaterialAssignmentMathID = "e3000000-0000-0000-0000-000000000001"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado

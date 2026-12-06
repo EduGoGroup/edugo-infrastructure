@@ -19,11 +19,18 @@ const (
 	PermAnnouncementsUpdate = "academic.announcements.update"
 	PermAnnouncementsDelete = "academic.announcements.delete"
 
+	// Las dos del material del estudiante (HU-02.1): leer la lista y el
+	// detalle, y pedir la URL firmada de un archivo.
+	PermMaterialsRead     = "content.materials.read"
+	PermMaterialsDownload = "content.materials.download"
+
 	// GrantAll es el comodín del super_admin.
 	GrantAll = "*"
 
 	ResourceAcademicKey      = "academic"
 	ResourceAnnouncementsKey = "announcements"
+	ResourceContentKey       = "content"
+	ResourceMaterialsKey     = "materials"
 )
 
 // Contract es el contrato de la línea nueva como datos en Go: las filas de iam,
@@ -39,8 +46,8 @@ type Contract struct {
 	ResourceScreens []entities.ResourceScreen
 }
 
-// roleGrants son los grants de cada rol, por nombre de rol. La estudiante no
-// lleva ninguno hasta la HU-02.1 (R-093): entra y ve el menú vacío.
+// roleGrants son los grants de cada rol, por nombre de rol. La estudiante lleva
+// los dos de sus materiales desde la HU-02.1: el menú le trae «Materiales».
 func roleGrants() map[string][]string {
 	return map[string][]string{
 		RoleSuperAdmin: {GrantAll},
@@ -50,13 +57,18 @@ func roleGrants() map[string][]string {
 			PermAnnouncementsUpdate,
 			PermAnnouncementsDelete,
 		},
-		RoleStudent: {},
+		RoleStudent: {
+			PermMaterialsRead,
+			PermMaterialsDownload,
+		},
 	}
 }
 
-// BuildContract arma el contrato de la rodaja del MVP-01: tres roles, los cuatro
-// permisos de anuncios, sus grants, los dos recursos del menú, las dos pantallas
-// con sus plantillas y los dos tipos de invitación que exigen las membresías.
+// BuildContract arma el contrato de la línea: la rodaja del MVP-01 (tres roles,
+// los cuatro permisos de anuncios, sus grants, Académico › Anuncios y sus dos
+// pantallas) y, desde la HU-02.1, los materiales del estudiante (dos permisos,
+// Contenido › Materiales, la lista y el detalle), con sus plantillas y los dos
+// tipos de invitación que exigen las membresías.
 func BuildContract() Contract {
 	var c Contract
 
@@ -74,10 +86,13 @@ func BuildContract() Contract {
 			IsActive:         true, IsSystem: true,
 		},
 		{
-			// Sin landing hasta la HU-02.1, que le da sus materiales y su menú.
+			// La landing es su lista de materiales (HU-02.1, propuesta 12): sin
+			// ella, identity cae en `dashboard-home`, que la línea no tiene.
 			ID: id(RoleStudentID), Name: RoleStudent, DisplayName: "Estudiante",
-			Description: ptr("Estudiante de un aula."),
-			Scope:       "unit", IsActive: true, IsSystem: true,
+			Description:      ptr("Estudiante de un aula."),
+			Scope:            "unit",
+			LandingScreenKey: ptr(ScreenMyMaterialsListKey),
+			IsActive:         true, IsSystem: true,
 		},
 	}
 
@@ -94,20 +109,34 @@ func BuildContract() Contract {
 			ParentID:  ptr(id(ResourceAcademicID)),
 			SortOrder: 0, IsMenuVisible: true, Scope: "school", IsActive: true,
 		},
+		{
+			ID: id(ResourceContentID), Key: ResourceContentKey, DisplayName: "Contenido",
+			Description: ptr("Contenido educativo"), Icon: ptr(iconContent),
+			SortOrder: 4, IsMenuVisible: true, Scope: "unit", IsActive: true,
+		},
+		{
+			ID: id(ResourceMaterialsID), Key: ResourceMaterialsKey, DisplayName: "Materiales",
+			Description: ptr("Materiales educativos"), Icon: ptr(iconMaterials),
+			ParentID:  ptr(id(ResourceContentID)),
+			SortOrder: 1, IsMenuVisible: true, Scope: "unit", IsActive: true,
+		},
 	}
 
-	permission := func(idStr, name, displayName, action string) entities.Permission {
+	permission := func(idStr, resourceID, name, displayName, action, scope string) entities.Permission {
 		return entities.Permission{
 			ID: id(idStr), Name: name, DisplayName: displayName,
-			ResourceID: id(ResourceAnnouncementsID), Action: action,
-			Scope: "school", IsActive: true, IsSystem: true,
+			ResourceID: id(resourceID), Action: action,
+			Scope: scope, IsActive: true, IsSystem: true,
 		}
 	}
 	c.Permissions = []entities.Permission{
-		permission(PermAnnouncementsReadID, PermAnnouncementsRead, "Ver Anuncios", "read"),
-		permission(PermAnnouncementsCreateID, PermAnnouncementsCreate, "Crear Anuncio", "create"),
-		permission(PermAnnouncementsUpdateID, PermAnnouncementsUpdate, "Editar Anuncio", "update"),
-		permission(PermAnnouncementsDeleteID, PermAnnouncementsDelete, "Eliminar Anuncio", "delete"),
+		permission(PermAnnouncementsReadID, ResourceAnnouncementsID, PermAnnouncementsRead, "Ver Anuncios", "read", "school"),
+		permission(PermAnnouncementsCreateID, ResourceAnnouncementsID, PermAnnouncementsCreate, "Crear Anuncio", "create", "school"),
+		permission(PermAnnouncementsUpdateID, ResourceAnnouncementsID, PermAnnouncementsUpdate, "Editar Anuncio", "update", "school"),
+		permission(PermAnnouncementsDeleteID, ResourceAnnouncementsID, PermAnnouncementsDelete, "Eliminar Anuncio", "delete", "school"),
+		// Las del seed de hoy (system/), con su scope `unit`.
+		permission(PermMaterialsReadID, ResourceMaterialsID, PermMaterialsRead, "Ver Materiales", "read", "unit"),
+		permission(PermMaterialsDownloadID, ResourceMaterialsID, PermMaterialsDownload, "Descargar Materiales", "download", "unit"),
 	}
 
 	// Orden estable: el de c.Roles, y dentro de cada rol el de roleGrants.
