@@ -6,7 +6,9 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
-HU-02.3 (MVP-02, fase 2): el resultado de un intento en la línea `next`. **Sin DDL, sin tocar `system/` ni
+## [0.900.38] - 2026-12-06
+
+HU-02.3 (MVP-02, fase 2): el resultado de un intento en la línea `next` (PR 58). **Sin DDL, sin tocar `system/` ni
 `playground_v2/`**; `SchemaVersion` no cambia. Tag previsto: `postgres/v0.900.38`.
 
 ### Added
