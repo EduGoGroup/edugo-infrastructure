@@ -27,6 +27,16 @@ type World struct {
 	Materials     []entities.Material
 	MaterialFiles []entities.MaterialFile
 	Assignments   []entities.MaterialAssignment
+
+	// Las evaluaciones del estudiante (HU-02.2): las arma y las valida
+	// student_assessments.go.
+	Assessments           []entities.Assessment
+	Questions             []entities.Question
+	QuestionOptions       []entities.QuestionOption
+	AssessmentAssignments []entities.AssessmentAssignment
+	Attempts              []entities.AssessmentAttempt
+	AttemptAnswers        []entities.AssessmentAttemptAnswer
+	AttemptReviews        []entities.AttemptReview
 }
 
 // El PDF del material de Matemáticas: su nombre, su tipo y su tamaño exacto.
@@ -218,6 +228,8 @@ func BuildWorld() World {
 			AssignedAt: utc(2026, time.March, 10, 9),
 		},
 	}
+
+	buildStudentAssessments(&w)
 	return w
 }
 
@@ -265,6 +277,7 @@ func (w World) worldIDs() map[string][]uuid.UUID {
 	for _, r := range w.Assignments {
 		out["material_assignment"] = append(out["material_assignment"], r.ID)
 	}
+	w.studentAssessmentIDs(out)
 	return out
 }
 
@@ -289,6 +302,7 @@ func writeWorld(tx *gorm.DB, w World) error {
 		{"materiales", func() error { return insert(tx, w.Materials) }},
 		{"archivos de material", func() error { return insert(tx, w.MaterialFiles) }},
 		{"asignaciones de material", func() error { return insert(tx, w.Assignments) }},
+		{"evaluaciones del estudiante", func() error { return writeStudentAssessments(tx, w) }},
 	}
 	for _, s := range steps {
 		if err := s.fn(); err != nil {

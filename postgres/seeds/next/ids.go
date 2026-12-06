@@ -18,6 +18,8 @@ const (
 	ResourceContentID       = "5eed0002-0000-0000-0000-000000000003"
 	ResourceMaterialsID     = "5eed0002-0000-0000-0000-000000000004"
 
+	ResourceAssessmentsStudentID = "5eed0002-0000-0000-0000-000000000005"
+
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
 	PermAnnouncementsUpdateID = "5eed0003-0000-0000-0000-000000000003"
@@ -25,20 +27,30 @@ const (
 	PermMaterialsReadID       = "5eed0003-0000-0000-0000-000000000005"
 	PermMaterialsDownloadID   = "5eed0003-0000-0000-0000-000000000006"
 
+	PermAssessmentsStudentReadID    = "5eed0003-0000-0000-0000-000000000007"
+	PermAssessmentsStudentAttemptID = "5eed0003-0000-0000-0000-000000000008"
+
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
 	TemplateListReadID  = "5eed0005-0000-0000-0000-000000000003"
 	TemplateDetailID    = "5eed0005-0000-0000-0000-000000000004"
+	TemplateTakeID      = "5eed0005-0000-0000-0000-000000000005"
 
 	ScreenAnnouncementsListID = "5eed0006-0000-0000-0000-000000000001"
 	ScreenAnnouncementFormID  = "5eed0006-0000-0000-0000-000000000002"
 	ScreenMyMaterialsListID   = "5eed0006-0000-0000-0000-000000000003"
 	ScreenMaterialDetailID    = "5eed0006-0000-0000-0000-000000000004"
 
+	ScreenAssignedAssessmentsListID = "5eed0006-0000-0000-0000-000000000005"
+	ScreenAssessmentTakeID          = "5eed0006-0000-0000-0000-000000000006"
+
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
 	ResourceScreenMaterialsListID     = "5eed0007-0000-0000-0000-000000000003"
 	ResourceScreenMaterialsDetailID   = "5eed0007-0000-0000-0000-000000000004"
+
+	ResourceScreenAssessmentsListID = "5eed0007-0000-0000-0000-000000000005"
+	ResourceScreenAssessmentsTakeID = "5eed0007-0000-0000-0000-000000000006"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
@@ -100,6 +112,27 @@ const (
 	MaterialFractionsID      = "e1000000-0000-0000-0000-000000000001"
 	MaterialFractionsFileID  = "e2000000-0000-0000-0000-000000000001"
 	MaterialAssignmentMathID = "e3000000-0000-0000-0000-000000000001"
+
+	// Las cinco evaluaciones de Matemáticas de 5to A (HU-02.2, decisión 6), su
+	// asignación a la oferta y los dos intentos ya entregados de sofia. Nacen
+	// con la línea. Las preguntas, las opciones y las respuestas llevan ids
+	// derivados de su rango (studentAssessmentID).
+	AssessmentFractionsID = "e4000000-0000-0000-0000-000000000001" // E-1
+	AssessmentTimedID     = "e4000000-0000-0000-0000-000000000002" // E-2
+	AssessmentClosedID    = "e4000000-0000-0000-0000-000000000003" // E-3
+	AssessmentReadingID   = "e4000000-0000-0000-0000-000000000004" // E-4
+	AssessmentIntegersID  = "e4000000-0000-0000-0000-000000000005" // E-5
+
+	AssessmentAssignmentFractionsID = "e7000000-0000-0000-0000-000000000001"
+	AssessmentAssignmentTimedID     = "e7000000-0000-0000-0000-000000000002"
+	AssessmentAssignmentClosedID    = "e7000000-0000-0000-0000-000000000003"
+	AssessmentAssignmentReadingID   = "e7000000-0000-0000-0000-000000000004"
+	AssessmentAssignmentIntegersID  = "e7000000-0000-0000-0000-000000000005"
+
+	AttemptReadingPassedID  = "e8000000-0000-0000-0000-000000000001" // E-4, aprobado
+	AttemptIntegersFailedID = "e8000000-0000-0000-0000-000000000002" // E-5, reprobado
+
+	AttemptReviewReadingOpenID = "ea000000-0000-0000-0000-000000000001"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado

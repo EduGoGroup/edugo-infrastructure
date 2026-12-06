@@ -21,9 +21,25 @@ const (
 	MyMaterialsAPIBasePath = "/api/v1/me/materials"
 	MaterialsAPIBasePath   = "/api/v1/materials"
 
+	// Las evaluaciones del estudiante (HU-02.2, decisión 5): la lista de las
+	// asignadas (SDUI total, filas anidadas y sin paginar) y la toma (vía
+	// combinada: los rótulos y las rutas vienen de la instancia, la conducta es
+	// del cliente).
+	ScreenAssignedAssessmentsListKey = "assigned-assessments-list"
+	ScreenAssessmentTakeKey          = "assessment-take"
+
+	AssignedAssessmentsAPIBasePath = "/api/v1/me/assigned-assessments"
+	AssessmentStartPath            = "/api/v1/assessments/{id}/start"
+	AttemptAnswerPath              = "/api/v1/attempts/{attempt_id}/answers/{index}"
+	AttemptSubmitPath              = "/api/v1/attempts/{attempt_id}/submit"
+
 	// RenderingSDUI es la vía «SDUI total» de una pantalla (R-092, P4): la marca
 	// que el cliente cruza con su propia declaración.
 	RenderingSDUI = "sdui"
+
+	// RenderingCombined es la vía combinada: la instancia trae los textos y las
+	// rutas, y la pantalla la pinta el cliente con su propia conducta.
+	RenderingCombined = "combined"
 )
 
 // Iconos del menú, en kebab-case: los que guarda hoy el seed de sistema para
@@ -34,6 +50,9 @@ const (
 	iconAnnouncements = "bullhorn"
 	iconContent       = "book-open"
 	iconMaterials     = "book"
+
+	// iconAssessmentsStudent está en el catálogo cerrado de iconos del cliente.
+	iconAssessmentsStudent = "clipboard"
 )
 
 // listBasicV1Definition es la copia propia de la plantilla list-basic-v1 del
@@ -211,6 +230,62 @@ const materialDetailSlotData = `{
   }
 }`
 
+// takeV1Definition es la toma de una evaluación (HU-02.2, patrón `take`). La
+// única acción es «Empezar», cuyo permiso resuelve la plataforma
+// (`$resource$.attempt` → `content.assessments_student.attempt`): eso es
+// `slot.permission` (ADR 0003). Las preguntas las pinta el cliente.
+const takeV1Definition = `{
+  "default_actions": [
+    {"id": "start", "scope": "header", "label": "Empezar", "icon": "check-square", "permission": "$resource$.attempt", "condition": "always", "event_id": "start-attempt", "style": "filled", "order": 10}
+  ],
+  "zones": [
+    {"id": "take_content", "type": "container", "slots": []}
+  ]
+}`
+
+// assignedAssessmentsListSlotData es la lista de las evaluaciones asignadas.
+// El endpoint da filas anidadas (`{assessment: {...}, due_date, ...}`) y no
+// pagina: las columnas van con ruta de puntos, el id de la fila sale de
+// `row_id_key` y la lista se declara completa (`"pagination": "none"`).
+const assignedAssessmentsListSlotData = `{
+  "rendering": "sdui",
+  "title": "Mis evaluaciones",
+  "page_title": "Mis evaluaciones",
+  "columns": [
+    { "key": "assessment.title", "label": "Evaluación" },
+    { "key": "assessment.subject_name", "label": "Materia" },
+    { "key": "due_date", "label": "Vence" }
+  ],
+  "empty_state_title": "Sin evaluaciones",
+  "empty_state_description": "Todavía no tienes evaluaciones asignadas.",
+  "api_prefix": "learning",
+  "api_base_path": "/api/v1/me/assigned-assessments",
+  "pagination": "none",
+  "items_key": "assessments",
+  "total_key": "total",
+  "row_id_key": "assessment.id"
+}`
+
+// assessmentTakeSlotData es la toma, por la vía combinada: los rótulos de la
+// confirmación y de la navegación, y las tres rutas de learning (empezar,
+// guardar una respuesta por su índice y entregar). No lleva `api_base_path`:
+// sus rutas son las tres explícitas (ver requiredSlotKeys, en next.go).
+const assessmentTakeSlotData = `{
+  "rendering": "combined",
+  "title": "Evaluación",
+  "page_title": "Evaluación",
+  "confirm_text": "Al empezar se abre un intento. Tus respuestas se guardan solas mientras respondes.",
+  "cancel_label": "Cancelar",
+  "previous_label": "Anterior",
+  "next_label": "Siguiente",
+  "finish_label": "Finalizar",
+  "back_label": "Volver a mis evaluaciones",
+  "api_prefix": "learning",
+  "start_path": "/api/v1/assessments/{id}/start",
+  "answer_path": "/api/v1/attempts/{attempt_id}/answers/{index}",
+  "submit_path": "/api/v1/attempts/{attempt_id}/submit"
+}`
+
 // buildScreens arma las plantillas, las instancias y su enlace con su recurso
 // (la lista es la pantalla por defecto de cada recurso).
 func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []entities.ResourceScreen) {
@@ -230,6 +305,12 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 		{
 			ID: id(TemplateDetailID), Pattern: "detail", Name: "detail-read-v1", Version: 1,
 			Definition: json.RawMessage(detailReadV1Definition), IsActive: true,
+		},
+		{
+			// `take` no está en screenconfig.ValidatePattern de edugo-shared, que
+			// hoy no llama nadie fuera de sus pruebas.
+			ID: id(TemplateTakeID), Pattern: "take", Name: "take-v1", Version: 1,
+			Definition: json.RawMessage(takeV1Definition), IsActive: true,
 		},
 	}
 
@@ -258,6 +339,18 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 			SlotData: json.RawMessage(materialDetailSlotData), Scope: "unit",
 			RequiredPermission: ptr(PermMaterialsRead), IsActive: true,
 		},
+		{
+			ID: id(ScreenAssignedAssessmentsListID), ScreenKey: ScreenAssignedAssessmentsListKey, TemplateID: id(TemplateListReadID),
+			Name: "Mis evaluaciones", Description: ptr("Evaluaciones asignadas al estudiante"),
+			SlotData: json.RawMessage(assignedAssessmentsListSlotData), Scope: "unit",
+			RequiredPermission: ptr(PermAssessmentsStudentRead), IsActive: true,
+		},
+		{
+			ID: id(ScreenAssessmentTakeID), ScreenKey: ScreenAssessmentTakeKey, TemplateID: id(TemplateTakeID),
+			Name: "Rendir evaluación", Description: ptr("La toma de una evaluación asignada"),
+			SlotData: json.RawMessage(assessmentTakeSlotData), Scope: "unit",
+			RequiredPermission: ptr(PermAssessmentsStudentRead), IsActive: true,
+		},
 	}
 
 	resourceScreens := []entities.ResourceScreen{
@@ -280,6 +373,16 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 			ID: id(ResourceScreenMaterialsDetailID), ResourceID: id(ResourceMaterialsID),
 			ResourceKey: ResourceMaterialsKey, ScreenKey: ScreenMaterialDetailKey,
 			ScreenType: "detail", IsDefault: false, SortOrder: 1, IsActive: true,
+		},
+		{
+			ID: id(ResourceScreenAssessmentsListID), ResourceID: id(ResourceAssessmentsStudentID),
+			ResourceKey: ResourceAssessmentsStudentKey, ScreenKey: ScreenAssignedAssessmentsListKey,
+			ScreenType: "list", IsDefault: true, SortOrder: 0, IsActive: true,
+		},
+		{
+			ID: id(ResourceScreenAssessmentsTakeID), ResourceID: id(ResourceAssessmentsStudentID),
+			ResourceKey: ResourceAssessmentsStudentKey, ScreenKey: ScreenAssessmentTakeKey,
+			ScreenType: "take", IsDefault: false, SortOrder: 1, IsActive: true,
 		},
 	}
 	return templates, screens, resourceScreens
