@@ -35,6 +35,8 @@ const (
 	TemplateListReadID  = "5eed0005-0000-0000-0000-000000000003"
 	TemplateDetailID    = "5eed0005-0000-0000-0000-000000000004"
 	TemplateTakeID      = "5eed0005-0000-0000-0000-000000000005"
+	// TemplateDetailResultID es el detalle sin acciones del resultado (HU-02.3).
+	TemplateDetailResultID = "5eed0005-0000-0000-0000-000000000006"
 
 	ScreenAnnouncementsListID = "5eed0006-0000-0000-0000-000000000001"
 	ScreenAnnouncementFormID  = "5eed0006-0000-0000-0000-000000000002"
@@ -43,14 +45,16 @@ const (
 
 	ScreenAssignedAssessmentsListID = "5eed0006-0000-0000-0000-000000000005"
 	ScreenAssessmentTakeID          = "5eed0006-0000-0000-0000-000000000006"
+	ScreenAssessmentResultID        = "5eed0006-0000-0000-0000-000000000007"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
 	ResourceScreenMaterialsListID     = "5eed0007-0000-0000-0000-000000000003"
 	ResourceScreenMaterialsDetailID   = "5eed0007-0000-0000-0000-000000000004"
 
-	ResourceScreenAssessmentsListID = "5eed0007-0000-0000-0000-000000000005"
-	ResourceScreenAssessmentsTakeID = "5eed0007-0000-0000-0000-000000000006"
+	ResourceScreenAssessmentsListID   = "5eed0007-0000-0000-0000-000000000005"
+	ResourceScreenAssessmentsTakeID   = "5eed0007-0000-0000-0000-000000000006"
+	ResourceScreenAssessmentsResultID = "5eed0007-0000-0000-0000-000000000007"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"

@@ -6,6 +6,19 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-02.3 (MVP-02, fase 2): el resultado de un intento en la línea `next`. **Sin DDL, sin tocar `system/` ni
+`playground_v2/`**; `SchemaVersion` no cambia. Tag previsto: `postgres/v0.900.38`.
+
+### Added
+
+- **`seeds/next`, contrato**: la plantilla `detail-result-v1` (patrón `detail`, sin acciones: la de
+  `detail-read-v1` pediría `content.assessments_student.download`, que no existe) y la pantalla
+  `assessment-result` por SDUI total (R-093): título «Resultado», `api_base_path` `/api/v1/attempts`,
+  `item_path` `/{id}/results`, `attempts_path` de los intentos de la estudiante y el bloque `result` (la
+  cabecera en su orden con su rótulo y los rótulos de cada respuesta). Se enlaza a «Mis evaluaciones» como
+  `result`, no como `detail`: la fila sigue abriendo la toma. Sin grants nuevos ni datos nuevos.
+- `seedVersion` pasa a `0.4.0`; `next_test.go` y `next_integration_test.go`, al día.
+
 ## [0.900.37] - 2026-12-06
 
 HU-02.2 (MVP-02, fase 2): rendir una evaluación asignada en la línea `next` (PR 55). **Sin DDL, sin tocar

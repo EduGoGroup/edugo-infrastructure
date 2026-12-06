@@ -33,6 +33,17 @@ const (
 	AttemptAnswerPath              = "/api/v1/attempts/{attempt_id}/answers/{index}"
 	AttemptSubmitPath              = "/api/v1/attempts/{attempt_id}/submit"
 
+	// El resultado de un intento (HU-02.3, decisión 1): el detalle genérico de
+	// la HU-02.1 por SDUI total, con el bloque de respuestas. Se abre desde la
+	// toma (al entregar y con «Ver mi último resultado»), nunca desde el menú.
+	ScreenAssessmentResultKey = "assessment-result"
+
+	// Las rutas del resultado: el slot data las lee de aquí y la prueba de
+	// rutas de edugo-dev-environment, también.
+	AttemptsAPIBasePath = "/api/v1/attempts"
+	AttemptResultsPath  = "/{id}/results"
+	MyAttemptsPath      = "/api/v1/me/attempts?assessment_id={assessment_id}"
+
 	// RenderingSDUI es la vía «SDUI total» de una pantalla (R-092, P4): la marca
 	// que el cliente cruza con su propia declaración.
 	RenderingSDUI = "sdui"
@@ -230,6 +241,18 @@ const materialDetailSlotData = `{
   }
 }`
 
+// detailResultV1Definition es el detalle de solo lectura del resultado
+// (HU-02.3): como detail-read-v1, pero sin la acción `open_file`, que bajo
+// `assessments_student` pediría un permiso `.download` que el contrato no
+// tiene. Las respuestas las pinta el cliente con el bloque tipado.
+const detailResultV1Definition = `{
+  "navigation": {"topBar": {"title": "slot:page_title", "showBack": true}},
+  "zones": [
+    {"id": "detail_sections", "type": "detail-section", "slots": []},
+    {"id": "result_answers", "type": "answer-list", "slots": []}
+  ]
+}`
+
 // takeV1Definition es la toma de una evaluación (HU-02.2, patrón `take`). La
 // única acción es «Empezar», cuyo permiso resuelve la plataforma
 // (`$resource$.attempt` → `content.assessments_student.attempt`): eso es
@@ -286,6 +309,35 @@ const assessmentTakeSlotData = `{
   "submit_path": "/api/v1/attempts/{attempt_id}/submit"
 }`
 
+// assessmentResultSlotData es el resultado de un intento (HU-02.3), por SDUI
+// total (R-093): el título, la ruta del resultado bajo `/attempts`, la de los
+// intentos de la estudiante para «Ver mi último resultado» y el bloque
+// `result`: los campos de la cabecera en su orden con su rótulo y los rótulos
+// de cada respuesta. Los valores los escribe el cliente desde lo que manda el
+// servidor (ADR 0047): no calcula ninguno.
+const assessmentResultSlotData = `{
+  "rendering": "sdui",
+  "title": "Resultado",
+  "page_title": "Resultado",
+  "api_prefix": "learning",
+  "api_base_path": "` + AttemptsAPIBasePath + `",
+  "item_path": "` + AttemptResultsPath + `",
+  "attempts_path": "` + MyAttemptsPath + `",
+  "sections": [],
+  "result": {
+    "header": [
+      { "key": "score", "label": "Puntaje" },
+      { "key": "percentage", "label": "Porcentaje" },
+      { "key": "teacher_feedback", "label": "Comentario de la docente" }
+    ],
+    "answers_label": "Respuestas",
+    "your_answer_label": "Tu respuesta",
+    "correct_answer_label": "Respuesta correcta",
+    "feedback_label": "Comentario de la docente",
+    "points_label": "Puntos"
+  }
+}`
+
 // buildScreens arma las plantillas, las instancias y su enlace con su recurso
 // (la lista es la pantalla por defecto de cada recurso).
 func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []entities.ResourceScreen) {
@@ -311,6 +363,10 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 			// hoy no llama nadie fuera de sus pruebas.
 			ID: id(TemplateTakeID), Pattern: "take", Name: "take-v1", Version: 1,
 			Definition: json.RawMessage(takeV1Definition), IsActive: true,
+		},
+		{
+			ID: id(TemplateDetailResultID), Pattern: "detail", Name: "detail-result-v1", Version: 1,
+			Definition: json.RawMessage(detailResultV1Definition), IsActive: true,
 		},
 	}
 
@@ -351,6 +407,12 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 			SlotData: json.RawMessage(assessmentTakeSlotData), Scope: "unit",
 			RequiredPermission: ptr(PermAssessmentsStudentRead), IsActive: true,
 		},
+		{
+			ID: id(ScreenAssessmentResultID), ScreenKey: ScreenAssessmentResultKey, TemplateID: id(TemplateDetailResultID),
+			Name: "Resultado del intento", Description: ptr("El resultado de un intento entregado"),
+			SlotData: json.RawMessage(assessmentResultSlotData), Scope: "unit",
+			RequiredPermission: ptr(PermAssessmentsStudentRead), IsActive: true,
+		},
 	}
 
 	resourceScreens := []entities.ResourceScreen{
@@ -383,6 +445,13 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 			ID: id(ResourceScreenAssessmentsTakeID), ResourceID: id(ResourceAssessmentsStudentID),
 			ResourceKey: ResourceAssessmentsStudentKey, ScreenKey: ScreenAssessmentTakeKey,
 			ScreenType: "take", IsDefault: false, SortOrder: 1, IsActive: true,
+		},
+		{
+			// `result`, no `detail`: una fila de «Mis evaluaciones» abre la toma;
+			// el resultado se abre desde ella (HU-02.3).
+			ID: id(ResourceScreenAssessmentsResultID), ResourceID: id(ResourceAssessmentsStudentID),
+			ResourceKey: ResourceAssessmentsStudentKey, ScreenKey: ScreenAssessmentResultKey,
+			ScreenType: "result", IsDefault: false, SortOrder: 2, IsActive: true,
 		},
 	}
 	return templates, screens, resourceScreens
