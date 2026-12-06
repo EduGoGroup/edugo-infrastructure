@@ -22,7 +22,27 @@ type World struct {
 	Memberships   []entities.Membership
 	UserRoles     []entities.UserRole
 	Offerings     []entities.SubjectOffering
+	Enrollments   []entities.SubjectOfferingEnrollment
 	Announcements []entities.Announcement
+	Materials     []entities.Material
+	MaterialFiles []entities.MaterialFile
+	Assignments   []entities.MaterialAssignment
+}
+
+// El PDF del material de Matemáticas: su nombre, su tipo y su tamaño exacto.
+// El objeto vive fuera de git (`_demo/materials/` del raíz) y lo sube
+// scripts/next-materials-upload.sh, que compara este tamaño con el del objeto.
+const (
+	MaterialFractionsTitle    = "Fracciones equivalentes"
+	MaterialFractionsFileName = "fracciones-equivalentes.pdf"
+	MaterialFractionsFileType = "application/pdf"
+	MaterialFractionsFileSize = int64(245760)
+)
+
+// MaterialFileKey es la clave del objeto de un archivo en el bucket, la que
+// learning firma: `materials/<material_id>/files/<file_id>`.
+func MaterialFileKey(materialID, fileID string) string {
+	return "materials/" + materialID + "/files/" + fileID
 }
 
 func ptr[T any](v T) *T { return &v }
@@ -144,6 +164,15 @@ func BuildWorld() World {
 		},
 	}
 
+	// La inscripción de sofia en Matemáticas de 5to A: `/me/materials` lee las
+	// asignaciones a través de ella (HU-02.1).
+	w.Enrollments = []entities.SubjectOfferingEnrollment{
+		{
+			OfferingID: id(OfferingMathID), StudentMembershipID: id(MembershipStudentFifthAID),
+			SubjectID: id(SubjectMathID), PeriodID: id(PeriodSanIgnacioID), EnrolledAt: utc(2026, time.March, 1, 8),
+		},
+	}
+
 	w.Announcements = []entities.Announcement{
 		{
 			ID: id(AnnouncementMathTestID), SchoolID: sanIgnacio, AcademicUnitID: &fifthA, AuthorID: teacher,
@@ -158,6 +187,35 @@ func BuildWorld() World {
 			Body:  "Anuncio de otra autora: el docente lo ve en la lista y no puede editarlo.",
 			Scope: "school", TargetRoles: pq.StringArray{"teacher"},
 			PublishedAt: ptr(utc(2026, time.March, 20, 10)),
+		},
+	}
+
+	// El material de Matemáticas de 5to A (HU-02.1): disponible al subirse
+	// (ADR 0032), con un PDF y asignado a la oferta sin ventana.
+	w.Materials = []entities.Material{
+		{
+			ID: id(MaterialFractionsID), SchoolID: sanIgnacio,
+			UploadedByMembershipID: id(MembershipTeacherFifthAID),
+			SubjectID:              ptr(id(SubjectMathID)), AcademicUnitID: &fifthA,
+			Title:       MaterialFractionsTitle,
+			Description: ptr("Guía de fracciones equivalentes para el primer semestre: cómo reconocerlas y simplificarlas."),
+			Status:      "ready",
+			CreatedAt:   utc(2026, time.March, 10, 9), UpdatedAt: utc(2026, time.March, 10, 9),
+		},
+	}
+	w.MaterialFiles = []entities.MaterialFile{
+		{
+			ID: id(MaterialFractionsFileID), MaterialID: id(MaterialFractionsID),
+			FileURL:  MaterialFileKey(MaterialFractionsID, MaterialFractionsFileID),
+			FileName: MaterialFractionsFileName, FileType: MaterialFractionsFileType,
+			FileSizeBytes: MaterialFractionsFileSize, CreatedAt: utc(2026, time.March, 10, 9),
+		},
+	}
+	w.Assignments = []entities.MaterialAssignment{
+		{
+			ID: id(MaterialAssignmentMathID), MaterialID: id(MaterialFractionsID),
+			SubjectOfferingID: id(OfferingMathID), AssignedByMembershipID: id(MembershipTeacherFifthAID),
+			AssignedAt: utc(2026, time.March, 10, 9),
 		},
 	}
 	return w
@@ -198,6 +256,15 @@ func (w World) worldIDs() map[string][]uuid.UUID {
 	for _, r := range w.Announcements {
 		out["announcement"] = append(out["announcement"], r.ID)
 	}
+	for _, r := range w.Materials {
+		out["material"] = append(out["material"], r.ID)
+	}
+	for _, r := range w.MaterialFiles {
+		out["material_file"] = append(out["material_file"], r.ID)
+	}
+	for _, r := range w.Assignments {
+		out["material_assignment"] = append(out["material_assignment"], r.ID)
+	}
 	return out
 }
 
@@ -215,7 +282,13 @@ func writeWorld(tx *gorm.DB, w World) error {
 		{"membresías", func() error { return insert(tx, w.Memberships) }},
 		{"roles de usuario", func() error { return insert(tx, w.UserRoles) }},
 		{"ofertas", func() error { return insert(tx, w.Offerings) }},
+		{"inscripciones", func() error {
+			return insertOn(tx, w.Enrollments, "offering_id", "student_membership_id")
+		}},
 		{"anuncios", func() error { return insert(tx, w.Announcements) }},
+		{"materiales", func() error { return insert(tx, w.Materials) }},
+		{"archivos de material", func() error { return insert(tx, w.MaterialFiles) }},
+		{"asignaciones de material", func() error { return insert(tx, w.Assignments) }},
 	}
 	for _, s := range steps {
 		if err := s.fn(); err != nil {

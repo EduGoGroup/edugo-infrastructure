@@ -44,7 +44,11 @@ import (
 // al añadir o cambiar filas.
 //
 // 0.1.0 (2026-12-04, AR-02.2): nace con la rodaja del MVP-01.
-const seedVersion = "0.1.0"
+// 0.2.0 (2026-12-05, HU-02.1): los materiales del estudiante (permisos,
+// Contenido › Materiales, `my-materials-list`, `material-detail`, su landing)
+// y el material de Matemáticas de 5to A con su PDF, su asignación y la
+// inscripción de sofia.
+const seedVersion = "0.2.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -99,8 +103,18 @@ func Apply(gdb *gorm.DB) error {
 // fila a fila para que corran los hooks de la entidad (el scope_pattern de
 // user_roles).
 func insert[T any](tx *gorm.DB, rows []T) error {
+	return insertOn(tx, rows, "id")
+}
+
+// insertOn es insert con otra clave primaria (la de una tabla sin `id`, como
+// las inscripciones).
+func insertOn[T any](tx *gorm.DB, rows []T, keys ...string) error {
+	columns := make([]clause.Column, 0, len(keys))
+	for _, key := range keys {
+		columns = append(columns, clause.Column{Name: key})
+	}
 	for i := range rows {
-		if err := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "id"}}, DoNothing: true}).Create(&rows[i]).Error; err != nil {
+		if err := tx.Clauses(clause.OnConflict{Columns: columns, DoNothing: true}).Create(&rows[i]).Error; err != nil {
 			return err
 		}
 	}
@@ -258,8 +272,49 @@ func Validate(c Contract, w World) error {
 			return fmt.Errorf("anuncio %q: su autor %s no está en el mundo", a.Title, a.AuthorID)
 		}
 	}
+	if err := validateMaterials(w); err != nil {
+		return err
+	}
 
 	return duplicateID(c, w)
+}
+
+// validateMaterials cruza los materiales con su mundo: cada archivo y cada
+// asignación apuntan a un material que existe; cada asignación, a una oferta;
+// cada inscripción, a una oferta y a una membresía; y la clave de cada archivo
+// es la que learning firma.
+func validateMaterials(w World) error {
+	materials := map[uuid.UUID]bool{}
+	for _, m := range w.Materials {
+		materials[m.ID] = true
+	}
+	offerings := map[uuid.UUID]bool{}
+	for _, o := range w.Offerings {
+		offerings[o.ID] = true
+	}
+	memberships := map[uuid.UUID]bool{}
+	for _, m := range w.Memberships {
+		memberships[m.ID] = true
+	}
+	for _, f := range w.MaterialFiles {
+		if !materials[f.MaterialID] {
+			return fmt.Errorf("archivo %q: su material %s no está en el mundo", f.FileName, f.MaterialID)
+		}
+		if want := MaterialFileKey(f.MaterialID.String(), f.ID.String()); f.FileURL != want {
+			return fmt.Errorf("archivo %q: su clave %q no es %q", f.FileName, f.FileURL, want)
+		}
+	}
+	for _, a := range w.Assignments {
+		if !materials[a.MaterialID] || !offerings[a.SubjectOfferingID] {
+			return fmt.Errorf("asignación %s: su material o su oferta no están en el mundo", a.ID)
+		}
+	}
+	for _, e := range w.Enrollments {
+		if !offerings[e.OfferingID] || !memberships[e.StudentMembershipID] {
+			return fmt.Errorf("inscripción %s/%s: su oferta o su membresía no están en el mundo", e.OfferingID, e.StudentMembershipID)
+		}
+	}
+	return nil
 }
 
 // duplicateID devuelve un error si un id aparece dos veces entre el contrato y

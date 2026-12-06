@@ -10,7 +10,7 @@ import (
 )
 
 // TestContractPermissionKeys fija las claves de permiso de la línea: las cuatro
-// de anuncios y ninguna más. El cruce con enum.AllPermissions de edugo-shared
+// de anuncios, las dos de materiales (HU-02.1) y ninguna más. El cruce con enum.AllPermissions de edugo-shared
 // vive en edugo-dev-environment (este módulo no importa edugo-shared).
 func TestContractPermissionKeys(t *testing.T) {
 	want := []string{
@@ -18,6 +18,8 @@ func TestContractPermissionKeys(t *testing.T) {
 		"academic.announcements.delete",
 		"academic.announcements.read",
 		"academic.announcements.update",
+		"content.materials.download",
+		"content.materials.read",
 	}
 	var got []string
 	for _, p := range BuildContract().Permissions {
@@ -43,8 +45,8 @@ func TestContractRolesAndGrants(t *testing.T) {
 	if len(c.Roles) != 3 || landings[RoleTeacher] != ScreenAnnouncementsListKey {
 		t.Fatalf("roles = %v, landings = %v", names, landings)
 	}
-	if _, ok := landings[RoleStudent]; ok {
-		t.Errorf("student landing = %q, want NULL until HU-02.1", landings[RoleStudent])
+	if landings[RoleStudent] != ScreenMyMaterialsListKey {
+		t.Errorf("student landing = %q, want %q (HU-02.1, propuesta 12)", landings[RoleStudent], ScreenMyMaterialsListKey)
 	}
 	if _, ok := landings[RoleSuperAdmin]; ok {
 		t.Errorf("super_admin landing = %q, want NULL", landings[RoleSuperAdmin])
@@ -57,8 +59,9 @@ func TestContractRolesAndGrants(t *testing.T) {
 		}
 		got[names[g.RoleID.String()]] = append(got[names[g.RoleID.String()]], g.Pattern)
 	}
-	if len(got[RoleStudent]) != 0 {
-		t.Errorf("student grants = %v, want none", got[RoleStudent])
+	sort.Strings(got[RoleStudent])
+	if strings.Join(got[RoleStudent], ",") != "content.materials.download,content.materials.read" {
+		t.Errorf("student grants = %v, want the two of the materials", got[RoleStudent])
 	}
 	if strings.Join(got[RoleSuperAdmin], ",") != "*" {
 		t.Errorf("super_admin grants = %v, want [*]", got[RoleSuperAdmin])
@@ -73,6 +76,18 @@ func TestContractRolesAndGrants(t *testing.T) {
 // TestScreensCarryWhatTheClientNeeds afirma que cada instancia trae en su
 // slot_data lo que hoy suple el cliente.
 func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
+	basePath := map[string]string{
+		ScreenAnnouncementsListKey: AnnouncementsAPIBasePath,
+		ScreenAnnouncementFormKey:  AnnouncementsAPIBasePath,
+		ScreenMyMaterialsListKey:   MyMaterialsAPIBasePath,
+		ScreenMaterialDetailKey:    MaterialsAPIBasePath,
+	}
+	permission := map[string]string{
+		ScreenAnnouncementsListKey: PermAnnouncementsRead,
+		ScreenAnnouncementFormKey:  PermAnnouncementsRead,
+		ScreenMyMaterialsListKey:   PermMaterialsRead,
+		ScreenMaterialDetailKey:    PermMaterialsRead,
+	}
 	slots := map[string]map[string]any{}
 	for _, s := range BuildContract().Screens {
 		var slot map[string]any
@@ -83,18 +98,18 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		if slot["rendering"] != "sdui" {
 			t.Errorf("screen %q: rendering = %v, want sdui", s.ScreenKey, slot["rendering"])
 		}
-		if slot["api_base_path"] != "/api/v1/announcements" {
+		if slot["api_base_path"] != basePath[s.ScreenKey] {
 			t.Errorf("screen %q: api_base_path = %v", s.ScreenKey, slot["api_base_path"])
 		}
 		if slot["api_prefix"] == nil {
 			t.Errorf("screen %q: no api_prefix", s.ScreenKey)
 		}
-		if s.RequiredPermission == nil || *s.RequiredPermission != PermAnnouncementsRead {
+		if s.RequiredPermission == nil || *s.RequiredPermission != permission[s.ScreenKey] {
 			t.Errorf("screen %q: permission = %v", s.ScreenKey, s.RequiredPermission)
 		}
 	}
-	if len(slots) != 2 {
-		t.Fatalf("screens = %d, want 2", len(slots))
+	if len(slots) != len(basePath) {
+		t.Fatalf("screens = %d, want %d", len(slots), len(basePath))
 	}
 
 	list := slots[ScreenAnnouncementsListKey]
@@ -112,6 +127,64 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 	}
 	if always, ok := form["always_send"].([]any); !ok || len(always) != 0 {
 		t.Errorf("form always_send = %v, want []", form["always_send"])
+	}
+
+	// La lista del estudiante no pagina (propuesta 11) y lo dice.
+	mine := slots[ScreenMyMaterialsListKey]
+	if mine["pagination"] != "none" || mine["items_key"] != "materials" || mine["total_key"] != "total" || mine["api_prefix"] != "learning" {
+		t.Errorf("my-materials-list = %v", mine)
+	}
+
+	// El detalle, entero en el seed (propuesta 1): título, secciones en su
+	// orden y la sección de archivos con sus claves.
+	detail := slots[ScreenMaterialDetailKey]
+	if detail["item_path"] != "/{id}" || detail["title_key"] != "title" {
+		t.Errorf("material-detail item_path/title_key = %v/%v", detail["item_path"], detail["title_key"])
+	}
+	sections, _ := detail["sections"].([]any)
+	var keys []string
+	for _, section := range sections {
+		entry, _ := section.(map[string]any)
+		keys = append(keys, entry["key"].(string))
+	}
+	if strings.Join(keys, ",") != "subject_name,description" {
+		t.Errorf("material-detail sections = %v", keys)
+	}
+	files, _ := detail["files"].(map[string]any)
+	for key, want := range map[string]string{
+		"items_key": "files", "id_key": "id", "name_key": "file_name", "size_key": "file_size_bytes",
+		"type_key": "file_type", "download_path": "/{id}/files/{file_id}/download-url",
+	} {
+		if files[key] != want {
+			t.Errorf("material-detail files.%s = %v, want %q", key, files[key], want)
+		}
+	}
+}
+
+// TestTheStudentMaterial fija el material de 5to A: disponible, con su PDF
+// en la clave que firma learning, asignado a la oferta sin ventana y con sofia
+// inscrita en ella.
+func TestTheStudentMaterial(t *testing.T) {
+	w := BuildWorld()
+	if len(w.Materials) != 1 || len(w.MaterialFiles) != 1 || len(w.Assignments) != 1 || len(w.Enrollments) != 1 {
+		t.Fatalf("materials/files/assignments/enrollments = %d/%d/%d/%d, want 1 each",
+			len(w.Materials), len(w.MaterialFiles), len(w.Assignments), len(w.Enrollments))
+	}
+	m, f, a, e := w.Materials[0], w.MaterialFiles[0], w.Assignments[0], w.Enrollments[0]
+	if m.Status != "ready" || m.SubjectID == nil || m.SubjectID.String() != SubjectMathID {
+		t.Errorf("material status/subject = %s/%v", m.Status, m.SubjectID)
+	}
+	if f.FileURL != "materials/"+MaterialFractionsID+"/files/"+MaterialFractionsFileID {
+		t.Errorf("file key = %q", f.FileURL)
+	}
+	if f.FileType != "application/pdf" || f.FileSizeBytes != MaterialFractionsFileSize {
+		t.Errorf("file type/size = %s/%d", f.FileType, f.FileSizeBytes)
+	}
+	if a.SubjectOfferingID.String() != OfferingMathID || a.AvailableFrom != nil || a.AvailableUntil != nil {
+		t.Errorf("assignment = %+v", a)
+	}
+	if e.OfferingID.String() != OfferingMathID || e.StudentMembershipID.String() != MembershipStudentFifthAID {
+		t.Errorf("enrollment = %+v", e)
 	}
 }
 
@@ -195,10 +268,33 @@ func TestValidateNamesTheBrokenRow(t *testing.T) {
 		{
 			name: "action permission (slot.permission) outside the contract",
 			mutate: func(c *Contract, _ *World) {
-				c.Permissions = c.Permissions[:3]
-				c.Grants = c.Grants[:4]
+				c.Permissions = withoutPermission(c.Permissions, PermAnnouncementsDelete)
+				c.Grants = withoutGrant(c.Grants, PermAnnouncementsDelete)
 			},
 			want: `pantalla "announcements-list": el permiso "academic.announcements.delete" de una acción`,
+		},
+		{
+			name: "file action of the detail (slot.permission) outside the contract",
+			mutate: func(c *Contract, _ *World) {
+				c.Permissions = withoutPermission(c.Permissions, PermMaterialsDownload)
+				c.Grants = withoutGrant(c.Grants, PermMaterialsDownload)
+			},
+			want: `pantalla "material-detail": el permiso "content.materials.download" de una acción`,
+		},
+		{
+			name: "file whose key is not the one learning signs",
+			mutate: func(_ *Contract, w *World) {
+				w.MaterialFiles[0].FileURL = "materials/otro.pdf"
+			},
+			want: `archivo "fracciones-equivalentes.pdf": su clave "materials/otro.pdf"`,
+		},
+		{
+			name: "assignment of a material that is not in the world",
+			mutate: func(_ *Contract, w *World) {
+				w.Materials = nil
+				w.MaterialFiles = nil
+			},
+			want: "asignación " + MaterialAssignmentMathID,
 		},
 		{
 			name:   "repeated id",
@@ -262,6 +358,26 @@ func TestIDsNeverPanic(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "id nulo") {
 		t.Fatalf("Validate = %v, want an error naming the nil id", err)
 	}
+}
+
+func withoutPermission(in []entities.Permission, name string) []entities.Permission {
+	var out []entities.Permission
+	for _, p := range in {
+		if p.Name != name {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func withoutGrant(in []entities.RoleGrant, pattern string) []entities.RoleGrant {
+	var out []entities.RoleGrant
+	for _, g := range in {
+		if g.Pattern != pattern {
+			out = append(out, g)
+		}
+	}
+	return out
 }
 
 // InsertUsersForTest deja a la prueba de integración (paquete next_test) usar el

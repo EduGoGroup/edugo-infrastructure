@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/migrations"
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/next"
 )
 
 func countRows(t *testing.T, db *sql.DB, query string) int {
@@ -83,8 +84,10 @@ func TestMigrateSeedLine(t *testing.T) {
 	if got := countRows(t, db, `SELECT count(*) FROM iam.roles`); got != 3 {
 		t.Errorf("the next line left %d roles, want 3", got)
 	}
-	if got := countRows(t, db, `SELECT count(*) FROM iam.permissions`); got != 4 {
-		t.Errorf("the next line left %d permissions, want 4", got)
+	// Las claves de la línea crecen con cada historia (HU-02.1 suma las de
+	// materiales): se cuentan desde su contrato.
+	if got, want := countRows(t, db, `SELECT count(*) FROM iam.permissions`), len(next.BuildContract().Permissions); got != want {
+		t.Errorf("the next line left %d permissions, want %d", got, want)
 	}
 	if got := countRows(t, db, `SELECT count(*) FROM academic.schools`); got != 2 {
 		t.Errorf("the next line left %d schools, want 2", got)

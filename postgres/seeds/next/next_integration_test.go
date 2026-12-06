@@ -23,16 +23,17 @@ import (
 )
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
-// que toca: las dos tablas del §2 de la ficha AR-02.2, ni una más.
+// que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suma la HU-02.1,
+// ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                  3,
-	"iam.permissions":            4,
-	"iam.role_grants":            5,
-	"iam.resources":              2,
+	"iam.permissions":            6,
+	"iam.role_grants":            7,
+	"iam.resources":              4,
 	"academic.invitation_types":  2,
-	"ui_config.screen_templates": 2,
-	"ui_config.screen_instances": 2,
-	"ui_config.resource_screens": 2,
+	"ui_config.screen_templates": 4,
+	"ui_config.screen_instances": 4,
+	"ui_config.resource_screens": 4,
 	"academic.schools":           2,
 	"academic.academic_units":    4,
 	"academic.academic_periods":  2,
@@ -42,6 +43,11 @@ var lineRowCounts = map[string]int64{
 	"academic.memberships":       3,
 	"iam.user_roles":             4,
 	"academic.announcements":     2,
+
+	"academic.subject_offering_enrollments": 1,
+	"content.materials":                     1,
+	"content.material_file":                 1,
+	"content.material_assignment":           1,
 }
 
 // systemOnlyTables son tablas que el seed de hoy llena y la línea nueva no toca.
@@ -50,7 +56,6 @@ var systemOnlyTables = []string{
 	"academic.concept_types",
 	"academic.school_concepts",
 	"iam.user_grants",
-	"content.materials",
 	"assessment.assessment",
 }
 
@@ -95,9 +100,11 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = ?`,
 		next.UserRoleTeacherIgnacioID, "school:"+next.SchoolSanIgnacioID)
 
-	// La estudiante no tiene grants ni landing; el docente aterriza en la lista.
-	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleStudentID)
-	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key IS NULL`, next.RoleStudentID)
+	// La estudiante lleva los dos grants de sus materiales y aterriza en su
+	// lista (HU-02.1); el docente aterriza en la de anuncios.
+	expectInt(t, gdb, 2, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?
+		AND pattern IN ('content.materials.read', 'content.materials.download')`, next.RoleStudentID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key = 'my-materials-list'`, next.RoleStudentID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key = 'announcements-list'`, next.RoleTeacherID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = '*'`, next.RoleSuperAdminID)
 
@@ -106,7 +113,26 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE c.key = 'announcements' AND p.key = 'academic' AND c.is_menu_visible AND p.is_menu_visible`)
 	expectInt(t, gdb, 2, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'announcements' AND is_active`)
 
-	// Las dos pantallas, con lo que el cliente necesita en su slot_data.
+	// Contenido › Materiales, con la lista y el detalle (HU-02.1).
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
+		WHERE c.key = 'materials' AND p.key = 'content' AND c.is_menu_visible AND p.is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'materials' AND screen_type = 'list' AND screen_key = 'my-materials-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'materials' AND screen_type = 'detail' AND screen_key = 'material-detail'`)
+
+	// El material asignado a 5to A, con su PDF en la clave que firma learning, y
+	// sofia inscrita en la oferta: lo que lee `/me/materials`.
+	expectInt(t, gdb, 1, `SELECT count(*) FROM content.materials m
+		JOIN content.material_file f ON f.material_id = m.id
+		JOIN content.material_assignment a ON a.material_id = m.id
+		JOIN academic.subject_offering_enrollments e ON e.offering_id = a.subject_offering_id
+		WHERE m.id = ? AND m.status = 'ready' AND f.file_type = 'application/pdf'
+		AND f.file_size_bytes = ? AND f.file_url = ? AND e.student_membership_id = ?`,
+		next.MaterialFractionsID, next.MaterialFractionsFileSize,
+		next.MaterialFileKey(next.MaterialFractionsID, next.MaterialFractionsFileID), next.MembershipStudentFifthAID)
+
+	// Las dos pantallas de anuncios, con lo que el cliente necesita en su slot_data.
 	expectInt(t, gdb, 2, `SELECT count(*) FROM ui_config.screen_instances
 		WHERE slot_data->>'rendering' = 'sdui' AND slot_data->>'api_base_path' = '/api/v1/announcements'
 		AND slot_data->>'api_prefix' = 'platform' AND required_permission = 'academic.announcements.read'`)
