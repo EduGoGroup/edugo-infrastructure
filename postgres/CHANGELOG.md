@@ -6,6 +6,21 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.36] - 2026-12-06
+
+HU-02.1 (MVP-02, fase 2): el material del estudiante en la línea `next` (PR 52). **Sin DDL, sin tocar
+`system/` ni `playground_v2/`**; `SchemaVersion` no cambia. Tag previsto: `postgres/v0.900.36`.
+
+### Added
+
+- **`seeds/next`**: los grants de lectura y descarga de materiales para `student`, el recurso padre
+  «Contenido» con «Materiales», las plantillas `list-read-v1` y `detail-read-v1`, las pantallas
+  `my-materials-list` y el detalle del material por SDUI total, la inscripción de `est.sofia` en la oferta de
+  Matemáticas de 5.º A y un material con su `material_file` y su `material_assignment` (el objeto lo sube
+  `scripts/next-materials-upload.sh` del raíz).
+- `next.Validate` comprueba los materiales; `seedVersion` pasa a `0.2.0`.
+- Pruebas: `next_test.go`, `next_integration_test.go` y `migrate_next_integration_test.go`, al día.
+
 ## [0.900.35] - 2026-12-05
 
 AR-02.2 (MVP-02, fase 2): la línea nueva de seed, `next`. **Sin DDL, sin tocar `system/` ni
