@@ -10,7 +10,8 @@ import (
 )
 
 // TestContractPermissionKeys fija las claves de permiso de la línea: las cuatro
-// de anuncios, las dos de materiales (HU-02.1) y ninguna más. El cruce con enum.AllPermissions de edugo-shared
+// de anuncios, las dos de materiales (HU-02.1), las dos de evaluaciones del
+// estudiante (HU-02.2) y ninguna más. El cruce con enum.AllPermissions de edugo-shared
 // vive en edugo-dev-environment (este módulo no importa edugo-shared).
 func TestContractPermissionKeys(t *testing.T) {
 	want := []string{
@@ -18,6 +19,8 @@ func TestContractPermissionKeys(t *testing.T) {
 		"academic.announcements.delete",
 		"academic.announcements.read",
 		"academic.announcements.update",
+		"content.assessments_student.attempt",
+		"content.assessments_student.read",
 		"content.materials.download",
 		"content.materials.read",
 	}
@@ -60,8 +63,10 @@ func TestContractRolesAndGrants(t *testing.T) {
 		got[names[g.RoleID.String()]] = append(got[names[g.RoleID.String()]], g.Pattern)
 	}
 	sort.Strings(got[RoleStudent])
-	if strings.Join(got[RoleStudent], ",") != "content.materials.download,content.materials.read" {
-		t.Errorf("student grants = %v, want the two of the materials", got[RoleStudent])
+	wantStudent := "content.assessments_student.attempt,content.assessments_student.read," +
+		"content.materials.download,content.materials.read"
+	if strings.Join(got[RoleStudent], ",") != wantStudent {
+		t.Errorf("student grants = %v, want the two of the materials and the two of the assessments", got[RoleStudent])
 	}
 	if strings.Join(got[RoleSuperAdmin], ",") != "*" {
 		t.Errorf("super_admin grants = %v, want [*]", got[RoleSuperAdmin])
@@ -74,20 +79,26 @@ func TestContractRolesAndGrants(t *testing.T) {
 }
 
 // TestScreensCarryWhatTheClientNeeds afirma que cada instancia trae en su
-// slot_data lo que hoy suple el cliente.
+// slot_data lo que hoy suple el cliente. La toma (HU-02.2) va por la vía
+// combinada y sin ruta base: sus rutas son las tres explícitas.
 func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 	basePath := map[string]string{
-		ScreenAnnouncementsListKey: AnnouncementsAPIBasePath,
-		ScreenAnnouncementFormKey:  AnnouncementsAPIBasePath,
-		ScreenMyMaterialsListKey:   MyMaterialsAPIBasePath,
-		ScreenMaterialDetailKey:    MaterialsAPIBasePath,
+		ScreenAnnouncementsListKey:       AnnouncementsAPIBasePath,
+		ScreenAnnouncementFormKey:        AnnouncementsAPIBasePath,
+		ScreenMyMaterialsListKey:         MyMaterialsAPIBasePath,
+		ScreenMaterialDetailKey:          MaterialsAPIBasePath,
+		ScreenAssignedAssessmentsListKey: AssignedAssessmentsAPIBasePath,
+		ScreenAssessmentTakeKey:          "",
 	}
 	permission := map[string]string{
-		ScreenAnnouncementsListKey: PermAnnouncementsRead,
-		ScreenAnnouncementFormKey:  PermAnnouncementsRead,
-		ScreenMyMaterialsListKey:   PermMaterialsRead,
-		ScreenMaterialDetailKey:    PermMaterialsRead,
+		ScreenAnnouncementsListKey:       PermAnnouncementsRead,
+		ScreenAnnouncementFormKey:        PermAnnouncementsRead,
+		ScreenMyMaterialsListKey:         PermMaterialsRead,
+		ScreenMaterialDetailKey:          PermMaterialsRead,
+		ScreenAssignedAssessmentsListKey: PermAssessmentsStudentRead,
+		ScreenAssessmentTakeKey:          PermAssessmentsStudentRead,
 	}
+	rendering := map[string]string{ScreenAssessmentTakeKey: RenderingCombined}
 	slots := map[string]map[string]any{}
 	for _, s := range BuildContract().Screens {
 		var slot map[string]any
@@ -95,10 +106,14 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 			t.Fatalf("screen %q: slot_data: %v", s.ScreenKey, err)
 		}
 		slots[s.ScreenKey] = slot
-		if slot["rendering"] != "sdui" {
-			t.Errorf("screen %q: rendering = %v, want sdui", s.ScreenKey, slot["rendering"])
+		wantRendering := RenderingSDUI
+		if r, ok := rendering[s.ScreenKey]; ok {
+			wantRendering = r
 		}
-		if slot["api_base_path"] != basePath[s.ScreenKey] {
+		if slot["rendering"] != wantRendering {
+			t.Errorf("screen %q: rendering = %v, want %s", s.ScreenKey, slot["rendering"], wantRendering)
+		}
+		if got, _ := slot["api_base_path"].(string); got != basePath[s.ScreenKey] {
 			t.Errorf("screen %q: api_base_path = %v", s.ScreenKey, slot["api_base_path"])
 		}
 		if slot["api_prefix"] == nil {
@@ -159,6 +174,85 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 			t.Errorf("material-detail files.%s = %v, want %q", key, files[key], want)
 		}
 	}
+
+	// La lista de evaluaciones (HU-02.2, decisión 5): filas anidadas, el id de
+	// la fila por `row_id_key` y sin paginar.
+	assigned := slots[ScreenAssignedAssessmentsListKey]
+	if assigned["pagination"] != "none" || assigned["items_key"] != "assessments" || assigned["total_key"] != "total" ||
+		assigned["row_id_key"] != "assessment.id" || assigned["api_prefix"] != "learning" {
+		t.Errorf("assigned-assessments-list = %v", assigned)
+	}
+	columns, _ := assigned["columns"].([]any)
+	var columnKeys []string
+	for _, column := range columns {
+		entry, _ := column.(map[string]any)
+		columnKeys = append(columnKeys, entry["key"].(string))
+	}
+	if strings.Join(columnKeys, ",") != "assessment.title,assessment.subject_name,due_date" {
+		t.Errorf("assigned-assessments-list columns = %v", columnKeys)
+	}
+
+	// La toma: las tres rutas de learning y los rótulos de la confirmación.
+	take := slots[ScreenAssessmentTakeKey]
+	for key, want := range map[string]string{
+		"api_prefix": "learning", "start_path": AssessmentStartPath, "answer_path": AttemptAnswerPath,
+		"submit_path": AttemptSubmitPath, "finish_label": "Finalizar", "cancel_label": "Cancelar",
+	} {
+		if take[key] != want {
+			t.Errorf("assessment-take %s = %v, want %q", key, take[key], want)
+		}
+	}
+	if take["confirm_text"] == nil || take["back_label"] == nil {
+		t.Errorf("assessment-take without confirm_text/back_label: %v", take)
+	}
+}
+
+// TestAssessmentsStudentResource fija Contenido › Mis evaluaciones con su
+// lista por defecto y su toma, y la plantilla `take-v1` con su única acción.
+func TestAssessmentsStudentResource(t *testing.T) {
+	c := BuildContract()
+	var found bool
+	for _, r := range c.Resources {
+		if r.Key != ResourceAssessmentsStudentKey {
+			continue
+		}
+		found = true
+		if r.DisplayName != "Mis evaluaciones" || r.ParentID == nil || r.ParentID.String() != ResourceContentID ||
+			r.Icon == nil || *r.Icon != "clipboard" || r.SortOrder != 2 || r.Scope != "unit" || !r.IsMenuVisible {
+			t.Errorf("assessments_student resource = %+v", r)
+		}
+	}
+	if !found {
+		t.Fatal("no assessments_student resource")
+	}
+
+	types := map[string]string{}
+	for _, rs := range c.ResourceScreens {
+		if rs.ResourceKey == ResourceAssessmentsStudentKey {
+			types[rs.ScreenType] = rs.ScreenKey
+			if rs.ScreenType == "list" && !rs.IsDefault {
+				t.Errorf("the list of assessments_student is not the default")
+			}
+		}
+	}
+	if types["list"] != ScreenAssignedAssessmentsListKey || types["take"] != ScreenAssessmentTakeKey || len(types) != 2 {
+		t.Errorf("assessments_student screens = %v", types)
+	}
+
+	for _, tpl := range c.Templates {
+		if tpl.Name != "take-v1" {
+			continue
+		}
+		if tpl.Pattern != "take" {
+			t.Errorf("take-v1 pattern = %q", tpl.Pattern)
+		}
+		actions, err := templateActionPermissions(tpl.Definition)
+		if err != nil || strings.Join(actions, ",") != "$resource$.attempt" {
+			t.Errorf("take-v1 actions = %v (%v)", actions, err)
+		}
+		return
+	}
+	t.Fatal("no take-v1 template")
 }
 
 // TestTheStudentMaterial fija el material de 5to A: disponible, con su PDF
@@ -295,6 +389,28 @@ func TestValidateNamesTheBrokenRow(t *testing.T) {
 				w.MaterialFiles = nil
 			},
 			want: "asignación " + MaterialAssignmentMathID,
+		},
+		{
+			name: "start action of the take (slot.permission) outside the contract",
+			mutate: func(c *Contract, _ *World) {
+				c.Permissions = withoutPermission(c.Permissions, PermAssessmentsStudentAttempt)
+				c.Grants = withoutGrant(c.Grants, PermAssessmentsStudentAttempt)
+			},
+			want: `pantalla "assessment-take": el permiso "content.assessments_student.attempt" de una acción`,
+		},
+		{
+			name: "combined screen without any explicit path",
+			mutate: func(c *Contract, _ *World) {
+				c.Screens[5].SlotData = json.RawMessage(`{"rendering":"combined","api_prefix":"learning"}`)
+			},
+			want: `pantalla "assessment-take": la vía combinada no declara ninguna ruta`,
+		},
+		{
+			name: "rendering that is not of the line",
+			mutate: func(c *Contract, _ *World) {
+				c.Screens[0].SlotData = json.RawMessage(`{"rendering":"native","api_base_path":"/api/v1/announcements"}`)
+			},
+			want: `pantalla "announcements-list": la vía "native" no es de la línea`,
 		},
 		{
 			name:   "repeated id",
