@@ -4,19 +4,15 @@
 package layers_test
 
 import (
-	"context"
-	"database/sql"
-	"fmt"
 	"os"
 	"testing"
 
 	_ "github.com/lib/pq"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/wait"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/internal/pgtest"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/migrations"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/system/layers"
 )
@@ -38,10 +34,9 @@ import (
 // El gate `ENABLE_INTEGRATION_TESTS=true` evita que el test corra en
 // CI vanilla. El build tag `integration` añade un segundo cierre.
 //
-// El helper canónico (seeds/e2e/internal/testdb) no es importable
-// desde este paquete (está bajo internal/), por lo que replicamos
-// inline el patrón documentado allí: contenedor postgres:15-alpine +
-// migrations.Migrate(Force=true) sobre BD efímera.
+// La base la da internal/pgtest (una base vacía por prueba en un
+// servidor Postgres por corrida); encima corre
+// migrations.Migrate(Force=true).
 func TestL0_ApplyTwice_Idempotent(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
@@ -200,55 +195,13 @@ func assertSuperAdminWildcardGrant(t *testing.T, gdb *gorm.DB, stage string) {
 	}
 }
 
-// startPostgresForL0Test levanta un contenedor postgres:15-alpine,
-// aplica migrations.Migrate(Force=true) (que incluye system.ApplySystem
-// y por tanto NewL0().Apply una primera vez) y devuelve un *gorm.DB
-// listo para usar. Replica el patrón de seeds/e2e/internal/testdb
-// porque ese paquete está bajo internal/ y no es importable desde aquí.
+// startPostgresForL0Test pide una base vacía a pgtest (un servidor
+// Postgres por corrida), aplica migrations.Migrate(Force=true) (que
+// incluye system.ApplySystem y por tanto NewL0().Apply una primera vez)
+// y devuelve un *gorm.DB listo para usar.
 func startPostgresForL0Test(tb testing.TB) *gorm.DB {
 	tb.Helper()
-	ctx := context.Background()
-
-	req := testcontainers.ContainerRequest{
-		Image:        "postgres:15-alpine",
-		ExposedPorts: []string{"5432/tcp"},
-		Env: map[string]string{
-			"POSTGRES_USER":     "test",
-			"POSTGRES_PASSWORD": "test",
-			"POSTGRES_DB":       "testdb",
-		},
-		WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
-	}
-	container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-		ContainerRequest: req,
-		Started:          true,
-	})
-	if err != nil {
-		tb.Fatalf("l0 integration: testcontainers GenericContainer: %v", err)
-	}
-	tb.Cleanup(func() { _ = container.Terminate(ctx) })
-
-	host, err := container.Host(ctx)
-	if err != nil {
-		tb.Fatalf("l0 integration: container.Host: %v", err)
-	}
-	port, err := container.MappedPort(ctx, "5432")
-	if err != nil {
-		tb.Fatalf("l0 integration: container.MappedPort: %v", err)
-	}
-	connStr := fmt.Sprintf(
-		"host=%s port=%s user=test password=test dbname=testdb sslmode=disable",
-		host, port.Port(),
-	)
-
-	sqlDB, err := sql.Open("postgres", connStr)
-	if err != nil {
-		tb.Fatalf("l0 integration: sql.Open: %v", err)
-	}
-	if err := sqlDB.Ping(); err != nil {
-		tb.Fatalf("l0 integration: ping: %v", err)
-	}
-	tb.Cleanup(func() { _ = sqlDB.Close() })
+	sqlDB := pgtest.NewDatabase(tb)
 
 	if _, err := migrations.Migrate(sqlDB, migrations.MigrateOptions{
 		Force:  true,
