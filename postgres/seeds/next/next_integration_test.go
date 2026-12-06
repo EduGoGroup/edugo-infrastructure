@@ -23,17 +23,17 @@ import (
 )
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
-// que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suma la HU-02.1,
-// ni una más.
+// que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1
+// y la HU-02.2, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                  3,
-	"iam.permissions":            6,
-	"iam.role_grants":            7,
-	"iam.resources":              4,
+	"iam.permissions":            8,
+	"iam.role_grants":            9,
+	"iam.resources":              5,
 	"academic.invitation_types":  2,
-	"ui_config.screen_templates": 4,
-	"ui_config.screen_instances": 4,
-	"ui_config.resource_screens": 4,
+	"ui_config.screen_templates": 5,
+	"ui_config.screen_instances": 6,
+	"ui_config.resource_screens": 6,
 	"academic.schools":           2,
 	"academic.academic_units":    4,
 	"academic.academic_periods":  2,
@@ -48,6 +48,14 @@ var lineRowCounts = map[string]int64{
 	"content.materials":                     1,
 	"content.material_file":                 1,
 	"content.material_assignment":           1,
+
+	"assessment.assessment":                5,
+	"assessment.question":                  17,
+	"assessment.question_option":           34,
+	"assessment.assessment_assignment":     5,
+	"assessment.assessment_attempt":        2,
+	"assessment.assessment_attempt_answer": 7,
+	"assessment.attempt_review":            1,
 }
 
 // systemOnlyTables son tablas que el seed de hoy llena y la línea nueva no toca.
@@ -56,7 +64,6 @@ var systemOnlyTables = []string{
 	"academic.concept_types",
 	"academic.school_concepts",
 	"iam.user_grants",
-	"assessment.assessment",
 }
 
 // TestApplyLeavesExactlyTheLine migra una base vacía con la línea nueva (el
@@ -131,6 +138,48 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		AND f.file_size_bytes = ? AND f.file_url = ? AND e.student_membership_id = ?`,
 		next.MaterialFractionsID, next.MaterialFractionsFileSize,
 		next.MaterialFileKey(next.MaterialFractionsID, next.MaterialFractionsFileID), next.MembershipStudentFifthAID)
+
+	// Las evaluaciones del estudiante (HU-02.2): sus dos grants, Contenido › Mis
+	// evaluaciones con la lista por defecto y la toma, y la plantilla `take`.
+	expectInt(t, gdb, 2, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?
+		AND pattern IN ('content.assessments_student.read', 'content.assessments_student.attempt')`, next.RoleStudentID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
+		WHERE c.key = 'assessments_student' AND p.key = 'content' AND c.icon = 'clipboard' AND c.is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'assessments_student' AND screen_type = 'list' AND screen_key = 'assigned-assessments-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'assessments_student' AND screen_type = 'take' AND screen_key = 'assessment-take'`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.screen_instances s
+		JOIN ui_config.screen_templates t ON t.id = s.template_id
+		WHERE s.screen_key = 'assessment-take' AND t.pattern = 'take' AND s.slot_data->>'rendering' = 'combined'
+		AND s.slot_data->>'start_path' = ?`, next.AssessmentStartPath)
+
+	// Las cinco evaluaciones (la SELECT de la evidencia): publicadas, de examen
+	// y asignadas a la oferta en la que sofia está inscrita.
+	expectInt(t, gdb, 5, `SELECT count(*) FROM assessment.assessment a
+		JOIN assessment.assessment_assignment aa ON aa.assessment_id = a.id
+		JOIN academic.subject_offering_enrollments e ON e.offering_id = aa.subject_offering_id
+		WHERE a.status = 'published' AND a.purpose = 'exam' AND a.passing_score = 60 AND a.pass_threshold = 60
+		AND a.show_correct_answers AND a.deleted_at IS NULL AND e.student_membership_id = ?`, next.MembershipStudentFifthAID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM assessment.assessment
+		WHERE id = ? AND is_timed AND time_limit_minutes = 2 AND max_attempts IS NULL`, next.AssessmentTimedID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM assessment.assessment
+		WHERE id = ? AND available_until < '2026-12-05T00:00:00Z'`, next.AssessmentClosedID)
+
+	// E-4 aprobada (lo que mira HasPassedAttempt) y E-5 sin cupo (CountCompleted).
+	expectInt(t, gdb, 1, `SELECT count(*) FROM assessment.assessment_attempt
+		WHERE assessment_id = ? AND student_membership_id = ? AND status = 'completed' AND percentage >= 60
+		AND teacher_feedback IS NOT NULL`, next.AssessmentReadingID, next.MembershipStudentFifthAID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM assessment.assessment_attempt t
+		JOIN assessment.assessment a ON a.id = t.assessment_id
+		WHERE t.assessment_id = ? AND t.status IN ('completed', 'pending_review') AND t.percentage < 60
+		AND a.max_attempts = 1`, next.AssessmentIntegersID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM assessment.assessment_attempt_answer
+		WHERE attempt_id = ? AND review_status = 'cancelled'`, next.AttemptReadingPassedID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM assessment.attempt_review r
+		JOIN assessment.assessment_attempt_answer a ON a.id = r.attempt_answer_id
+		WHERE a.attempt_id = ? AND a.review_status = 'reviewed' AND r.points_awarded = 1 AND r.feedback IS NOT NULL`,
+		next.AttemptReadingPassedID)
 
 	// Las dos pantallas de anuncios, con lo que el cliente necesita en su slot_data.
 	expectInt(t, gdb, 2, `SELECT count(*) FROM ui_config.screen_instances

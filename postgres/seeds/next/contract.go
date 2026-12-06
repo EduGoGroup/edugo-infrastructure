@@ -24,6 +24,13 @@ const (
 	PermMaterialsRead     = "content.materials.read"
 	PermMaterialsDownload = "content.materials.download"
 
+	// Las dos de las evaluaciones del estudiante (HU-02.2): leer la lista y
+	// rendir (start, guardar cada respuesta y entregar). `.attempt` es una
+	// constante local de learning (cmd/builder/routes_attempt.go), no del enum
+	// de edugo-shared.
+	PermAssessmentsStudentRead    = "content.assessments_student.read"
+	PermAssessmentsStudentAttempt = "content.assessments_student.attempt"
+
 	// GrantAll es el comodín del super_admin.
 	GrantAll = "*"
 
@@ -31,6 +38,8 @@ const (
 	ResourceAnnouncementsKey = "announcements"
 	ResourceContentKey       = "content"
 	ResourceMaterialsKey     = "materials"
+
+	ResourceAssessmentsStudentKey = "assessments_student"
 )
 
 // Contract es el contrato de la línea nueva como datos en Go: las filas de iam,
@@ -47,7 +56,9 @@ type Contract struct {
 }
 
 // roleGrants son los grants de cada rol, por nombre de rol. La estudiante lleva
-// los dos de sus materiales desde la HU-02.1: el menú le trae «Materiales».
+// los dos de sus materiales desde la HU-02.1 (el menú le trae «Materiales») y
+// los dos de sus evaluaciones desde la HU-02.2, explícitos: sin `.attempt`,
+// `start` da 403.
 func roleGrants() map[string][]string {
 	return map[string][]string{
 		RoleSuperAdmin: {GrantAll},
@@ -60,6 +71,8 @@ func roleGrants() map[string][]string {
 		RoleStudent: {
 			PermMaterialsRead,
 			PermMaterialsDownload,
+			PermAssessmentsStudentRead,
+			PermAssessmentsStudentAttempt,
 		},
 	}
 }
@@ -67,8 +80,10 @@ func roleGrants() map[string][]string {
 // BuildContract arma el contrato de la línea: la rodaja del MVP-01 (tres roles,
 // los cuatro permisos de anuncios, sus grants, Académico › Anuncios y sus dos
 // pantallas) y, desde la HU-02.1, los materiales del estudiante (dos permisos,
-// Contenido › Materiales, la lista y el detalle), con sus plantillas y los dos
-// tipos de invitación que exigen las membresías.
+// Contenido › Materiales, la lista y el detalle) y, desde la HU-02.2, sus
+// evaluaciones (dos permisos, Contenido › Mis evaluaciones, la lista y la
+// toma), con sus plantillas y los dos tipos de invitación que exigen las
+// membresías.
 func BuildContract() Contract {
 	var c Contract
 
@@ -120,6 +135,12 @@ func BuildContract() Contract {
 			ParentID:  ptr(id(ResourceContentID)),
 			SortOrder: 1, IsMenuVisible: true, Scope: "unit", IsActive: true,
 		},
+		{
+			ID: id(ResourceAssessmentsStudentID), Key: ResourceAssessmentsStudentKey, DisplayName: "Mis evaluaciones",
+			Description: ptr("Evaluaciones asignadas al estudiante"), Icon: ptr(iconAssessmentsStudent),
+			ParentID:  ptr(id(ResourceContentID)),
+			SortOrder: 2, IsMenuVisible: true, Scope: "unit", IsActive: true,
+		},
 	}
 
 	permission := func(idStr, resourceID, name, displayName, action, scope string) entities.Permission {
@@ -137,6 +158,9 @@ func BuildContract() Contract {
 		// Las del seed de hoy (system/), con su scope `unit`.
 		permission(PermMaterialsReadID, ResourceMaterialsID, PermMaterialsRead, "Ver Materiales", "read", "unit"),
 		permission(PermMaterialsDownloadID, ResourceMaterialsID, PermMaterialsDownload, "Descargar Materiales", "download", "unit"),
+		// La de lectura es la del seed de hoy; `.attempt` nace con la línea.
+		permission(PermAssessmentsStudentReadID, ResourceAssessmentsStudentID, PermAssessmentsStudentRead, "Ver evaluaciones como estudiante", "read", "unit"),
+		permission(PermAssessmentsStudentAttemptID, ResourceAssessmentsStudentID, PermAssessmentsStudentAttempt, "Rendir evaluaciones", "attempt", "unit"),
 	}
 
 	// Orden estable: el de c.Roles, y dentro de cada rol el de roleGrants.

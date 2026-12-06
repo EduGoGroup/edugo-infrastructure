@@ -48,7 +48,11 @@ import (
 // Contenido › Materiales, `my-materials-list`, `material-detail`, su landing)
 // y el material de Matemáticas de 5to A con su PDF, su asignación y la
 // inscripción de sofia.
-const seedVersion = "0.2.0"
+// 0.3.0 (2026-12-05, HU-02.2): las evaluaciones del estudiante (dos permisos,
+// Contenido › Mis evaluaciones, `assigned-assessments-list`, la plantilla
+// `take-v1` y `assessment-take`) y las cinco evaluaciones de Matemáticas de
+// 5to A con sus preguntas, su asignación y los dos intentos entregados de sofia.
+const seedVersion = "0.3.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -122,10 +126,15 @@ func insertOn[T any](tx *gorm.DB, rows []T, keys ...string) error {
 }
 
 // requiredSlotKeys son las claves que toda instancia de la línea lleva en su
-// slot_data: la vía de la pantalla (R-092, P4) y la ruta base de su API, que se
-// escribe siempre explícita (si falta, la plataforma la deriva del permiso: la
-// causa de la deuda 252).
-var requiredSlotKeys = []string{"rendering", "api_base_path"}
+// slot_data, según su vía (R-092, P4). La SDUI total lleva la ruta base de su
+// API, que se escribe siempre explícita (si falta, la plataforma la deriva del
+// permiso: la causa de la deuda 252). La combinada (HU-02.2) lleva su prefijo
+// y sus rutas, cada una explícita en una clave `*_path`
+// (ver requireExplicitPath).
+var requiredSlotKeys = map[string][]string{
+	RenderingSDUI:     {"api_base_path"},
+	RenderingCombined: {"api_prefix"},
+}
 
 // Validate cruza el contrato con el mundo, sin base. Devuelve el primer fallo
 // con el nombre de la fila que lo causa:
@@ -201,14 +210,8 @@ func Validate(c Contract, w World) error {
 				return fmt.Errorf("pantalla %q: el permiso %q de una acción (slot.permission) no es un permiso del contrato", s.ScreenKey, permission)
 			}
 		}
-		var slot map[string]json.RawMessage
-		if err := json.Unmarshal(s.SlotData, &slot); err != nil {
-			return fmt.Errorf("pantalla %q: slot_data no es un objeto JSON: %w", s.ScreenKey, err)
-		}
-		for _, key := range requiredSlotKeys {
-			if _, ok := slot[key]; !ok {
-				return fmt.Errorf("pantalla %q: a su slot_data le falta %q", s.ScreenKey, key)
-			}
+		if err := validateSlotData(s.ScreenKey, s.SlotData); err != nil {
+			return err
 		}
 	}
 
@@ -275,8 +278,62 @@ func Validate(c Contract, w World) error {
 	if err := validateMaterials(w); err != nil {
 		return err
 	}
+	if err := validateStudentAssessments(w); err != nil {
+		return err
+	}
 
 	return duplicateID(c, w)
+}
+
+// validateSlotData exige al slot_data de una pantalla su vía y las claves que
+// esa vía pide (requiredSlotKeys). Una vía combinada declara además al menos
+// una ruta explícita: sin ella, el cliente no sabría a qué llamar.
+func validateSlotData(screenKey string, raw json.RawMessage) error {
+	var slot map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &slot); err != nil {
+		return fmt.Errorf("pantalla %q: slot_data no es un objeto JSON: %w", screenKey, err)
+	}
+	rawRendering, ok := slot["rendering"]
+	if !ok {
+		return fmt.Errorf("pantalla %q: a su slot_data le falta %q", screenKey, "rendering")
+	}
+	var rendering string
+	if err := json.Unmarshal(rawRendering, &rendering); err != nil {
+		return fmt.Errorf("pantalla %q: su rendering no es un texto: %w", screenKey, err)
+	}
+	keys, known := requiredSlotKeys[rendering]
+	if !known {
+		return fmt.Errorf("pantalla %q: la vía %q no es de la línea", screenKey, rendering)
+	}
+	for _, key := range keys {
+		if _, ok := slot[key]; !ok {
+			return fmt.Errorf("pantalla %q: a su slot_data le falta %q", screenKey, key)
+		}
+	}
+	if rendering == RenderingCombined {
+		return requireExplicitPath(screenKey, slot)
+	}
+	return nil
+}
+
+// requireExplicitPath exige a una pantalla combinada al menos una clave
+// `*_path`, y que cada una sea una ruta absoluta de la API.
+func requireExplicitPath(screenKey string, slot map[string]json.RawMessage) error {
+	found := 0
+	for key, value := range slot {
+		if !strings.HasSuffix(key, "_path") {
+			continue
+		}
+		var path string
+		if err := json.Unmarshal(value, &path); err != nil || !strings.HasPrefix(path, "/api/") {
+			return fmt.Errorf("pantalla %q: su %q no es una ruta de la API", screenKey, key)
+		}
+		found++
+	}
+	if found == 0 {
+		return fmt.Errorf("pantalla %q: la vía combinada no declara ninguna ruta (`*_path`)", screenKey)
+	}
+	return nil
 }
 
 // validateMaterials cruza los materiales con su mundo: cada archivo y cada

@@ -6,6 +6,28 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.37] - 2026-12-06
+
+HU-02.2 (MVP-02, fase 2): rendir una evaluación asignada en la línea `next` (PR 55). **Sin DDL, sin tocar
+`system/` ni `playground_v2/`**; `SchemaVersion` no cambia. Tag previsto: `postgres/v0.900.37`.
+
+### Added
+
+- **`seeds/next`, contrato**: el recurso «Mis evaluaciones» (`assessments_student`, hijo de «Contenido»,
+  icono `clipboard`) con los permisos `content.assessments_student.read` y `content.assessments_student.attempt`
+  (este último, constante local de learning), concedidos explícitos a `student`; la plantilla `take-v1`
+  (patrón `take`, con la acción «Empezar» por `$resource$.attempt`); las pantallas `assigned-assessments-list`
+  (SDUI total, columnas con ruta de puntos, `row_id_key` y `"pagination": "none"`) y `assessment-take` (vía
+  combinada, con sus rótulos y las rutas de empezar, guardar una respuesta y entregar).
+- **`seeds/next`, mundo** (`student_assessments.go`): cinco evaluaciones publicadas de examen de Matemáticas de
+  5.º A, asignadas a la oferta de `est.sofia`, con el umbral en 60: E-1 con una pregunta de cada tipo, E-2
+  cronometrada a 2 minutos, E-3 con la ventana cerrada, E-4 con un intento aprobado (71,43 %, con una
+  respuesta revisada por la docente y una corta cancelada) y E-5 con un intento reprobado y sin cupo.
+- `next.Validate` exige al `slot_data` las claves de su vía (`sdui`: `api_base_path`; `combined`:
+  `api_prefix` y al menos una ruta `*_path`) y comprueba las evaluaciones (forma del `correct_answer` por tipo,
+  posición de cada respuesta, puntaje de cada intento); `seedVersion` pasa a `0.3.0`.
+- Pruebas: `student_assessments_test.go` (nueva), `next_test.go` y `next_integration_test.go`, al día.
+
 ## [0.900.36] - 2026-12-06
 
 HU-02.1 (MVP-02, fase 2): el material del estudiante en la línea `next` (PR 52). **Sin DDL, sin tocar
