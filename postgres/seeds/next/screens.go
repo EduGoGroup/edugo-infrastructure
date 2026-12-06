@@ -269,7 +269,7 @@ const assignedAssessmentsListSlotData = `{
 // assessmentTakeSlotData es la toma, por la vía combinada: los rótulos de la
 // confirmación y de la navegación, y las tres rutas de learning (empezar,
 // guardar una respuesta por su índice y entregar). No lleva `api_base_path`:
-// sus rutas son las tres explícitas (ver requiredSlotKeysFor).
+// sus rutas son las tres explícitas (ver requiredSlotKeys, en next.go).
 const assessmentTakeSlotData = `{
   "rendering": "combined",
   "title": "Evaluación",
