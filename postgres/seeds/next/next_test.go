@@ -89,6 +89,7 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenMaterialDetailKey:          MaterialsAPIBasePath,
 		ScreenAssignedAssessmentsListKey: AssignedAssessmentsAPIBasePath,
 		ScreenAssessmentTakeKey:          "",
+		ScreenAssessmentResultKey:        AttemptsAPIBasePath,
 	}
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:       PermAnnouncementsRead,
@@ -97,6 +98,7 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenMaterialDetailKey:          PermMaterialsRead,
 		ScreenAssignedAssessmentsListKey: PermAssessmentsStudentRead,
 		ScreenAssessmentTakeKey:          PermAssessmentsStudentRead,
+		ScreenAssessmentResultKey:        PermAssessmentsStudentRead,
 	}
 	rendering := map[string]string{ScreenAssessmentTakeKey: RenderingCombined}
 	slots := map[string]map[string]any{}
@@ -235,7 +237,8 @@ func TestAssessmentsStudentResource(t *testing.T) {
 			}
 		}
 	}
-	if types["list"] != ScreenAssignedAssessmentsListKey || types["take"] != ScreenAssessmentTakeKey || len(types) != 2 {
+	if types["list"] != ScreenAssignedAssessmentsListKey || types["take"] != ScreenAssessmentTakeKey ||
+		types["result"] != ScreenAssessmentResultKey || len(types) != 3 {
 		t.Errorf("assessments_student screens = %v", types)
 	}
 
