@@ -38,6 +38,8 @@ const (
 	// toma (al entregar y con «Ver mi último resultado»), nunca desde el menú.
 	ScreenAssessmentResultKey = "assessment-result"
 
+	// Las rutas del resultado: el slot data las lee de aquí y la prueba de
+	// rutas de edugo-dev-environment, también.
 	AttemptsAPIBasePath = "/api/v1/attempts"
 	AttemptResultsPath  = "/{id}/results"
 	MyAttemptsPath      = "/api/v1/me/attempts?assessment_id={assessment_id}"
@@ -318,9 +320,9 @@ const assessmentResultSlotData = `{
   "title": "Resultado",
   "page_title": "Resultado",
   "api_prefix": "learning",
-  "api_base_path": "/api/v1/attempts",
-  "item_path": "/{id}/results",
-  "attempts_path": "/api/v1/me/attempts?assessment_id={assessment_id}",
+  "api_base_path": "` + AttemptsAPIBasePath + `",
+  "item_path": "` + AttemptResultsPath + `",
+  "attempts_path": "` + MyAttemptsPath + `",
   "sections": [],
   "result": {
     "header": [
