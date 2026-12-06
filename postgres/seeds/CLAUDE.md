@@ -91,7 +91,7 @@ Implementado por capas que cumplen la interfaz `Layer` (métodos `Name()`, `Seed
   - `l2_*.go` — capa L2 (segunda pantalla `announcement-form`).
   - `l3_*.go` — capa L3 (recurso `materials` con CRUD parcial sin delete + 2 pantallas).
   - `l4_full.go` + `l4_constants.go` — capa L4 (sistema completo, datos por dominio en `system/l4/`).
-  - `l*_apply_twice_integration_test.go` — tests integration de idempotencia con testcontainer postgres.
+  - `l*_apply_twice_integration_test.go` — tests integration de idempotencia; su base vacía la da `internal/pgtest` (un Postgres por corrida).
 - `system/l4/` — sub-paquete con los datos de L4 por dominio (resources, roles_permissions, screen_templates, screen_instances, resource_screens, concept_types) + accessors públicos para que el cross-checker los consuma.
 
 ### playground_v2/ — Único mundo de datos (escuelas, usuarios, académico)

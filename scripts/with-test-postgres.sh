@@ -16,6 +16,14 @@ TIMEOUT=90
 
 [ "$#" -gt 0 ] || { echo "uso: $0 <comando…>" >&2; exit 2; }
 
+# Con un servidor ya dado (EDUGO_TEST_PG_ADDR=host:puerto, superusuario test/test), no se arranca nada.
+# Es el camino cuando Docker no corre en esta máquina: con el contexto `mint`, el puerto se publicaría en
+# el 127.0.0.1 de mint, no en el de la Mac; ahí hace falta un túnel o un servidor propio.
+if [ -n "${EDUGO_TEST_PG_ADDR:-}" ]; then
+  echo "Postgres de integración: el dado en EDUGO_TEST_PG_ADDR ($EDUGO_TEST_PG_ADDR)"
+  exec "$@"
+fi
+
 docker run -d --rm --name "$NAME" \
   -e POSTGRES_USER=test -e POSTGRES_PASSWORD=test \
   -p 127.0.0.1::5432 "$IMAGE" -c max_connections=300 >/dev/null
