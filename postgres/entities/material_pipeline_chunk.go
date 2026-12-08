@@ -17,15 +17,16 @@ import (
 // sin campo de relación). El UNIQUE (job_id, seq) sí lo materializa GORM desde el
 // tag `uniqueIndex`.
 type MaterialPipelineChunk struct {
-	ID        uuid.UUID       `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`
-	JobID     uuid.UUID       `db:"job_id" gorm:"type:uuid;index;not null;constraint:material_pipeline_chunk_job_fkey,OnDelete:CASCADE;uniqueIndex:uq_material_pipeline_chunk_job_seq,priority:1" validate:"required,uuid"`
-	Seq       int             `db:"seq" gorm:"not null;uniqueIndex:uq_material_pipeline_chunk_job_seq,priority:2" validate:"required"`
-	ChunkText string          `db:"chunk_text" gorm:"type:text;not null" validate:"required"`
-	Summary   *string         `db:"summary" gorm:"type:text;default:null" validate:"omitempty"`
-	Artifacts json.RawMessage `db:"artifacts" gorm:"type:jsonb;default:null"`
-	Status    string          `db:"status" gorm:"not null;type:varchar(20);index;default:'pending';check:material_pipeline_chunk_status_check,status IN ('pending','processing','done','failed')" validate:"required,oneof=pending processing done failed"`
-	Attempts  int             `db:"attempts" gorm:"not null;default:0"`
-	UpdatedAt time.Time       `db:"updated_at" gorm:"not null;autoUpdateTime" validate:"-"`
+	ID         uuid.UUID       `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`
+	JobID      uuid.UUID       `db:"job_id" gorm:"type:uuid;index;not null;constraint:material_pipeline_chunk_job_fkey,OnDelete:CASCADE;uniqueIndex:uq_material_pipeline_chunk_job_seq,priority:1" validate:"required,uuid"`
+	Seq        int             `db:"seq" gorm:"not null;uniqueIndex:uq_material_pipeline_chunk_job_seq,priority:2" validate:"required"`
+	ChunkText  string          `db:"chunk_text" gorm:"type:text;not null" validate:"required"`
+	Summary    *string         `db:"summary" gorm:"type:text;default:null" validate:"omitempty"`
+	Artifacts  json.RawMessage `db:"artifacts" gorm:"type:jsonb;default:null"`
+	Status     string          `db:"status" gorm:"not null;type:varchar(20);index;default:'pending';check:material_pipeline_chunk_status_check,status IN ('pending','processing','done','failed')" validate:"required,oneof=pending processing done failed"`
+	ReasonCode *string         `db:"reason_code" gorm:"type:varchar(40);default:null" validate:"omitempty"`
+	Attempts   int             `db:"attempts" gorm:"not null;default:0"`
+	UpdatedAt  time.Time       `db:"updated_at" gorm:"not null;autoUpdateTime" validate:"-"`
 }
 
 // TableName retorna el nombre de la tabla en PostgreSQL

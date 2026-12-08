@@ -4,19 +4,15 @@
 package l4_test
 
 import (
-	"context"
-	"database/sql"
-	"fmt"
 	"os"
 	"testing"
 
 	_ "github.com/lib/pq"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/wait"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/internal/pgtest"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/migrations"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/system/l4"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/system/layers"
@@ -38,7 +34,7 @@ import (
 //	    go test -tags=integration -run TestL4_DashboardHome -count=1 \
 //	        ./postgres/seeds/system/l4/...
 //
-// Requiere docker corriendo (testcontainers).
+// Requiere docker corriendo (la base la da internal/pgtest).
 func TestL4_DashboardHome_Seeded(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
@@ -103,53 +99,12 @@ func TestL4_DashboardHome_Seeded(t *testing.T) {
 	}
 }
 
-// startPostgresForL4DashboardHomeTest levanta postgres:15-alpine y
-// ejecuta migrations.Migrate(Force=true, SeedUpToLayer=L4_LAYER_NAME).
-// Replica el patrón de startPostgresForL4AliasTest.
+// startPostgresForL4DashboardHomeTest pide una base vacía a pgtest (un
+// servidor Postgres por corrida) y ejecuta
+// migrations.Migrate(Force=true, SeedUpToLayer=L4_LAYER_NAME).
 func startPostgresForL4DashboardHomeTest(tb testing.TB) *gorm.DB {
 	tb.Helper()
-	ctx := context.Background()
-
-	req := testcontainers.ContainerRequest{
-		Image:        "postgres:15-alpine",
-		ExposedPorts: []string{"5432/tcp"},
-		Env: map[string]string{
-			"POSTGRES_USER":     "test",
-			"POSTGRES_PASSWORD": "test",
-			"POSTGRES_DB":       "testdb",
-		},
-		WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
-	}
-	container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-		ContainerRequest: req,
-		Started:          true,
-	})
-	if err != nil {
-		tb.Fatalf("l4 dashboard-home integration: testcontainers GenericContainer: %v", err)
-	}
-	tb.Cleanup(func() { _ = container.Terminate(ctx) })
-
-	host, err := container.Host(ctx)
-	if err != nil {
-		tb.Fatalf("l4 dashboard-home integration: container.Host: %v", err)
-	}
-	port, err := container.MappedPort(ctx, "5432")
-	if err != nil {
-		tb.Fatalf("l4 dashboard-home integration: container.MappedPort: %v", err)
-	}
-	connStr := fmt.Sprintf(
-		"host=%s port=%s user=test password=test dbname=testdb sslmode=disable",
-		host, port.Port(),
-	)
-
-	sqlDB, err := sql.Open("postgres", connStr)
-	if err != nil {
-		tb.Fatalf("l4 dashboard-home integration: sql.Open: %v", err)
-	}
-	if err := sqlDB.Ping(); err != nil {
-		tb.Fatalf("l4 dashboard-home integration: ping: %v", err)
-	}
-	tb.Cleanup(func() { _ = sqlDB.Close() })
+	sqlDB := pgtest.NewDatabase(tb)
 
 	if _, err := migrations.Migrate(sqlDB, migrations.MigrateOptions{
 		Force:         true,

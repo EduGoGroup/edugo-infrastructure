@@ -1,49 +1,19 @@
 package migrations_test
 
 import (
-	"context"
-	"database/sql"
 	"os"
 	"testing"
 
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/internal/pgtest"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/migrations"
-	_ "github.com/lib/pq"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/wait"
 )
 
 func TestN5InfraGate(t *testing.T) {
 	if os.Getenv("ENABLE_INTEGRATION_TESTS") != "true" {
 		t.Skip("Set ENABLE_INTEGRATION_TESTS=true")
 	}
-	ctx := context.Background()
-	req := testcontainers.ContainerRequest{
-		Image:        "postgres:15-alpine",
-		ExposedPorts: []string{"5432/tcp"},
-		Env: map[string]string{
-			"POSTGRES_USER":     "test",
-			"POSTGRES_PASSWORD": "test",
-			"POSTGRES_DB":       "test",
-		},
-		WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
-	}
-	container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-		ContainerRequest: req,
-		Started:          true,
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = container.Terminate(ctx) }()
-	host, _ := container.Host(ctx)
-	port, _ := container.MappedPort(ctx, "5432/tcp")
-	dsn := "postgres://test:test@" + host + ":" + port.Port() + "/test?sslmode=disable"
-	db, err := sql.Open("postgres", dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = db.Close() }()
-	_, err = migrations.Migrate(db, migrations.MigrateOptions{Force: true, DBUser: "test"})
+	db := pgtest.NewDatabase(t)
+	_, err := migrations.Migrate(db, migrations.MigrateOptions{Force: true, DBUser: "test"})
 	if err != nil {
 		t.Fatalf("migrate: %v", err)
 	}

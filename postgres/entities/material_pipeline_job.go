@@ -29,6 +29,11 @@ type MaterialPipelineJob struct {
 	Params                  json.RawMessage `db:"params" gorm:"type:jsonb;default:null"`
 	AssessmentID            *uuid.UUID      `db:"assessment_id" gorm:"type:uuid;default:null" validate:"omitempty,uuid"`
 	LastError               *string         `db:"last_error" gorm:"type:text;default:null" validate:"omitempty"`
+	Outcome                 *string         `db:"outcome" gorm:"type:varchar(20);default:null;check:material_pipeline_job_outcome_check,outcome IN ('degraded')" validate:"omitempty,oneof=degraded"`
+	WaitingOn               *string         `db:"waiting_on" gorm:"type:varchar(20);default:null;check:material_pipeline_job_waiting_on_check,waiting_on IN ('service')" validate:"omitempty,oneof=service"`
+	ReasonCode              *string         `db:"reason_code" gorm:"type:varchar(40);default:null" validate:"omitempty"`
+	ResumeCount             int             `db:"resume_count" gorm:"type:integer;not null;default:0" validate:"gte=0"`
+	NextResumeAt            *time.Time      `db:"next_resume_at" gorm:"type:timestamptz;default:null"`
 	CreatedAt               time.Time       `db:"created_at" gorm:"not null;autoCreateTime" validate:"-"`
 	UpdatedAt               time.Time       `db:"updated_at" gorm:"not null;autoUpdateTime" validate:"-"`
 	CompletedAt             *time.Time      `db:"completed_at" gorm:"default:null"`

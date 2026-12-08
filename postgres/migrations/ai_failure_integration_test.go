@@ -66,7 +66,7 @@ func containsName(names []string, want string) bool {
 
 // TestAIFailureTable_Exists (MVP-IA HU-IA.6): assessment.ai_failure exists with the
 // contract the rescue routine and the teacher screen consume: columns and types,
-// its three CHECK, the unique per target, the due index and the updated_at trigger.
+// its four CHECK, the unique per target, the due index and the updated_at trigger.
 func TestAIFailureTable_Exists(t *testing.T) {
 	db := migratedPostgres(t)
 
@@ -78,6 +78,7 @@ func TestAIFailureTable_Exists(t *testing.T) {
 		"target_id":     {"uuid", "NO"},
 		"status":        {"character varying", "NO"},
 		"cause_class":   {"character varying", "NO"},
+		"cause_detail":  {"character varying", "YES"},
 		"last_error":    {"text", "YES"},
 		"retry_count":   {"integer", "NO"},
 		"next_retry_at": {"timestamp with time zone", "YES"},
@@ -114,12 +115,12 @@ func TestAIFailureTable_Exists(t *testing.T) {
 	if err := db.QueryRow(`
 		SELECT count(*) FROM information_schema.columns
 		WHERE table_schema = 'assessment' AND table_name = 'ai_failure'
-		  AND column_name IN ('target_type', 'status', 'cause_class') AND character_maximum_length = 20`,
+		  AND column_name IN ('target_type', 'status', 'cause_class', 'cause_detail') AND character_maximum_length = 20`,
 	).Scan(&shortVarchars); err != nil {
 		t.Fatalf("Error leyendo el largo de los varchar: %v", err)
 	}
-	if shortVarchars != 3 {
-		t.Errorf("target_type, status y cause_class deberían ser varchar(20); lo son %d de 3", shortVarchars)
+	if shortVarchars != 4 {
+		t.Errorf("target_type, status, cause_class y cause_detail deberían ser varchar(20); lo son %d de 4", shortVarchars)
 	}
 
 	var primaryKey string
@@ -137,6 +138,7 @@ func TestAIFailureTable_Exists(t *testing.T) {
 	t.Logf("CHECK de assessment.ai_failure: %v", checks)
 	wantChecks := []string{
 		"ai_failure_cause_class_check",
+		"ai_failure_cause_detail_check",
 		"ai_failure_status_check",
 		"ai_failure_target_type_check",
 	}
@@ -228,6 +230,17 @@ func TestAIFailureTable_Exists(t *testing.T) {
 		if !strings.Contains(err.Error(), tc.wantInError) {
 			t.Errorf("%s: el error no nombra %s: %v", tc.name, tc.wantInError, err)
 		}
+	}
+
+	_, err = db.Exec(`
+		INSERT INTO assessment.ai_failure (target_type, target_id, status, cause_class, cause_detail, created_at, updated_at)
+		VALUES ('attempt', $1, 'retrying', 'data', 'bogus', now(), now())`,
+		uuid.New(),
+	)
+	if err == nil {
+		t.Errorf("unknown cause_detail: la fila debería rechazarse")
+	} else if !strings.Contains(err.Error(), "ai_failure_cause_detail_check") {
+		t.Errorf("unknown cause_detail: el error no nombra ai_failure_cause_detail_check: %v", err)
 	}
 
 	// The set_updated_at trigger moves updated_at on every UPDATE.

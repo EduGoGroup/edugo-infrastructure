@@ -30,9 +30,14 @@ Gates antes de un PR, desde la raíz y con `GOWORK=off`: `make ci-local` (fmt-ch
 en el job por módulo y **falla** si hay una vulnerabilidad alcanzable (plan 054, H.2; Dependabot apagado).
 **Gate local obligatorio: `GOWORK=off make test-integration`** (plan 054, S.6; decisión del dueño del
 2026-11-14). Corre la integración de `postgres/` (`ENABLE_INTEGRATION_TESTS=true`, `-tags integration`,
-`-count=1`, `-p 1`) contra un Postgres de testcontainers, así que **pide Docker en marcha**. Va un paquete
-a la vez porque cada uno arranca su contenedor con 60 s de espera: en paralelo y con la máquina cargada, el
-arranque vence («context deadline exceeded») sin que haya un fallo real. Vara: 165 tests en verde (`--- PASS` de nivel superior; 247 contando subtests; HU-DEMO.5 sumó 10). Se corre **antes de cada
+`-count=1`) contra **un solo Postgres por corrida**, así que **pide Docker en marcha**:
+`scripts/with-test-postgres.sh` lo arranca y lo borra al salir, y cada prueba pide su base vacía a
+`postgres/internal/pgtest` (`NewDatabase`). **Una prueba nueva no levanta su propio contenedor**: usa
+`pgtest`. Un `go test` de un paquete suelto, sin el script, también vale: `pgtest` arranca un contenedor
+para ese binario; un `go test ./...` sin el script arranca uno por paquete, así que el gate es el `make`. Con
+Docker fuera de la Mac (contexto `mint`), el puerto queda en el loopback del otro host: se pasa un servidor
+alcanzable en `EDUGO_TEST_PG_ADDR` y el script no arranca nada.
+Vara: 188 tests en verde (`--- PASS` de nivel superior; 292 contando subtests), en unos 15 s (2026-12-06). Se corre **antes de cada
 PR que toque `postgres/`**, sobre todo migraciones, seeds o entities, y el código de salida se lee sin pipe.
 **La CI no lo corre**: `make test` y `make ci-local` van con `-short` y sin el tag, de modo que un verde de CI
 no dice nada de la integración. El lint sí ve esos ficheros: `.golangci.yml` lleva `run.build-tags: [integration]`.

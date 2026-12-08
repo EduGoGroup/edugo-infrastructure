@@ -4,19 +4,15 @@
 package next_test
 
 import (
-	"context"
-	"database/sql"
-	"fmt"
 	"os"
 	"testing"
 
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/internal/pgtest"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/migrations"
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/next"
 	"github.com/google/uuid"
 	_ "github.com/lib/pq"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/wait"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
@@ -211,48 +207,14 @@ func TestApplyTwiceDoesNotDuplicate(t *testing.T) {
 	}
 }
 
-// startLineDB arranca un Postgres efímero y lo migra con la línea nueva.
+// startLineDB pide una base vacía a pgtest (un servidor por corrida) y la migra
+// con la línea nueva.
 func startLineDB(tb testing.TB) *gorm.DB {
 	tb.Helper()
 	if os.Getenv("ENABLE_INTEGRATION_TESTS") != "true" {
 		tb.Skip("Set ENABLE_INTEGRATION_TESTS=true to run integration tests")
 	}
-	ctx := context.Background()
-	container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-		ContainerRequest: testcontainers.ContainerRequest{
-			Image:        "postgres:15-alpine",
-			ExposedPorts: []string{"5432/tcp"},
-			Env: map[string]string{
-				"POSTGRES_USER":     "test",
-				"POSTGRES_PASSWORD": "test",
-				"POSTGRES_DB":       "testdb",
-			},
-			WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
-		},
-		Started: true,
-	})
-	if err != nil {
-		tb.Fatalf("next integration: GenericContainer: %v", err)
-	}
-	tb.Cleanup(func() { _ = container.Terminate(ctx) })
-
-	host, err := container.Host(ctx)
-	if err != nil {
-		tb.Fatalf("next integration: Host: %v", err)
-	}
-	port, err := container.MappedPort(ctx, "5432")
-	if err != nil {
-		tb.Fatalf("next integration: MappedPort: %v", err)
-	}
-	sqlDB, err := sql.Open("postgres", fmt.Sprintf(
-		"host=%s port=%s user=test password=test dbname=testdb sslmode=disable", host, port.Port()))
-	if err != nil {
-		tb.Fatalf("next integration: sql.Open: %v", err)
-	}
-	if err := sqlDB.Ping(); err != nil {
-		tb.Fatalf("next integration: ping: %v", err)
-	}
-	tb.Cleanup(func() { _ = sqlDB.Close() })
+	sqlDB := pgtest.NewDatabase(tb)
 
 	if _, err := migrations.Migrate(sqlDB, migrations.MigrateOptions{
 		Force:    true,

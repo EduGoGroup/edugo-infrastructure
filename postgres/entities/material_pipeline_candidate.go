@@ -26,6 +26,7 @@ type MaterialPipelineCandidate struct {
 	Payload     json.RawMessage `db:"payload" gorm:"type:jsonb;not null"`
 	Embedding   json.RawMessage `db:"embedding" gorm:"type:jsonb;default:null"`
 	Status      string          `db:"status" gorm:"not null;type:varchar(30);index;default:'candidate';check:material_pipeline_candidate_status_check,status IN ('candidate','dropped_dup','dropped_irrelevant','selected')" validate:"required,oneof=candidate dropped_dup dropped_irrelevant selected"`
+	ReasonCode  *string         `db:"reason_code" gorm:"type:varchar(40);default:null" validate:"omitempty"`
 	DedupeGroup *uuid.UUID      `db:"dedupe_group" gorm:"type:uuid;default:null" validate:"omitempty,uuid"`
 	Score       *float64        `db:"score" gorm:"type:numeric;default:null" validate:"omitempty"`
 	CreatedAt   time.Time       `db:"created_at" gorm:"not null;autoCreateTime" validate:"-"`
