@@ -66,7 +66,7 @@ func containsName(names []string, want string) bool {
 
 // TestAIFailureTable_Exists (MVP-IA HU-IA.6): assessment.ai_failure exists with the
 // contract the rescue routine and the teacher screen consume: columns and types,
-// its three CHECK, the unique per target, the due index and the updated_at trigger.
+// its four CHECK, the unique per target, the due index and the updated_at trigger.
 func TestAIFailureTable_Exists(t *testing.T) {
 	db := migratedPostgres(t)
 

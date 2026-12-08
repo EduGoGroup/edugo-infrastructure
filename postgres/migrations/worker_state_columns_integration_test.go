@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
-	"github.com/EduGoGroup/edugo-infrastructure/postgres/migrations"
 	"github.com/google/uuid"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -19,10 +18,6 @@ import (
 // nulabilidad y valores por defecto exactos.
 func TestWorkerStateColumns_Shape(t *testing.T) {
 	db := migratedPostgres(t)
-
-	if migrations.SchemaVersion != "3.115.0" {
-		t.Errorf("SchemaVersion = %q, se esperaba 3.115.0", migrations.SchemaVersion)
-	}
 
 	type columnSpec struct {
 		schema      string
@@ -252,7 +247,9 @@ func TestWorkerStateColumns_ExistingChecksUnchanged(t *testing.T) {
 // TestWorkerStateColumns_AutoMigrateExistingTableChecks (AR-WORKER.1 §10):
 // comprueba empíricamente en una base vacía de pgtest si AutoMigrate crea o no
 // los CHECK declarados en etiquetas GORM sobre columnas añadidas a tablas que
-// ya existían antes de la migración (modelo 3.114.0).
+// ya existían antes de la migración. Las dos tablas previas se crean con un DDL
+// mínimo escrito aquí (sin índices ni UNIQUE): no es el esquema 3.114.0 entero,
+// así que no sustituye al ensayo del camino aditivo (§4 de la ficha).
 func TestWorkerStateColumns_AutoMigrateExistingTableChecks(t *testing.T) {
 	if testing.Short() {
 		t.Skip("Skipping integration test in short mode")

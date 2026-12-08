@@ -10,8 +10,9 @@ AR-WORKER.1 (MVP-WORKER, fase 2): nueve columnas aditivas en cinco tablas del es
 sin tocar `pre_gorm.sql`, `post_gorm.sql`, ningún `CHECK` existente ni ningún seed (R-105, R-107, R-126).
 `SchemaVersion` 3.114.0 → **3.115.0** (`ComputeFilesHash()` no cambia). Tag previsto: `postgres/v0.900.39`.
 
-Cambio suelto previo en la rama `dev` (2026-12-06): la integración levanta **un Postgres por corrida** y no
-uno por prueba.
+Cambio suelto previo (PR #61), pedido por Jhoan el 2026-12-06: la integración levanta **un Postgres por
+corrida** y no uno por prueba. Solo toca pruebas y su arranque: sin DDL, sin datos de seed, `SchemaVersion` no
+cambia. Son las viñetas de `internal/pgtest` en adelante, bajo «Changed».
 
 ### Added
 
@@ -25,8 +26,8 @@ uno por prueba.
   - `assessment.ai_failure`: `cause_detail` (`varchar(20)`, `CHECK IN ('quality','time','service','data','unknown')`).
 - **`migrations/worker_state_columns_integration_test.go`** (nueva): prueba `_Shape` (9 columnas / 5 tablas),
   `_NewChecks` (3 nuevos `CHECK` con `NULL` y rechazos), `_ExistingChecksUnchanged` (7 `CHECK` previos
-  literales con `pg_get_constraintdef`) y `_AutoMigrateExistingTableChecks` (comprobación empírica de que
-  `AutoMigrate` materializa los `CHECK` de etiqueta sobre tablas ya existentes).
+  literales con `pg_get_constraintdef`) y `_AutoMigrateExistingTableChecks` (`AutoMigrate` crea los tres `CHECK` de
+  etiqueta sobre dos tablas que ya existían, hechas con un DDL mínimo: no sustituye al ensayo del camino aditivo).
 
 ### Changed
 
