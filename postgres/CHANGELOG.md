@@ -6,12 +6,35 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
-Cambio suelto, pedido por Jhoan el 2026-12-06: la integración levanta **un Postgres por corrida** y no uno por
-prueba. Solo toca pruebas y su arranque: sin DDL, sin datos de seed, `SchemaVersion` no cambia.
+AR-WORKER.1 (MVP-WORKER, fase 2): nueve columnas aditivas en cinco tablas del estado veraz de `learning`,
+sin tocar `pre_gorm.sql`, `post_gorm.sql`, ningún `CHECK` existente ni ningún seed (R-105, R-107, R-126).
+`SchemaVersion` 3.114.0 → **3.115.0** (`ComputeFilesHash()` no cambia). Tag previsto: `postgres/v0.900.39`.
+
+Cambio suelto previo (PR #61), pedido por Jhoan el 2026-12-06: la integración levanta **un Postgres por
+corrida** y no uno por prueba. Solo toca pruebas y su arranque: sin DDL, sin datos de seed, `SchemaVersion` no
+cambia. Son las viñetas de `internal/pgtest` en adelante, bajo «Changed».
+
+### Added
+
+- **Entities (`content` y `assessment`)**, nueve columnas aditivas (nullable salvo `resume_count`):
+  - `content.material_pipeline_job`: `outcome` (`varchar(20)`, `CHECK IN ('degraded')`), `waiting_on`
+    (`varchar(20)`, `CHECK IN ('service')`), `reason_code` (`varchar(40)`), `resume_count` (`integer NOT NULL
+    DEFAULT 0`) y `next_resume_at` (`timestamptz`).
+  - `content.material_pipeline_chunk`: `reason_code` (`varchar(40)`).
+  - `content.material_pipeline_candidate` (enmienda 2026-12-08): `reason_code` (`varchar(40)`).
+  - `assessment.assessment_attempt_answer`: `ai_review_reason` (`varchar(40)`).
+  - `assessment.ai_failure`: `cause_detail` (`varchar(20)`, `CHECK IN ('quality','time','service','data','unknown')`).
+- **`migrations/worker_state_columns_integration_test.go`** (nueva): prueba `_Shape` (9 columnas / 5 tablas),
+  `_NewChecks` (3 nuevos `CHECK` con `NULL` y rechazos), `_ExistingChecksUnchanged` (7 `CHECK` previos
+  literales con `pg_get_constraintdef`) y `_AutoMigrateExistingTableChecks` (`AutoMigrate` crea los tres `CHECK` de
+  etiqueta sobre dos tablas que ya existían, hechas con un DDL mínimo: no sustituye al ensayo del camino aditivo).
 
 ### Changed
 
-- **`internal/pgtest`** (nuevo): `NewDatabase(tb)` da a cada prueba una base vacía, de dueño `test`, en un
+- **`migrations/version.go`**: `SchemaVersion` pasa a `"3.115.0"` (solo tags GORM; `ComputeFilesHash()` no cambia).
+- **`migrations/ai_failure_integration_test.go`**: `TestAIFailureTable_Exists` actualizado a 12 columnas y 4
+  `CHECK`, sumando rechazo de `cause_detail` inválido sin alterar los rechazos previos.
+- **`internal/pgtest`** (nuevo, PR #61): `NewDatabase(tb)` da a cada prueba una base vacía, de dueño `test`, en un
   servidor compartido, y la borra al limpiar. El servidor es el de `EDUGO_TEST_PG_ADDR` o, en un `go test`
   suelto, un contenedor por binario que el paquete arranca y que reemplaza si Docker no publica su puerto.
 - Los doce sitios que arrancaban su propio contenedor (`migrations`, `seeds/e2e/internal/testdb`, `seeds/next`,

@@ -25,6 +25,7 @@ type AssessmentAttemptAnswer struct {
 	QuestionID       *uuid.UUID `db:"question_id" gorm:"type:uuid;constraint:assessment_attempt_answer_question_fkey,OnDelete:SET NULL" validate:"omitempty,uuid"`
 	StudentAnswer    *string    `db:"student_answer" gorm:"default:null" validate:"omitempty"`
 	ReviewStatus     string     `db:"review_status" gorm:"not null;type:varchar(20);default:'pending'" validate:"required,oneof=pending auto_graded reviewed ai_reviewed cancelled"`
+	AIReviewReason   *string    `db:"ai_review_reason" gorm:"type:varchar(40);default:null" validate:"omitempty"`
 	IsCorrect        *bool      `db:"is_correct" gorm:"default:null"`
 	PointsEarned     *float64   `db:"points_earned" gorm:"type:decimal(5,2)" validate:"omitempty"`
 	MaxPoints        *float64   `db:"max_points" gorm:"type:decimal(5,2)" validate:"omitempty"`

@@ -1196,7 +1196,24 @@ import (
 //     demo siembra tres filas en assessment.ai_failure sobre intentos de E-R
 //     (base, ninguna). Sin DDL → ComputeFilesHash() no cambia; bump
 //     obligatorio por la regla 1. El migrador pide forzar: se resiembra.
-const SchemaVersion = "3.114.0"
+//   - 3.115.0 (MVP-WORKER AR-WORKER.1 — estado veraz en learning, solo con
+//     columnas nuevas): nueve columnas aditivas en cinco tablas, todas
+//     nullable salvo resume_count (integer NOT NULL DEFAULT 0), para que
+//     ningún seed ni lectura actual se rompa:
+//     content.material_pipeline_job (outcome varchar(20) CHECK IN ('degraded'),
+//     waiting_on varchar(20) CHECK IN ('service'), reason_code varchar(40),
+//     resume_count integer NOT NULL DEFAULT 0, next_resume_at timestamptz),
+//     content.material_pipeline_chunk (reason_code varchar(40)),
+//     content.material_pipeline_candidate (reason_code varchar(40)),
+//     assessment.assessment_attempt_answer (ai_review_reason varchar(40)) y
+//     assessment.ai_failure (cause_detail varchar(20) CHECK IN
+//     ('quality','time','service','data','unknown')). Ningún CHECK previo
+//     cambia y ningún seed cambia. Cambio SOLO en los entities (tags GORM) →
+//     no toca pre/post_gorm.sql → ComputeFilesHash() NO cambia; bump
+//     obligatorio por la regla 1. AutoMigrate las agrega al recrear o migrar
+//     la BD local; en uat, demo y Neon llegan por el camino aditivo antes de
+//     desplegar learning.
+const SchemaVersion = "3.115.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).
