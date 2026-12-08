@@ -6,9 +6,11 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
-AR-WORKER.1 (MVP-WORKER, fase 2): nueve columnas aditivas en cinco tablas del estado veraz de `learning`,
+## [0.900.39] - 2026-12-08
+
+AR-WORKER.1 (MVP-WORKER, fase 2; PR 62): nueve columnas aditivas en cinco tablas del estado veraz de `learning`,
 sin tocar `pre_gorm.sql`, `post_gorm.sql`, ningún `CHECK` existente ni ningún seed (R-105, R-107, R-126).
-`SchemaVersion` 3.114.0 → **3.115.0** (`ComputeFilesHash()` no cambia). Tag previsto: `postgres/v0.900.39`.
+`SchemaVersion` 3.114.0 → **3.115.0** (`ComputeFilesHash()` no cambia). Tag: `postgres/v0.900.39`.
 
 Cambio suelto previo (PR #61), pedido por Jhoan el 2026-12-06: la integración levanta **un Postgres por
 corrida** y no uno por prueba. Solo toca pruebas y su arranque: sin DDL, sin datos de seed, `SchemaVersion` no
