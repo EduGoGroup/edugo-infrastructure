@@ -72,9 +72,20 @@ func TestTeacherAssessmentsContract(t *testing.T) {
 		t.Fatalf("list slot_data JSON: %v", err)
 	}
 	if listSlot["rendering"] != RenderingSDUI || listSlot["api_base_path"] != AssessmentsAPIBasePath ||
-		listSlot["items_key"] != "assessments" || listSlot["total_key"] != "total" {
+		listSlot["items_key"] != "assessments" || listSlot["total_key"] != "total" ||
+		listSlot["empty_state_title"] != "Sin evaluaciones" ||
+		listSlot["empty_state_description"] != "Todavía no tienes evaluaciones creadas." {
 		t.Errorf("list slot_data = %v", listSlot)
 	}
+	pag, _ := listSlot["pagination"].(map[string]any)
+	if pag["page_param"] != "page" || pag["size_param"] != "limit" || pag["size"] != float64(20) {
+		t.Errorf("list pagination = %v, want page/limit size 20", pag)
+	}
+	assertColumnLabels(t, listSlot, "status", map[string]string{
+		"draft":     "Borrador",
+		"published": "Publicada",
+		"archived":  "Archivada",
+	})
 	actions, _ := listSlot["actions_added"].([]any)
 	if len(actions) != 1 {
 		t.Fatalf("list actions_added len = %d, want 1", len(actions))
@@ -83,6 +94,10 @@ func TestTeacherAssessmentsContract(t *testing.T) {
 	if act["id"] != "review-results" || act["scope"] != "row" || act["permission"] != PermAssessmentsReview ||
 		act["opens"] != ScreenAssessmentReviewDashboardKey || act["title_from"] != "title" {
 		t.Errorf("review-results action = %v", act)
+	}
+	actParams, _ := act["params"].(map[string]any)
+	if len(actParams) != 1 || actParams["assessment_id"] != "id" {
+		t.Errorf("review-results params = %v, want {assessment_id: id}", actParams)
 	}
 
 	child, ok := screens[ScreenAssessmentReviewDashboardKey]
@@ -97,20 +112,66 @@ func TestTeacherAssessmentsContract(t *testing.T) {
 		t.Fatalf("child slot_data JSON: %v", err)
 	}
 	if childSlot["rendering"] != RenderingSDUI || childSlot["api_base_path"] != AssessmentAttemptsAPIBasePath ||
-		childSlot["pagination"] != "none" || childSlot["parent_param"] != "assessment_id" {
+		childSlot["pagination"] != "none" || childSlot["parent_param"] != "assessment_id" ||
+		childSlot["empty_state_title"] != "Sin intentos" ||
+		childSlot["empty_state_description"] != "No hay intentos en este filtro." {
 		t.Errorf("child slot_data = %v", childSlot)
 	}
 	if _, hasItems := childSlot["items_key"]; hasItems {
 		t.Errorf("child slot_data must not declare items_key (root array)")
 	}
+	assertColumnLabels(t, childSlot, "status", map[string]string{
+		"pending_review": "Por revisar",
+		"completed":      "Calificado",
+		"in_progress":    "En curso",
+		"abandoned":      "Abandonado",
+	})
 	filters, _ := childSlot["filters"].([]any)
 	if len(filters) != 3 {
 		t.Fatalf("child filters len = %d, want 3", len(filters))
+	}
+	wantFilters := []struct {
+		id, label, param, value string
+		def                     bool
+	}{
+		{"pending_review", "Por revisar", "status", "pending_review", true},
+		{"completed", "Calificados", "status", "completed", false},
+		{"all", "Todos", "status", "", false},
+	}
+	for i, wf := range wantFilters {
+		f, _ := filters[i].(map[string]any)
+		if f["id"] != wf.id || f["label"] != wf.label || f["param"] != wf.param ||
+			f["value"] != wf.value || f["default"] != wf.def {
+			t.Errorf("child filter[%d] = %v, want %+v", i, f, wf)
+		}
 	}
 	badges, _ := childSlot["row_badges"].([]any)
 	if len(badges) != 1 {
 		t.Fatalf("child row_badges len = %d, want 1", len(badges))
 	}
+}
+
+func assertColumnLabels(t *testing.T, slot map[string]any, key string, want map[string]string) {
+	t.Helper()
+	cols, _ := slot["columns"].([]any)
+	for _, raw := range cols {
+		col, _ := raw.(map[string]any)
+		if col["key"] != key {
+			continue
+		}
+		got, _ := col["labels"].(map[string]any)
+		if len(got) != len(want) {
+			t.Errorf("column %q labels len = %d, want %d (%v)", key, len(got), len(want), got)
+			return
+		}
+		for k, wv := range want {
+			if got[k] != wv {
+				t.Errorf("column %q labels[%q] = %v, want %q", key, k, got[k], wv)
+			}
+		}
+		return
+	}
+	t.Errorf("column %q not found in slot_data", key)
 }
 
 // TestReviewAssessmentAndPendingAttempts fija los datos sembrados de la HU-02.5:
@@ -139,6 +200,9 @@ func TestReviewAssessmentAndPendingAttempts(t *testing.T) {
 	for _, e := range w.Enrollments {
 		if e.OfferingID.String() == OfferingMathID {
 			enrolled[e.StudentMembershipID.String()] = true
+			if e.EnrolledAt.IsZero() {
+				t.Errorf("enrollment for %s has zero EnrolledAt", e.StudentMembershipID)
+			}
 		}
 	}
 	for _, mid := range []string{MembershipFillerMateoID, MembershipFillerValentinaID} {
@@ -146,8 +210,15 @@ func TestReviewAssessmentAndPendingAttempts(t *testing.T) {
 			t.Errorf("filler membership %s not enrolled in OfferingMathID", mid)
 		}
 	}
+	for _, ur := range w.UserRoles {
+		if ur.ID.String() == UserRoleFillerMateoID || ur.ID.String() == UserRoleFillerValentinaID {
+			if ur.GrantedBy == nil || ur.GrantedBy.String() != SuperUserID || ur.GrantedAt.IsZero() {
+				t.Errorf("filler user_role %s missing GrantedBy/GrantedAt: %+v", ur.ID, ur)
+			}
+		}
+	}
 
-	// La evaluación de revisión y sus 4 preguntas (2 MC, 1 abierta, 1 corta).
+	// La evaluación de revisión, su asignación a OfferingMathID y sus 4 preguntas.
 	var found *entities.Assessment
 	for i := range w.Assessments {
 		if w.Assessments[i].ID.String() == AssessmentReviewID {
@@ -160,6 +231,29 @@ func TestReviewAssessmentAndPendingAttempts(t *testing.T) {
 	if found.Status != "published" || found.QuestionsCount != 4 ||
 		found.CreatedByMembershipID.String() != MembershipTeacherFifthAID {
 		t.Errorf("review assessment = %+v", *found)
+	}
+	var assignedToMath bool
+	for _, aa := range w.AssessmentAssignments {
+		if aa.AssessmentID.String() == AssessmentReviewID &&
+			aa.SubjectOfferingID.String() == OfferingMathID &&
+			aa.AssignedByMembershipID.String() == MembershipTeacherFifthAID {
+			assignedToMath = true
+		}
+	}
+	if !assignedToMath {
+		t.Errorf("review assessment %s not assigned to OfferingMathID by prof.martinez", AssessmentReviewID)
+	}
+
+	reviewQuestionIDs := map[string]bool{}
+	for _, q := range w.Questions {
+		if q.AssessmentID.String() == AssessmentReviewID {
+			reviewQuestionIDs[q.ID.String()] = true
+		}
+	}
+	for _, opt := range w.QuestionOptions {
+		if reviewQuestionIDs[opt.QuestionID.String()] && opt.UpdatedAt.IsZero() {
+			t.Errorf("review question option %s has zero UpdatedAt", opt.ID)
+		}
 	}
 
 	types := questionTypesOf(w)

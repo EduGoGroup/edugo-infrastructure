@@ -21,6 +21,7 @@ func buildReviewAssessment(w *World) {
 	studentType := id(InvitationTypeStudentID)
 	studentRole := id(RoleStudentID)
 	author := id(MembershipTeacherFifthAID)
+	super := id(SuperUserID)
 	subject := id(SubjectMathID)
 	offering := id(OfferingMathID)
 	period := id(PeriodSanIgnacioID)
@@ -59,10 +60,12 @@ func buildReviewAssessment(w *World) {
 			InvitationTypeID: studentType, Status: "active", Metadata: emptyJSON, EnrolledAt: enrolledAt,
 		})
 		w.UserRoles = append(w.UserRoles, entities.UserRole{
-			ID: id(f.userRoleID), UserID: uid, RoleID: studentRole, SchoolID: &sanIgnacio, IsActive: true,
+			ID: id(f.userRoleID), UserID: uid, RoleID: studentRole, SchoolID: &sanIgnacio,
+			IsActive: true, GrantedBy: &super, GrantedAt: enrolledAt,
 		})
 		w.Enrollments = append(w.Enrollments, entities.SubjectOfferingEnrollment{
 			OfferingID: offering, StudentMembershipID: mid, SubjectID: subject, PeriodID: period,
+			EnrolledAt: enrolledAt,
 		})
 	}
 
@@ -123,7 +126,7 @@ func buildReviewAssessment(w *World) {
 			on++
 			w.QuestionOptions = append(w.QuestionOptions, entities.QuestionOption{
 				ID: rangedID(rangeOption, on), QuestionID: q.ID,
-				OptionText: opt, SortOrder: j + 1, CreatedAt: created,
+				OptionText: opt, SortOrder: j + 1, CreatedAt: created, UpdatedAt: created,
 			})
 		}
 	}
