@@ -6,6 +6,18 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-02.4 (MVP-02, fase 3): la línea nueva (`seeds/next/`) crea anuncios. Sin filas nuevas, sin DDL, sin tocar el seed
+de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.4.0 →
+**0.5.0**.
+
+### Changed
+
+- **`announcement-form`**: `title` pasa a «Nuevo anuncio» (el título del modo crear; `edit_title` sigue en «Editar
+  anuncio») y gana `actions_added` con `save_new` («Publicar», `academic.announcements.create`, `create-only`), que
+  sustituye la de la plantilla («Guardar»). «Nuevo» en `announcements-list` ya lo traía la plantilla `list-basic-v1`.
+- **`next.Validate`**: mira también el permiso de cada acción de `actions_added` (slot.permission, ADR 0003): uno que
+  falte o que no sea del contrato es un error con el nombre de la pantalla.
+
 ## [0.900.40] - 2026-12-10
 
 HU-PDF.3 (micro plan de los PDF, R-138 D7 y R-142): las páginas de cada trozo. `SchemaVersion` 3.115.0 →

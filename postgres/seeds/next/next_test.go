@@ -409,6 +409,22 @@ func TestValidateNamesTheBrokenRow(t *testing.T) {
 			want: `pantalla "assessment-take": la vía combinada no declara ninguna ruta`,
 		},
 		{
+			name: "added action (slot.permission) outside the contract",
+			mutate: func(c *Contract, _ *World) {
+				c.Screens[1].SlotData = json.RawMessage(`{"rendering":"sdui","api_base_path":"/api/v1/announcements",` +
+					`"actions_added":[{"id":"save_new","permission":"academic.announcements.publish"}]}`)
+			},
+			want: `pantalla "announcement-form": el permiso "academic.announcements.publish" de una acción`,
+		},
+		{
+			name: "added action without permission",
+			mutate: func(c *Contract, _ *World) {
+				c.Screens[1].SlotData = json.RawMessage(`{"rendering":"sdui","api_base_path":"/api/v1/announcements",` +
+					`"actions_added":[{"id":"save_new"}]}`)
+			},
+			want: `pantalla "announcement-form": la acción añadida "save_new" no tiene permiso`,
+		},
+		{
 			name: "rendering that is not of the line",
 			mutate: func(c *Contract, _ *World) {
 				c.Screens[0].SlotData = json.RawMessage(`{"rendering":"native","api_base_path":"/api/v1/announcements"}`)
@@ -502,3 +518,47 @@ func withoutGrant(in []entities.RoleGrant, pattern string) []entities.RoleGrant 
 // InsertUsersForTest deja a la prueba de integración (paquete next_test) usar el
 // insert del paquete.
 var InsertUsersForTest = insert[entities.User]
+
+// TestAnnouncementFormCreates fija lo que la HU-02.4 suma al formulario del
+// anuncio: el título del modo crear y «Publicar», con el permiso de crear y
+// solo en ese modo.
+func TestAnnouncementFormCreates(t *testing.T) {
+	var form *entities.ScreenInstance
+	screens := BuildContract().Screens
+	for i := range screens {
+		if screens[i].ScreenKey == ScreenAnnouncementFormKey {
+			form = &screens[i]
+		}
+	}
+	if form == nil {
+		t.Fatalf("no está %q", ScreenAnnouncementFormKey)
+	}
+	var slot struct {
+		Title        string `json:"title"`
+		EditTitle    string `json:"edit_title"`
+		ActionsAdded []struct {
+			ID         string `json:"id"`
+			Scope      string `json:"scope"`
+			Label      string `json:"label"`
+			Permission string `json:"permission"`
+			Condition  string `json:"condition"`
+			EventID    string `json:"event_id"`
+			Order      int    `json:"order"`
+		} `json:"actions_added"`
+	}
+	if err := json.Unmarshal(form.SlotData, &slot); err != nil {
+		t.Fatalf("slot_data: %v", err)
+	}
+	if slot.Title != "Nuevo anuncio" || slot.EditTitle != "Editar anuncio" {
+		t.Errorf("title = %q, edit_title = %q", slot.Title, slot.EditTitle)
+	}
+	if len(slot.ActionsAdded) != 1 {
+		t.Fatalf("actions_added = %d, quiero 1", len(slot.ActionsAdded))
+	}
+	got := slot.ActionsAdded[0]
+	if got.ID != "save_new" || got.Scope != "form-submit" || got.Label != "Publicar" ||
+		got.Permission != PermAnnouncementsCreate || got.Condition != "create-only" ||
+		got.EventID != "submit-form" || got.Order != 10 {
+		t.Errorf("save_new = %+v", got)
+	}
+}
