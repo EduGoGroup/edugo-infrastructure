@@ -6,9 +6,11 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.41] - 2026-12-11
+
 HU-02.4 (MVP-02, fase 3): la línea nueva (`seeds/next/`) crea anuncios. Sin filas nuevas, sin DDL, sin tocar el seed
 de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.4.0 →
-**0.5.0**.
+**0.5.0**. Tag: `postgres/v0.900.41`.
 
 ### Changed
 
