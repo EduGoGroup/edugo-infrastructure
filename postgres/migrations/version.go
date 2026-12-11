@@ -1213,7 +1213,17 @@ import (
 //     obligatorio por la regla 1. AutoMigrate las agrega al recrear o migrar
 //     la BD local; en uat, demo y Neon llegan por el camino aditivo antes de
 //     desplegar learning.
-const SchemaVersion = "3.115.0"
+//   - 3.116.0 (micro plan de los PDF, HU-PDF.3 — las páginas de cada trozo):
+//     dos columnas aditivas en content.material_pipeline_chunk, page_from y
+//     page_to (integer, nullable, sin default y sin CHECK): de qué página a
+//     qué página del PDF va el trozo, desde 1 y las dos incluidas. Un trozo
+//     anterior a la HU las tiene en NULL. Los valores los valida el código,
+//     no la base. Cambio SOLO en el entity (tags GORM) → no toca
+//     pre/post_gorm.sql → ComputeFilesHash() NO cambia; bump obligatorio por
+//     la regla 1. Ningún seed cambia. AutoMigrate las agrega al recrear o
+//     migrar la BD local; en uat, demo y Neon llegan por el camino aditivo
+//     antes de desplegar learning.
+const SchemaVersion = "3.116.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).

@@ -6,6 +6,18 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-PDF.3 (micro plan de los PDF, R-138 D7 y R-142): las páginas de cada trozo. `SchemaVersion` 3.115.0 →
+**3.116.0** (`ComputeFilesHash()` no cambia). Sin tocar `pre_gorm.sql`, `post_gorm.sql`, ningún `CHECK` ni
+ningún seed.
+
+### Added
+
+- **Entity `content.material_pipeline_chunk`**: `page_from` y `page_to` (`integer`, nullable, sin default y sin
+  `CHECK`): de qué página a qué página del PDF va el trozo, desde 1 y las dos incluidas. `NULL` en los trozos
+  anteriores.
+- **`migrations/worker_state_columns_integration_test.go`**: `TestPipelineChunkPageColumns_Shape` fija el tipo,
+  la nulabilidad y la ausencia de default y de `CHECK` de las dos columnas.
+
 ## [0.900.39] - 2026-12-08
 
 AR-WORKER.1 (MVP-WORKER, fase 2; PR 62): nueve columnas aditivas en cinco tablas del estado veraz de `learning`,
