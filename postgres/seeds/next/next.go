@@ -148,8 +148,8 @@ var requiredSlotKeys = map[string][]string{
 //     lleva el comodín;
 //   - cada pantalla tiene su permiso (y está en el contrato), su plantilla y las
 //     claves de requiredSlotKeys en un slot_data que es un objeto JSON; y el
-//     permiso de cada acción que hereda de la plantilla (slot.permission) está
-//     en el contrato;
+//     permiso de cada acción que hereda de la plantilla, y de cada una que
+//     suma en `actions_added` (slot.permission), está en el contrato;
 //   - cada landing de un rol es una pantalla del contrato o NULL;
 //   - cada pantalla por recurso apunta a un recurso y a una pantalla que existen;
 //   - cada membresía y cada rol de usuario apuntan a un tipo de invitación, un
