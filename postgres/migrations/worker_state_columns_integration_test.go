@@ -330,3 +330,51 @@ func TestWorkerStateColumns_AutoMigrateExistingTableChecks(t *testing.T) {
 		t.Errorf("AutoMigrate NO creó el CHECK ai_failure_cause_detail_check sobre tabla existente (quedan: %v)", failureChecks)
 	}
 }
+
+// TestPipelineChunkPageColumns_Shape (HU-PDF.3): content.material_pipeline_chunk
+// gains page_from and page_to as plain nullable integers, with no default and no
+// CHECK on them; a chunk written before the HU keeps both NULL.
+func TestPipelineChunkPageColumns_Shape(t *testing.T) {
+	db := migratedPostgres(t)
+
+	for _, column := range []string{"page_from", "page_to"} {
+		var dataType, isNullable string
+		var colDefault sql.NullString
+		err := db.QueryRow(`
+			SELECT data_type, is_nullable, column_default
+			FROM information_schema.columns
+			WHERE table_schema = 'content' AND table_name = 'material_pipeline_chunk' AND column_name = $1`,
+			column,
+		).Scan(&dataType, &isNullable, &colDefault)
+		if err != nil {
+			t.Errorf("content.material_pipeline_chunk.%s no encontrada: %v", column, err)
+			continue
+		}
+		if dataType != "integer" {
+			t.Errorf("%s data_type = %q, se esperaba integer", column, dataType)
+		}
+		if isNullable != "YES" {
+			t.Errorf("%s is_nullable = %q, se esperaba YES", column, isNullable)
+		}
+		if colDefault.Valid {
+			t.Errorf("%s column_default = %q, se esperaba ninguno", column, colDefault.String)
+		}
+
+		var checks int
+		err = db.QueryRow(`
+			SELECT count(*)
+			FROM information_schema.constraint_column_usage u
+			JOIN information_schema.check_constraints c
+			  ON c.constraint_schema = u.constraint_schema AND c.constraint_name = u.constraint_name
+			WHERE u.table_schema = 'content' AND u.table_name = 'material_pipeline_chunk' AND u.column_name = $1`,
+			column,
+		).Scan(&checks)
+		if err != nil {
+			t.Errorf("contando CHECK de %s: %v", column, err)
+			continue
+		}
+		if checks != 0 {
+			t.Errorf("%s tiene %d CHECK, se esperaba 0", column, checks)
+		}
+	}
+}

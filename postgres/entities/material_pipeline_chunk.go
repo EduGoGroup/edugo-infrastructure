@@ -25,6 +25,8 @@ type MaterialPipelineChunk struct {
 	Artifacts  json.RawMessage `db:"artifacts" gorm:"type:jsonb;default:null"`
 	Status     string          `db:"status" gorm:"not null;type:varchar(20);index;default:'pending';check:material_pipeline_chunk_status_check,status IN ('pending','processing','done','failed')" validate:"required,oneof=pending processing done failed"`
 	ReasonCode *string         `db:"reason_code" gorm:"type:varchar(40);default:null" validate:"omitempty"`
+	PageFrom   *int            `db:"page_from" gorm:"type:integer;default:null" validate:"omitempty"`
+	PageTo     *int            `db:"page_to" gorm:"type:integer;default:null" validate:"omitempty"`
 	Attempts   int             `db:"attempts" gorm:"not null;default:0"`
 	UpdatedAt  time.Time       `db:"updated_at" gorm:"not null;autoUpdateTime" validate:"-"`
 }
