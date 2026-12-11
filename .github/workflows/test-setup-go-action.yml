@@ -34,10 +34,10 @@ jobs:
       - name: Test con version especifica
         uses: ./.github/actions/setup-edugo-go
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
 
       - name: Verificar version
         run: |
-          go version | grep -q "go1.27.4" || exit 1
+          go version | grep -q "go1.27.5" || exit 1
           echo "Version correcta verificada"
