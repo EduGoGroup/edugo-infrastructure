@@ -6,9 +6,11 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.40] - 2026-12-10
+
 HU-PDF.3 (micro plan de los PDF, R-138 D7 y R-142): las páginas de cada trozo. `SchemaVersion` 3.115.0 →
 **3.116.0** (`ComputeFilesHash()` no cambia). Sin tocar `pre_gorm.sql`, `post_gorm.sql`, ningún `CHECK` ni
-ningún seed.
+ningún seed. Tag: `postgres/v0.900.40`.
 
 ### Added
 
