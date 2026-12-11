@@ -460,5 +460,9 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 			ScreenType: "result", IsDefault: false, SortOrder: 2, IsActive: true,
 		},
 	}
+	teacherScreens, teacherResourceScreens := buildTeacherScreens()
+	screens = append(screens, teacherScreens...)
+	resourceScreens = append(resourceScreens, teacherResourceScreens...)
+
 	return templates, screens, resourceScreens
 }

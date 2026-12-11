@@ -17,8 +17,8 @@ var seededAt = utc(2026, time.December, 5, 0)
 // dos columnas, sus preguntas y una asignación cada una a la oferta de sofia.
 func TestTheFiveAssessmentsAreSeeded(t *testing.T) {
 	w := BuildWorld()
-	if len(w.Assessments) != 5 || len(w.AssessmentAssignments) != 5 {
-		t.Fatalf("assessments/assignments = %d/%d, want 5/5", len(w.Assessments), len(w.AssessmentAssignments))
+	if len(w.Assessments) != 6 || len(w.AssessmentAssignments) != 6 {
+		t.Fatalf("assessments/assignments = %d/%d, want 6/6", len(w.Assessments), len(w.AssessmentAssignments))
 	}
 
 	byID := map[string]entities.Assessment{}
@@ -90,11 +90,14 @@ func TestTheFiveAssessmentsAreSeeded(t *testing.T) {
 // con 1 de 2 y la corta cancelada; E-5 queda reprobada y sin cupo.
 func TestTheSubmittedAttemptsLeaveTheirLimit(t *testing.T) {
 	w := BuildWorld()
-	if len(w.Attempts) != 2 || len(w.AttemptReviews) != 1 {
-		t.Fatalf("attempts/reviews = %d/%d, want 2/1", len(w.Attempts), len(w.AttemptReviews))
+	if len(w.Attempts) != 4 || len(w.AttemptReviews) != 1 {
+		t.Fatalf("attempts/reviews = %d/%d, want 4/1", len(w.Attempts), len(w.AttemptReviews))
 	}
 	attempts := map[string]entities.AssessmentAttempt{}
 	for _, a := range w.Attempts {
+		if a.AssessmentID.String() == AssessmentReviewID {
+			continue
+		}
 		attempts[a.ID.String()] = a
 		if a.Status != "completed" || a.StudentMembershipID.String() != MembershipStudentFifthAID ||
 			a.CompletedAt == nil || !a.CompletedAt.After(a.StartedAt) {

@@ -230,6 +230,7 @@ func BuildWorld() World {
 	}
 
 	buildStudentAssessments(&w)
+	buildReviewAssessment(&w)
 	return w
 }
 
