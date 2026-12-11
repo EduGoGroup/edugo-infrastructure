@@ -55,7 +55,10 @@ import (
 // 0.4.0 (2026-12-06, HU-02.3): el resultado de un intento (la plantilla
 // `detail-result-v1`, `assessment-result` y su enlace `result` con «Mis
 // evaluaciones»). Sin datos nuevos: E-4 y la entrega de E-1 lo pintan.
-const seedVersion = "0.4.0"
+// 0.5.0 (2026-12-11, HU-02.4): `announcement-form` crea: su título del modo
+// crear («Nuevo anuncio») y la acción `save_new` con «Publicar». Sin filas
+// nuevas: «Nuevo» ya lo trae la plantilla de la lista.
+const seedVersion = "0.5.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -207,7 +210,11 @@ func Validate(c Contract, w World) error {
 		if i := strings.LastIndex(resource, "."); i > 0 {
 			resource = resource[:i]
 		}
-		for _, action := range actions {
+		added, err := addedActionPermissions(s.ScreenKey, s.SlotData)
+		if err != nil {
+			return err
+		}
+		for _, action := range append(actions, added...) {
 			permission := strings.ReplaceAll(action, "$resource$", resource)
 			if !permissions[permission] {
 				return fmt.Errorf("pantalla %q: el permiso %q de una acción (slot.permission) no es un permiso del contrato", s.ScreenKey, permission)
@@ -286,6 +293,29 @@ func Validate(c Contract, w World) error {
 	}
 
 	return duplicateID(c, w)
+}
+
+// addedActionPermissions lee el permiso de cada acción de `actions_added` del
+// slot_data de una instancia: la plataforma las suma a las de la plantilla con
+// el permiso tal cual (sin `$resource$`), así que cada una lleva el suyo.
+func addedActionPermissions(screenKey string, raw json.RawMessage) ([]string, error) {
+	var slot struct {
+		ActionsAdded []struct {
+			ID         string `json:"id"`
+			Permission string `json:"permission"`
+		} `json:"actions_added"`
+	}
+	if err := json.Unmarshal(raw, &slot); err != nil {
+		return nil, fmt.Errorf("pantalla %q: slot_data no es un objeto JSON: %w", screenKey, err)
+	}
+	out := make([]string, 0, len(slot.ActionsAdded))
+	for _, a := range slot.ActionsAdded {
+		if a.Permission == "" {
+			return nil, fmt.Errorf("pantalla %q: la acción añadida %q no tiene permiso (slot.permission)", screenKey, a.ID)
+		}
+		out = append(out, a.Permission)
+	}
+	return out, nil
 }
 
 // validateSlotData exige al slot_data de una pantalla su vía y las claves que

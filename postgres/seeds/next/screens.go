@@ -141,12 +141,18 @@ const announcementsListSlotData = `{
 }`
 
 // announcementFormSlotData es el slot_data del formulario, con la ruta del ítem
-// y la lista (vacía) de campos que se mandan siempre.
+// y la lista (vacía) de campos que se mandan siempre. Desde la HU-02.4 crea:
+// `title` es el del modo crear («Nuevo anuncio»; `edit_title` el de editar) y
+// `actions_added` sustituye la `save_new` de la plantilla para decir
+// «Publicar», con su permiso ya resuelto (slot.permission, ADR 0003).
 const announcementFormSlotData = `{
   "rendering": "sdui",
-  "title": "Anuncio",
+  "title": "Nuevo anuncio",
   "page_title": "Anuncio",
   "edit_title": "Editar anuncio",
+  "actions_added": [
+    {"id": "save_new", "scope": "form-submit", "label": "Publicar", "icon": "save", "permission": "academic.announcements.create", "condition": "create-only", "event_id": "submit-form", "style": "filled", "order": 10}
+  ],
   "fields": [
     { "key": "title", "label": "Título", "type": "text", "required": true },
     { "key": "body", "label": "Cuerpo", "type": "textarea", "required": true },
