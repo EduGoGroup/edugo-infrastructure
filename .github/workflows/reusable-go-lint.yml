@@ -7,7 +7,7 @@ on:
         description: 'Version de Go a usar'
         required: false
         type: string
-        default: '1.27.4'
+        default: '1.27.5'
 
       golangci-lint-version:
         description: 'Version de golangci-lint'
