@@ -218,7 +218,8 @@ func TestReviewAssessmentAndPendingAttempts(t *testing.T) {
 		}
 	}
 
-	// La evaluación de revisión, su asignación a OfferingMathID y sus 4 preguntas.
+	// La evaluación de revisión, su asignación a OfferingMathID y sus 5 preguntas
+	// (4 de HU-02.5 + 1 abierta E4 de HU-02.6).
 	var found *entities.Assessment
 	for i := range w.Assessments {
 		if w.Assessments[i].ID.String() == AssessmentReviewID {
@@ -228,7 +229,7 @@ func TestReviewAssessmentAndPendingAttempts(t *testing.T) {
 	if found == nil {
 		t.Fatalf("missing review assessment %s", AssessmentReviewID)
 	}
-	if found.Status != "published" || found.QuestionsCount != 4 ||
+	if found.Status != "published" || found.QuestionsCount != 5 ||
 		found.CreatedByMembershipID.String() != MembershipTeacherFifthAID {
 		t.Errorf("review assessment = %+v", *found)
 	}
@@ -257,7 +258,7 @@ func TestReviewAssessmentAndPendingAttempts(t *testing.T) {
 	}
 
 	types := questionTypesOf(w)
-	wantTypes := "multiple_choice,multiple_choice,open_ended,short_answer"
+	wantTypes := "multiple_choice,multiple_choice,open_ended,short_answer,open_ended"
 	if got := strings.Join(types[AssessmentReviewID], ","); got != wantTypes {
 		t.Errorf("review assessment question types = %s, want %s", got, wantTypes)
 	}

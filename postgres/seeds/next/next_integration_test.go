@@ -27,17 +27,17 @@ var lineRowCounts = map[string]int64{
 	"iam.role_grants":            12,
 	"iam.resources":              6,
 	"academic.invitation_types":  2,
-	"ui_config.screen_templates": 6,
-	"ui_config.screen_instances": 9,
-	"ui_config.resource_screens": 9,
+	"ui_config.screen_templates": 7,
+	"ui_config.screen_instances": 10,
+	"ui_config.resource_screens": 10,
 	"academic.schools":           2,
 	"academic.academic_units":    4,
 	"academic.academic_periods":  2,
 	"academic.subjects":          1,
 	"academic.subject_offerings": 1,
-	"auth.users":                 5,
-	"academic.memberships":       5,
-	"iam.user_roles":             6,
+	"auth.users":                 6,
+	"academic.memberships":       6,
+	"iam.user_roles":             7,
 	"academic.announcements":     2,
 
 	"academic.subject_offering_enrollments": 3,
@@ -46,11 +46,11 @@ var lineRowCounts = map[string]int64{
 	"content.material_assignment":           1,
 
 	"assessment.assessment":                6,
-	"assessment.question":                  21,
+	"assessment.question":                  22,
 	"assessment.question_option":           40,
 	"assessment.assessment_assignment":     6,
 	"assessment.assessment_attempt":        4,
-	"assessment.assessment_attempt_answer": 15,
+	"assessment.assessment_attempt_answer": 17,
 	"assessment.attempt_review":            1,
 }
 
@@ -82,9 +82,10 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 
 	// Las cuentas llevan el `sub` de identity-core.
 	for email, id := range map[string]string{
-		next.SuperEmail:   next.SuperUserID,
-		next.TeacherEmail: next.TeacherUserID,
-		next.StudentEmail: next.StudentUserID,
+		next.SuperEmail:           next.SuperUserID,
+		next.TeacherEmail:         next.TeacherUserID,
+		next.NonOwnerTeacherEmail: next.NonOwnerTeacherUserID,
+		next.StudentEmail:         next.StudentUserID,
 	} {
 		expectInt(t, gdb, 1, `SELECT count(*) FROM auth.users WHERE email = ? AND id = ?`, email, id)
 	}
@@ -212,6 +213,27 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		JOIN academic.subject_offering_enrollments e ON e.offering_id = o.id AND e.student_membership_id = t.student_membership_id
 		WHERE a.id = ? AND o.teacher_membership_id = ? AND t.status = 'pending_review'`,
 		next.AssessmentReviewID, next.MembershipTeacherFifthAID)
+
+	// Calificación y cierre de revisión (HU-02.6): pantalla combinada
+	// `attempt-review-detail`, docente no titular prof.gonzalez y respuesta
+	// abierta `cancelled` en el intento pending_review de Mateo (E4).
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'assessments' AND screen_type = 'review' AND screen_key = 'attempt-review-detail'`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.screen_instances s
+		JOIN ui_config.screen_templates t ON t.id = s.template_id
+		WHERE s.screen_key = 'attempt-review-detail' AND t.pattern = 'review'
+		AND s.slot_data->>'rendering' = 'combined' AND s.slot_data->>'detail_path' = ?`,
+		next.AttemptReviewDetailPath)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.memberships m
+		JOIN iam.user_roles ur ON ur.user_id = m.user_id AND ur.school_id = m.school_id
+		WHERE m.id = ? AND m.user_id = ? AND m.academic_unit_id = ? AND m.status = 'active'`,
+		next.MembershipNonOwnerTeacherFifthAID, next.NonOwnerTeacherUserID, next.UnitFifthAID)
+	expectInt(t, gdb, 0, `SELECT count(*) FROM academic.subject_offerings WHERE teacher_membership_id = ?`,
+		next.MembershipNonOwnerTeacherFifthAID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM assessment.assessment_attempt_answer a
+		JOIN assessment.question q ON q.id = a.question_id
+		WHERE a.id = ? AND a.attempt_id = ? AND q.question_type = 'open_ended' AND a.review_status = 'cancelled'`,
+		next.AttemptAnswerMateoCancelledID, next.AttemptReviewMateoID)
 }
 
 // TestApplyTwiceDoesNotDuplicate: Apply es re-ejecutable.

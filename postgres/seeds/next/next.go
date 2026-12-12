@@ -62,7 +62,12 @@ import (
 // `create` de evaluaciones, Contenido › Evaluaciones, `assessments-management-list`
 // y `assessment-review-dashboard`, dos alumnos de relleno en 5.º A, una evaluación
 // propia de prof.martinez y dos intentos `pending_review`).
-const seedVersion = "0.6.0"
+// 0.7.0 (2026-12-12, HU-02.6): calificación y cierre de revisión (plantilla
+// `review-v1`, pantalla combinada `attempt-review-detail`, acción de fila
+// `open-attempt` en `assessment-review-dashboard`, docente no titular
+// prof.gonzalez en 5.º A y respuesta abierta `cancelled` en el intento
+// `pending_review` de Mateo, propuesta E4).
+const seedVersion = "0.7.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
