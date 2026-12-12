@@ -36,6 +36,28 @@ func TestReviewGradeScreenContract(t *testing.T) {
 	if err != nil || strings.Join(actions, ",") != "$resource$.review,$resource$.review" {
 		t.Errorf("review-v1 actions = %v (%v)", actions, err)
 	}
+	var tplDef struct {
+		DefaultActions []struct {
+			ID         string `json:"id"`
+			Label      string `json:"label"`
+			Permission string `json:"permission"`
+		} `json:"default_actions"`
+	}
+	if err := json.Unmarshal(tpl.Definition, &tplDef); err != nil {
+		t.Fatalf("review-v1 definition: %v", err)
+	}
+	wantActionLabels := map[string]string{
+		"grade":    "Calificar",
+		"finalize": "Cerrar revisión",
+	}
+	if len(tplDef.DefaultActions) != len(wantActionLabels) {
+		t.Fatalf("review-v1 default_actions len = %d, want %d", len(tplDef.DefaultActions), len(wantActionLabels))
+	}
+	for _, a := range tplDef.DefaultActions {
+		if want, ok := wantActionLabels[a.ID]; !ok || a.Label != want || a.Permission != "$resource$.review" {
+			t.Errorf("review-v1 default_action = %+v, want label %q with $resource$.review", a, want)
+		}
+	}
 
 	// Pantalla combinada `attempt-review-detail`.
 	screens := map[string]entities.ScreenInstance{}
@@ -64,9 +86,7 @@ func TestReviewGradeScreenContract(t *testing.T) {
 		"finalize_path":                  AttemptReviewFinalizePath,
 		"points_label":                   "Puntos",
 		"feedback_label":                 "Comentario a la respuesta",
-		"grade_label":                    "Calificar",
 		"teacher_feedback_label":         "Comentario general",
-		"finalize_label":                 "Cerrar revisión",
 		"ai_in_progress_notice":          "La IA está revisando este intento; tu calificación manda",
 		"ai_proposal_label":              "Propuesta de la IA",
 		"cancelled_label":                "Anulada: no cuenta para la nota",
@@ -82,6 +102,11 @@ func TestReviewGradeScreenContract(t *testing.T) {
 	}
 	if _, hasBase := slot["api_base_path"]; hasBase {
 		t.Errorf("attempt-review-detail combined screen must not set api_base_path")
+	}
+	for _, dup := range []string{"grade_label", "finalize_label"} {
+		if _, exists := slot[dup]; exists {
+			t.Errorf("attempt-review-detail slot_data must not duplicate %q (single source in review-v1 default_actions)", dup)
+		}
 	}
 
 	rules, _ := slot["rules"].(map[string]any)

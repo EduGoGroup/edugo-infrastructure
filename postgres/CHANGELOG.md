@@ -10,6 +10,11 @@ HU-02.6 (MVP-02, fase 3): la línea nueva (`seeds/next/`) siembra la calificaci�
 DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia.
 `next.SeedVersion()` 0.6.0 → **0.7.0**.
 
+> **Nota de despliegue:** la versión `0.7.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas (como el `slot_data` de `assessment-review-dashboard` o `questions_count` y puntajes de los
+> intentos de `AssessmentReviewID`).
+
 ### Added
 
 - **Plantilla `review-v1`** (`pattern: "review"`): acciones `grade` («Calificar») y `finalize` («Cerrar revisión») con
