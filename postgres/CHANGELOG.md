@@ -6,6 +6,30 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.42] - 2026-12-11
+
+HU-02.5 (MVP-02, fase 3): la línea nueva (`seeds/next/`) siembra la revisión docente. Sin DDL, sin tocar el seed de
+hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.5.0 →
+**0.6.0**. Tag: `postgres/v0.900.42`.
+
+### Added
+
+- **Permisos del docente**: `content.assessments.read`, `content.assessments.review` y `content.assessments.create`.
+- **Menú**: Contenido › Evaluaciones para el docente, con las pantallas `assessments-management-list` (rol `list`) y
+  `assessment-review-dashboard` (rol `child-list`, nuevo).
+- **`assessments-management-list`**: la acción de fila `review-results` («Revisar intentos»,
+  `content.assessments.review`), que abre la lista hija con `assessment_id` y el título de la evaluación.
+- **`assessment-review-dashboard`**: lista hija sin paginación de `GET /api/v1/assessments/{assessment_id}/attempts`,
+  con los filtros «Por revisar» (por defecto), «Calificados» y «Todos», las etiquetas de estado y la marca
+  «Propuesta de la IA».
+- **Datos**: dos alumnos de relleno en 5.º A, «Evaluación de geometría» de prof.martinez en la oferta de
+  matemáticas (R-146) y dos intentos `pending_review`.
+
+### Changed
+
+- **`next.Validate`**: el permiso de cada acción de fila que abre una pantalla tiene que ser del contrato.
+- est.sofia ve seis evaluaciones en vez de cinco (R-146).
+
 ## [0.900.41] - 2026-12-11
 
 HU-02.4 (MVP-02, fase 3): la línea nueva (`seeds/next/`) crea anuncios. Sin filas nuevas, sin DDL, sin tocar el seed
