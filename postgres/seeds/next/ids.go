@@ -19,6 +19,7 @@ const (
 	ResourceMaterialsID     = "5eed0002-0000-0000-0000-000000000004"
 
 	ResourceAssessmentsStudentID = "5eed0002-0000-0000-0000-000000000005"
+	ResourceAssessmentsID        = "5eed0002-0000-0000-0000-000000000006"
 
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
@@ -29,6 +30,9 @@ const (
 
 	PermAssessmentsStudentReadID    = "5eed0003-0000-0000-0000-000000000007"
 	PermAssessmentsStudentAttemptID = "5eed0003-0000-0000-0000-000000000008"
+	PermAssessmentsReadID           = "5eed0003-0000-0000-0000-000000000009"
+	PermAssessmentsReviewID         = "5eed0003-0000-0000-0000-000000000010"
+	PermAssessmentsCreateID         = "5eed0003-0000-0000-0000-000000000011"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -43,18 +47,22 @@ const (
 	ScreenMyMaterialsListID   = "5eed0006-0000-0000-0000-000000000003"
 	ScreenMaterialDetailID    = "5eed0006-0000-0000-0000-000000000004"
 
-	ScreenAssignedAssessmentsListID = "5eed0006-0000-0000-0000-000000000005"
-	ScreenAssessmentTakeID          = "5eed0006-0000-0000-0000-000000000006"
-	ScreenAssessmentResultID        = "5eed0006-0000-0000-0000-000000000007"
+	ScreenAssignedAssessmentsListID   = "5eed0006-0000-0000-0000-000000000005"
+	ScreenAssessmentTakeID            = "5eed0006-0000-0000-0000-000000000006"
+	ScreenAssessmentResultID          = "5eed0006-0000-0000-0000-000000000007"
+	ScreenAssessmentsManagementListID = "5eed0006-0000-0000-0000-000000000008"
+	ScreenAssessmentReviewDashboardID = "5eed0006-0000-0000-0000-000000000009"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
 	ResourceScreenMaterialsListID     = "5eed0007-0000-0000-0000-000000000003"
 	ResourceScreenMaterialsDetailID   = "5eed0007-0000-0000-0000-000000000004"
 
-	ResourceScreenAssessmentsListID   = "5eed0007-0000-0000-0000-000000000005"
-	ResourceScreenAssessmentsTakeID   = "5eed0007-0000-0000-0000-000000000006"
-	ResourceScreenAssessmentsResultID = "5eed0007-0000-0000-0000-000000000007"
+	ResourceScreenAssessmentsListID           = "5eed0007-0000-0000-0000-000000000005"
+	ResourceScreenAssessmentsTakeID           = "5eed0007-0000-0000-0000-000000000006"
+	ResourceScreenAssessmentsResultID         = "5eed0007-0000-0000-0000-000000000007"
+	ResourceScreenAssessmentsManagementListID = "5eed0007-0000-0000-0000-000000000008"
+	ResourceScreenAssessmentReviewDashboardID = "5eed0007-0000-0000-0000-000000000009"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
@@ -137,6 +145,27 @@ const (
 	AttemptIntegersFailedID = "e8000000-0000-0000-0000-000000000002" // E-5, reprobado
 
 	AttemptReviewReadingOpenID = "ea000000-0000-0000-0000-000000000001"
+
+	// Datos de revisión docente (HU-02.5, propuesta 8): dos alumnos de relleno
+	// de 5.º A sin login en identity-core, una evaluación propia de
+	// prof.martinez (distinta de las de est.sofia) y dos intentos pending_review.
+	FillerStudentMateoUserID     = "eb000000-0000-0000-0000-000000000001"
+	FillerStudentValentinaUserID = "eb000000-0000-0000-0000-000000000002"
+
+	FillerStudentMateoEmail     = "mateo.silva.relleno@edugo.test"
+	FillerStudentValentinaEmail = "valentina.perez.relleno@edugo.test"
+
+	MembershipFillerMateoID     = "ec000000-0000-0000-0000-000000000001"
+	MembershipFillerValentinaID = "ec000000-0000-0000-0000-000000000002"
+
+	UserRoleFillerMateoID     = "ed000000-0000-0000-0000-000000000001"
+	UserRoleFillerValentinaID = "ed000000-0000-0000-0000-000000000002"
+
+	AssessmentReviewID           = "e4000000-0000-0000-0000-000000000006"
+	AssessmentAssignmentReviewID = "e7000000-0000-0000-0000-000000000006"
+
+	AttemptReviewMateoID     = "e8000000-0000-0000-0000-000000000003"
+	AttemptReviewValentinaID = "e8000000-0000-0000-0000-000000000004"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado

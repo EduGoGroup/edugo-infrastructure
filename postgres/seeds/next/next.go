@@ -58,7 +58,11 @@ import (
 // 0.5.0 (2026-12-11, HU-02.4): `announcement-form` crea: su título del modo
 // crear («Nuevo anuncio») y la acción `save_new` con «Publicar». Sin filas
 // nuevas: «Nuevo» ya lo trae la plantilla de la lista.
-const seedVersion = "0.5.0"
+// 0.6.0 (2026-12-11, HU-02.5): revisión docente (permisos `read`, `review` y
+// `create` de evaluaciones, Contenido › Evaluaciones, `assessments-management-list`
+// y `assessment-review-dashboard`, dos alumnos de relleno en 5.º A, una evaluación
+// propia de prof.martinez y dos intentos `pending_review`).
+const seedVersion = "0.6.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

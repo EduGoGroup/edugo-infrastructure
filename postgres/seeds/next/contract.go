@@ -31,6 +31,13 @@ const (
 	PermAssessmentsStudentRead    = "content.assessments_student.read"
 	PermAssessmentsStudentAttempt = "content.assessments_student.attempt"
 
+	// Los tres de evaluaciones del docente (HU-02.5): leer su lista, revisar
+	// intentos y (propuesta 2) `.create` para que `GET /api/v1/assessments`
+	// filtre por autoría.
+	PermAssessmentsRead   = "content.assessments.read"
+	PermAssessmentsReview = "content.assessments.review"
+	PermAssessmentsCreate = "content.assessments.create"
+
 	// GrantAll es el comodín del super_admin.
 	GrantAll = "*"
 
@@ -40,6 +47,7 @@ const (
 	ResourceMaterialsKey     = "materials"
 
 	ResourceAssessmentsStudentKey = "assessments_student"
+	ResourceAssessmentsKey        = "assessments"
 )
 
 // Contract es el contrato de la línea nueva como datos en Go: las filas de iam,
@@ -67,6 +75,9 @@ func roleGrants() map[string][]string {
 			PermAnnouncementsCreate,
 			PermAnnouncementsUpdate,
 			PermAnnouncementsDelete,
+			PermAssessmentsRead,
+			PermAssessmentsReview,
+			PermAssessmentsCreate,
 		},
 		RoleStudent: {
 			PermMaterialsRead,
@@ -141,6 +152,12 @@ func BuildContract() Contract {
 			ParentID:  ptr(id(ResourceContentID)),
 			SortOrder: 2, IsMenuVisible: true, Scope: "unit", IsActive: true,
 		},
+		{
+			ID: id(ResourceAssessmentsID), Key: ResourceAssessmentsKey, DisplayName: "Evaluaciones",
+			Description: ptr("Evaluaciones del docente y revisión de intentos"), Icon: ptr(iconAssessmentsStudent),
+			ParentID:  ptr(id(ResourceContentID)),
+			SortOrder: 3, IsMenuVisible: true, Scope: "unit", IsActive: true,
+		},
 	}
 
 	permission := func(idStr, resourceID, name, displayName, action, scope string) entities.Permission {
@@ -161,6 +178,10 @@ func BuildContract() Contract {
 		// La de lectura es la del seed de hoy; `.attempt` nace con la línea.
 		permission(PermAssessmentsStudentReadID, ResourceAssessmentsStudentID, PermAssessmentsStudentRead, "Ver evaluaciones como estudiante", "read", "unit"),
 		permission(PermAssessmentsStudentAttemptID, ResourceAssessmentsStudentID, PermAssessmentsStudentAttempt, "Rendir evaluaciones", "attempt", "unit"),
+		// Los del docente (HU-02.5): lectura, revisión y autoría (.create).
+		permission(PermAssessmentsReadID, ResourceAssessmentsID, PermAssessmentsRead, "Ver evaluaciones", "read", "unit"),
+		permission(PermAssessmentsReviewID, ResourceAssessmentsID, PermAssessmentsReview, "Revisar intentos de evaluaciones", "review", "unit"),
+		permission(PermAssessmentsCreateID, ResourceAssessmentsID, PermAssessmentsCreate, "Crear evaluaciones", "create", "unit"),
 	}
 
 	// Orden estable: el de c.Roles, y dentro de cada rol el de roleGrants.

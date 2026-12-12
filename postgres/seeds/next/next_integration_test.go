@@ -19,38 +19,38 @@ import (
 )
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
-// que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1
-// y la HU-02.2, ni una más.
+// que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
+// la HU-02.2 y la HU-02.5, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                  3,
-	"iam.permissions":            8,
-	"iam.role_grants":            9,
-	"iam.resources":              5,
+	"iam.permissions":            11,
+	"iam.role_grants":            12,
+	"iam.resources":              6,
 	"academic.invitation_types":  2,
 	"ui_config.screen_templates": 6,
-	"ui_config.screen_instances": 7,
-	"ui_config.resource_screens": 7,
+	"ui_config.screen_instances": 9,
+	"ui_config.resource_screens": 9,
 	"academic.schools":           2,
 	"academic.academic_units":    4,
 	"academic.academic_periods":  2,
 	"academic.subjects":          1,
 	"academic.subject_offerings": 1,
-	"auth.users":                 3,
-	"academic.memberships":       3,
-	"iam.user_roles":             4,
+	"auth.users":                 5,
+	"academic.memberships":       5,
+	"iam.user_roles":             6,
 	"academic.announcements":     2,
 
-	"academic.subject_offering_enrollments": 1,
+	"academic.subject_offering_enrollments": 3,
 	"content.materials":                     1,
 	"content.material_file":                 1,
 	"content.material_assignment":           1,
 
-	"assessment.assessment":                5,
-	"assessment.question":                  17,
-	"assessment.question_option":           34,
-	"assessment.assessment_assignment":     5,
-	"assessment.assessment_attempt":        2,
-	"assessment.assessment_attempt_answer": 7,
+	"assessment.assessment":                6,
+	"assessment.question":                  21,
+	"assessment.question_option":           40,
+	"assessment.assessment_assignment":     6,
+	"assessment.assessment_attempt":        4,
+	"assessment.assessment_attempt_answer": 15,
 	"assessment.attempt_review":            1,
 }
 
@@ -150,9 +150,9 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE s.screen_key = 'assessment-take' AND t.pattern = 'take' AND s.slot_data->>'rendering' = 'combined'
 		AND s.slot_data->>'start_path' = ?`, next.AssessmentStartPath)
 
-	// Las cinco evaluaciones (la SELECT de la evidencia): publicadas, de examen
-	// y asignadas a la oferta en la que sofia está inscrita.
-	expectInt(t, gdb, 5, `SELECT count(*) FROM assessment.assessment a
+	// Las seis evaluaciones (las cinco de HU-02.2 y la de revisión de HU-02.5):
+	// publicadas, de examen y asignadas a la oferta de 5to A.
+	expectInt(t, gdb, 6, `SELECT count(*) FROM assessment.assessment a
 		JOIN assessment.assessment_assignment aa ON aa.assessment_id = a.id
 		JOIN academic.subject_offering_enrollments e ON e.offering_id = aa.subject_offering_id
 		WHERE a.status = 'published' AND a.purpose = 'exam' AND a.passing_score = 60 AND a.pass_threshold = 60
@@ -194,6 +194,24 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		next.AnnouncementMathTestID, next.TeacherUserID, next.UnitFifthAID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.announcements WHERE id = ? AND author_id = ? AND title = ?`,
 		next.AnnouncementOtherAuthorID, next.SuperUserID, next.OtherAuthorAnnouncementTitle)
+
+	// Revisión docente (HU-02.5): permisos del docente, Contenido › Evaluaciones,
+	// las dos pantallas y los dos intentos pending_review de los alumnos de relleno.
+	expectInt(t, gdb, 3, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?
+		AND pattern IN ('content.assessments.read', 'content.assessments.review', 'content.assessments.create')`, next.RoleTeacherID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
+		WHERE c.key = 'assessments' AND p.key = 'content' AND c.is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'assessments' AND screen_type = 'list' AND screen_key = 'assessments-management-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'assessments' AND screen_type = 'child-list' AND screen_key = 'assessment-review-dashboard'`)
+	expectInt(t, gdb, 2, `SELECT count(*) FROM assessment.assessment_attempt t
+		JOIN assessment.assessment a ON a.id = t.assessment_id
+		JOIN assessment.assessment_assignment aa ON aa.assessment_id = a.id
+		JOIN academic.subject_offerings o ON o.id = aa.subject_offering_id
+		JOIN academic.subject_offering_enrollments e ON e.offering_id = o.id AND e.student_membership_id = t.student_membership_id
+		WHERE a.id = ? AND o.teacher_membership_id = ? AND t.status = 'pending_review'`,
+		next.AssessmentReviewID, next.MembershipTeacherFifthAID)
 }
 
 // TestApplyTwiceDoesNotDuplicate: Apply es re-ejecutable.

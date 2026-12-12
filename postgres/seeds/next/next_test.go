@@ -19,6 +19,9 @@ func TestContractPermissionKeys(t *testing.T) {
 		"academic.announcements.delete",
 		"academic.announcements.read",
 		"academic.announcements.update",
+		"content.assessments.create",
+		"content.assessments.read",
+		"content.assessments.review",
 		"content.assessments_student.attempt",
 		"content.assessments_student.read",
 		"content.materials.download",
@@ -72,7 +75,8 @@ func TestContractRolesAndGrants(t *testing.T) {
 		t.Errorf("super_admin grants = %v, want [*]", got[RoleSuperAdmin])
 	}
 	sort.Strings(got[RoleTeacher])
-	wantTeacher := "academic.announcements.create,academic.announcements.delete,academic.announcements.read,academic.announcements.update"
+	wantTeacher := "academic.announcements.create,academic.announcements.delete,academic.announcements.read,academic.announcements.update," +
+		"content.assessments.create,content.assessments.read,content.assessments.review"
 	if strings.Join(got[RoleTeacher], ",") != wantTeacher {
 		t.Errorf("teacher grants = %v", got[RoleTeacher])
 	}
@@ -83,22 +87,26 @@ func TestContractRolesAndGrants(t *testing.T) {
 // combinada y sin ruta base: sus rutas son las tres explícitas.
 func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 	basePath := map[string]string{
-		ScreenAnnouncementsListKey:       AnnouncementsAPIBasePath,
-		ScreenAnnouncementFormKey:        AnnouncementsAPIBasePath,
-		ScreenMyMaterialsListKey:         MyMaterialsAPIBasePath,
-		ScreenMaterialDetailKey:          MaterialsAPIBasePath,
-		ScreenAssignedAssessmentsListKey: AssignedAssessmentsAPIBasePath,
-		ScreenAssessmentTakeKey:          "",
-		ScreenAssessmentResultKey:        AttemptsAPIBasePath,
+		ScreenAnnouncementsListKey:         AnnouncementsAPIBasePath,
+		ScreenAnnouncementFormKey:          AnnouncementsAPIBasePath,
+		ScreenMyMaterialsListKey:           MyMaterialsAPIBasePath,
+		ScreenMaterialDetailKey:            MaterialsAPIBasePath,
+		ScreenAssignedAssessmentsListKey:   AssignedAssessmentsAPIBasePath,
+		ScreenAssessmentTakeKey:            "",
+		ScreenAssessmentResultKey:          AttemptsAPIBasePath,
+		ScreenAssessmentsManagementListKey: AssessmentsAPIBasePath,
+		ScreenAssessmentReviewDashboardKey: AssessmentAttemptsAPIBasePath,
 	}
 	permission := map[string]string{
-		ScreenAnnouncementsListKey:       PermAnnouncementsRead,
-		ScreenAnnouncementFormKey:        PermAnnouncementsRead,
-		ScreenMyMaterialsListKey:         PermMaterialsRead,
-		ScreenMaterialDetailKey:          PermMaterialsRead,
-		ScreenAssignedAssessmentsListKey: PermAssessmentsStudentRead,
-		ScreenAssessmentTakeKey:          PermAssessmentsStudentRead,
-		ScreenAssessmentResultKey:        PermAssessmentsStudentRead,
+		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
+		ScreenAnnouncementFormKey:          PermAnnouncementsRead,
+		ScreenMyMaterialsListKey:           PermMaterialsRead,
+		ScreenMaterialDetailKey:            PermMaterialsRead,
+		ScreenAssignedAssessmentsListKey:   PermAssessmentsStudentRead,
+		ScreenAssessmentTakeKey:            PermAssessmentsStudentRead,
+		ScreenAssessmentResultKey:          PermAssessmentsStudentRead,
+		ScreenAssessmentsManagementListKey: PermAssessmentsRead,
+		ScreenAssessmentReviewDashboardKey: PermAssessmentsReview,
 	}
 	rendering := map[string]string{ScreenAssessmentTakeKey: RenderingCombined}
 	slots := map[string]map[string]any{}
@@ -263,8 +271,8 @@ func TestAssessmentsStudentResource(t *testing.T) {
 // inscrita en ella.
 func TestTheStudentMaterial(t *testing.T) {
 	w := BuildWorld()
-	if len(w.Materials) != 1 || len(w.MaterialFiles) != 1 || len(w.Assignments) != 1 || len(w.Enrollments) != 1 {
-		t.Fatalf("materials/files/assignments/enrollments = %d/%d/%d/%d, want 1 each",
+	if len(w.Materials) != 1 || len(w.MaterialFiles) != 1 || len(w.Assignments) != 1 || len(w.Enrollments) != 3 {
+		t.Fatalf("materials/files/assignments/enrollments = %d/%d/%d/%d, want 1/1/1/3",
 			len(w.Materials), len(w.MaterialFiles), len(w.Assignments), len(w.Enrollments))
 	}
 	m, f, a, e := w.Materials[0], w.MaterialFiles[0], w.Assignments[0], w.Enrollments[0]
@@ -289,9 +297,11 @@ func TestTheStudentMaterial(t *testing.T) {
 // por ese id.
 func TestWorldAccounts(t *testing.T) {
 	want := map[string]string{
-		"super@edugo.test":         "00000000-0000-0000-0000-000000000001",
-		"prof.martinez@edugo.test": "00000000-0000-0000-0000-000000000005",
-		"est.sofia@edugo.test":     "00000000-0000-0000-0000-000000000009",
+		"super@edugo.test":                   "00000000-0000-0000-0000-000000000001",
+		"prof.martinez@edugo.test":           "00000000-0000-0000-0000-000000000005",
+		"est.sofia@edugo.test":               "00000000-0000-0000-0000-000000000009",
+		"mateo.silva.relleno@edugo.test":     FillerStudentMateoUserID,
+		"valentina.perez.relleno@edugo.test": FillerStudentValentinaUserID,
 	}
 	w := BuildWorld()
 	if len(w.Users) != len(want) {
