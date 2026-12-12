@@ -6,6 +6,34 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-02.6 (MVP-02, fase 3): la línea nueva (`seeds/next/`) siembra la calificación de respuestas y cierre de revisión. Sin
+DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia.
+`next.SeedVersion()` 0.6.0 → **0.7.0**.
+
+> **Nota de despliegue:** la versión `0.7.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas (como el `slot_data` de `assessment-review-dashboard` o `questions_count` y puntajes de los
+> intentos de `AssessmentReviewID`).
+
+### Added
+
+- **Plantilla `review-v1`** (`pattern: "review"`): acciones `grade` («Calificar») y `finalize` («Cerrar revisión») con
+  `$resource$.review` (`slot.permission`, ADR 0003).
+- **Pantalla combinada `attempt-review-detail`**: `rendering: "combined"`, permiso `content.assessments.review`,
+  `api_prefix: "learning"`, sus tres rutas explícitas (`detail_path`, `review_answer_path`, `finalize_path`), textos en
+  español (§2 y §5, incluida «Anulada: no cuenta para la nota» por R-148) y reglas de campos (`points_awarded` min 0 y
+  máximo `max_points`, `feedback` y `teacher_feedback` max 2000). Enlazada bajo `assessments` como `screen_type: "review"`.
+- **Acción de fila `open-attempt`** en `assessment-review-dashboard`: abre `attempt-review-detail` con
+  `params: {"attempt_id": "id"}`, `title_from: "student_name"` y permiso `content.assessments.review`.
+- **Docente no titular `prof.gonzalez`** (`prof.gonzalez@edugo.test`, `00000000-0000-0000-0000-000000000006`, propuesta
+  13): membresía docente activa en San Ignacio · 5.º A y rol `teacher`, sin titularidad de `OfferingMathID` (ADR 0034).
+- **Propuesta E4 (R-149)**: 5.ª pregunta abierta en «Evaluación de geometría» (`AssessmentReviewID`, `questions_count: 5`)
+  y respuesta `open_ended` con `review_status: "cancelled"` en el intento `pending_review` de Mateo
+  (`AttemptReviewMateoID`, puntaje recalculado sin contar la anulada: 4 de 10, 40 %); en el intento de Valentina queda
+  `pending` (5 de 12, 41,67 %).
+- **Pruebas**: `seeds/next/review_grade_test.go` (nueva) y cobertura actualizada en `next_test.go`,
+  `review_assessment_test.go` y `next_integration_test.go`.
+
 ## [0.900.42] - 2026-12-11
 
 HU-02.5 (MVP-02, fase 3): la línea nueva (`seeds/next/`) siembra la revisión docente. Sin DDL, sin tocar el seed de

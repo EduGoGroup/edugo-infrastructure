@@ -202,6 +202,7 @@ func BuildContract() Contract {
 	}
 
 	c.Templates, c.Screens, c.ResourceScreens = buildScreens()
+	appendReviewGradeContract(&c)
 	return c
 }
 

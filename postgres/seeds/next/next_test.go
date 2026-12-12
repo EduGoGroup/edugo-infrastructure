@@ -96,6 +96,7 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenAssessmentResultKey:          AttemptsAPIBasePath,
 		ScreenAssessmentsManagementListKey: AssessmentsAPIBasePath,
 		ScreenAssessmentReviewDashboardKey: AssessmentAttemptsAPIBasePath,
+		ScreenAttemptReviewDetailKey:       "",
 	}
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
@@ -107,8 +108,12 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenAssessmentResultKey:          PermAssessmentsStudentRead,
 		ScreenAssessmentsManagementListKey: PermAssessmentsRead,
 		ScreenAssessmentReviewDashboardKey: PermAssessmentsReview,
+		ScreenAttemptReviewDetailKey:       PermAssessmentsReview,
 	}
-	rendering := map[string]string{ScreenAssessmentTakeKey: RenderingCombined}
+	rendering := map[string]string{
+		ScreenAssessmentTakeKey:      RenderingCombined,
+		ScreenAttemptReviewDetailKey: RenderingCombined,
+	}
 	slots := map[string]map[string]any{}
 	for _, s := range BuildContract().Screens {
 		var slot map[string]any
@@ -299,6 +304,7 @@ func TestWorldAccounts(t *testing.T) {
 	want := map[string]string{
 		"super@edugo.test":                   "00000000-0000-0000-0000-000000000001",
 		"prof.martinez@edugo.test":           "00000000-0000-0000-0000-000000000005",
+		"prof.gonzalez@edugo.test":           "00000000-0000-0000-0000-000000000006",
 		"est.sofia@edugo.test":               "00000000-0000-0000-0000-000000000009",
 		"mateo.silva.relleno@edugo.test":     FillerStudentMateoUserID,
 		"valentina.perez.relleno@edugo.test": FillerStudentValentinaUserID,
