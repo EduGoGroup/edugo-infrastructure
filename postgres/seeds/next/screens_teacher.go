@@ -102,6 +102,22 @@ const assessmentReviewDashboardSlotData = `{
   ],
   "empty_state_title": "Sin intentos",
   "empty_state_description": "No hay intentos en este filtro.",
+  "actions_added": [
+    {
+      "id": "open-attempt",
+      "scope": "row",
+      "label": "Revisar",
+      "icon": "clipboard",
+      "permission": "content.assessments.review",
+      "condition": "always",
+      "event_id": "open-attempt",
+      "style": "text",
+      "order": 10,
+      "opens": "` + ScreenAttemptReviewDetailKey + `",
+      "params": { "attempt_id": "id" },
+      "title_from": "student_name"
+    }
+  ],
   "api_prefix": "learning",
   "api_base_path": "` + AssessmentAttemptsAPIBasePath + `",
   "pagination": "none"

@@ -41,6 +41,8 @@ const (
 	TemplateTakeID      = "5eed0005-0000-0000-0000-000000000005"
 	// TemplateDetailResultID es el detalle sin acciones del resultado (HU-02.3).
 	TemplateDetailResultID = "5eed0005-0000-0000-0000-000000000006"
+	// TemplateReviewID es la plantilla de revisión docente de un intento (HU-02.6).
+	TemplateReviewID = "5eed0005-0000-0000-0000-000000000007"
 
 	ScreenAnnouncementsListID = "5eed0006-0000-0000-0000-000000000001"
 	ScreenAnnouncementFormID  = "5eed0006-0000-0000-0000-000000000002"
@@ -52,6 +54,7 @@ const (
 	ScreenAssessmentResultID          = "5eed0006-0000-0000-0000-000000000007"
 	ScreenAssessmentsManagementListID = "5eed0006-0000-0000-0000-000000000008"
 	ScreenAssessmentReviewDashboardID = "5eed0006-0000-0000-0000-000000000009"
+	ScreenAttemptReviewDetailID       = "5eed0006-0000-0000-0000-000000000010"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -63,6 +66,7 @@ const (
 	ResourceScreenAssessmentsResultID         = "5eed0007-0000-0000-0000-000000000007"
 	ResourceScreenAssessmentsManagementListID = "5eed0007-0000-0000-0000-000000000008"
 	ResourceScreenAssessmentReviewDashboardID = "5eed0007-0000-0000-0000-000000000009"
+	ResourceScreenAttemptReviewDetailID       = "5eed0007-0000-0000-0000-000000000010"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
@@ -75,13 +79,15 @@ const domRoleGrant = 0x0004
 // usuario por ese id (FindByID(identity.Subject)), así que sembrar otro deja la
 // cuenta sin entrar.
 const (
-	SuperUserID   = "00000000-0000-0000-0000-000000000001"
-	TeacherUserID = "00000000-0000-0000-0000-000000000005"
-	StudentUserID = "00000000-0000-0000-0000-000000000009"
+	SuperUserID           = "00000000-0000-0000-0000-000000000001"
+	TeacherUserID         = "00000000-0000-0000-0000-000000000005"
+	NonOwnerTeacherUserID = "00000000-0000-0000-0000-000000000006"
+	StudentUserID         = "00000000-0000-0000-0000-000000000009"
 
-	SuperEmail   = "super@edugo.test"
-	TeacherEmail = "prof.martinez@edugo.test"
-	StudentEmail = "est.sofia@edugo.test"
+	SuperEmail           = "super@edugo.test"
+	TeacherEmail         = "prof.martinez@edugo.test"
+	NonOwnerTeacherEmail = "prof.gonzalez@edugo.test"
+	StudentEmail         = "est.sofia@edugo.test"
 )
 
 // Ids del mundo: los de playground_v2/base, a propósito. Los fixtures del
@@ -166,6 +172,16 @@ const (
 
 	AttemptReviewMateoID     = "e8000000-0000-0000-0000-000000000003"
 	AttemptReviewValentinaID = "e8000000-0000-0000-0000-000000000004"
+
+	// Calificación y cierre de revisión (HU-02.6): docente no titular en 5.º A
+	// (propuesta 13, ADR 0034) y 5.ª pregunta abierta con respuesta `cancelled`
+	// en el intento pending_review de Mateo (propuesta E4, R-149).
+	MembershipNonOwnerTeacherFifthAID = "bb000000-0000-0000-0000-000000000010"
+	UserRoleNonOwnerTeacherIgnacioID  = "cc000000-0000-0000-0000-000000000008"
+
+	QuestionReviewCancelledID         = "e5000000-0000-0000-0000-000000000105"
+	AttemptAnswerMateoCancelledID     = "e9000000-0000-0000-0000-000000000109"
+	AttemptAnswerValentinaExtraOpenID = "e9000000-0000-0000-0000-000000000110"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado
