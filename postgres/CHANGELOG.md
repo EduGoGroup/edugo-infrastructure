@@ -6,9 +6,11 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.43] - 2026-12-14
+
 HU-02.6 (MVP-02, fase 3): la línea nueva (`seeds/next/`) siembra la calificación de respuestas y cierre de revisión. Sin
 DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia.
-`next.SeedVersion()` 0.6.0 → **0.7.0**.
+`next.SeedVersion()` 0.6.0 → **0.7.0**. Tag: `postgres/v0.900.43`.
 
 > **Nota de despliegue:** la versión `0.7.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
 > `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
