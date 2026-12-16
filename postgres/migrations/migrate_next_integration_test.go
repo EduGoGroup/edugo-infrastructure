@@ -81,8 +81,10 @@ func TestMigrateSeedLine(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Migrate with the next line: %v", err)
 	}
-	if got := countRows(t, db, `SELECT count(*) FROM iam.roles`); got != 3 {
-		t.Errorf("the next line left %d roles, want 3", got)
+	// Los roles y las claves de la línea crecen con cada MVP/historia (AR-03.1
+	// suma `guardian`, HU-02.1 sumó permisos): se cuentan desde su contrato.
+	if got, want := countRows(t, db, `SELECT count(*) FROM iam.roles`), len(next.BuildContract().Roles); got != want {
+		t.Errorf("the next line left %d roles, want %d", got, want)
 	}
 	// Las claves de la línea crecen con cada historia (HU-02.1 suma las de
 	// materiales): se cuentan desde su contrato.

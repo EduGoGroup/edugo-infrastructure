@@ -13,6 +13,7 @@ const (
 	RoleSuperAdmin = "super_admin"
 	RoleTeacher    = "teacher"
 	RoleStudent    = "student"
+	RoleGuardian   = "guardian"
 
 	PermAnnouncementsRead   = "academic.announcements.read"
 	PermAnnouncementsCreate = "academic.announcements.create"
@@ -85,6 +86,9 @@ func roleGrants() map[string][]string {
 			PermAssessmentsStudentRead,
 			PermAssessmentsStudentAttempt,
 		},
+		RoleGuardian: {
+			PermAnnouncementsRead,
+		},
 	}
 }
 
@@ -94,7 +98,8 @@ func roleGrants() map[string][]string {
 // Contenido › Materiales, la lista y el detalle) y, desde la HU-02.2, sus
 // evaluaciones (dos permisos, Contenido › Mis evaluaciones, la lista y la
 // toma), con sus plantillas y los dos tipos de invitación que exigen las
-// membresías.
+// membresías; y, desde la AR-03.1, el rol del representante con la lectura de
+// anuncios.
 func BuildContract() Contract {
 	var c Contract
 
@@ -118,6 +123,15 @@ func BuildContract() Contract {
 			Description:      ptr("Estudiante de un aula."),
 			Scope:            "unit",
 			LandingScreenKey: ptr(ScreenMyMaterialsListKey),
+			IsActive:         true, IsSystem: true,
+		},
+		{
+			// Va al final de c.Roles para no mover los 12 ids de grants previos.
+			// Su landing provisional es announcements-list hasta la HU-03.5 (AR-03.1).
+			ID: id(RoleGuardianID), Name: RoleGuardian, DisplayName: "Apoderado",
+			Description:      ptr("Tutor legal o apoderado vinculado a uno o más estudiantes."),
+			Scope:            "unit",
+			LandingScreenKey: ptr(ScreenAnnouncementsListKey),
 			IsActive:         true, IsSystem: true,
 		},
 	}

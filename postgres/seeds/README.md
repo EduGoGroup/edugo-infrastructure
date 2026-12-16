@@ -25,7 +25,8 @@ next/                  — LÍNEA NUEVA (R-091): contrato y mundo juntos, para l
   ids.go               (los ids literales del contrato y del mundo)
   contract.go          (roles, permisos, grants, recursos, tipos de invitación)
   screens.go           (plantillas, instancias SDUI, resource_screens)
-  world.go             (2 escuelas, 3 usuarios @edugo.test, 2 anuncios)
+  world.go             (escuelas, unidades, usuarios @edugo.test, membresías, anuncios; los conteos, en next_integration_test.go)
+  guardian.go          (el representante: cuentas, roles, vínculos de acudido y su validación, AR-03.1)
 ```
 
 > **Dos líneas de seed (AR-02.2, 2026-12-04):** una base lleva `system` + `playground_v2` (la de hoy) o
