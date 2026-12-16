@@ -6,6 +6,28 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.44] - 2026-12-15
+
+AR-03.1 (MVP-03, fase 2): la línea nueva (`seeds/next/`) siembra el rol representante, sus cuentas y sus vínculos. Sin
+DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia.
+`next.SeedVersion()` 0.7.0 → **0.8.0**. Tag previsto: `postgres/v0.900.44`.
+
+> **Nota de despliegue:** la versión `0.8.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
+### Added
+
+- **Rol `guardian` («Apoderado»)** al final de `c.Roles` (`5eed0001-…-0004`, alcance `unit`, inicio provisional
+  `announcements-list`) con un único grant (`academic.announcements.read`, ordinal 13).
+- **Cuentas de representante y acudidos** (con su `sub` de `base`): `tutor.mendoza`, `tutor.castro`, `est.carlos` y
+  `est.diego`.
+- **Membresías y roles de usuario**: Carlos en San Ignacio · 5to A (`bb…01`) y Academia · Class Monday (`bb…02`),
+  Diego en San Ignacio · 5to A (`bb…04`, propuesta 2 / R-169), roles `student` de Carlos y Diego (`cc…10`, `cc…11`,
+  `cc…13`) y roles `guardian` sin membresía propia para Mendoza y Castro (`cc…17`, `cc…18`, `cc…19`).
+- **Vínculos en `academic.guardian_relations`** (`9a…01` a `9a…04`) y validación `validateGuardians` en `Validate`.
+- **Pruebas**: `seeds/next/guardian_test.go` (nueva) y cobertura actualizada en `next_test.go` y `next_integration_test.go`.
+
 ## [0.900.43] - 2026-12-14
 
 HU-02.6 (MVP-02, fase 3): la línea nueva (`seeds/next/`) siembra la calificación de respuestas y cierre de revisión. Sin

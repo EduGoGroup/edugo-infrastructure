@@ -37,7 +37,7 @@ func TestContractPermissionKeys(t *testing.T) {
 	}
 }
 
-// TestContractRolesAndGrants fija los tres roles y lo que recibe cada uno.
+// TestContractRolesAndGrants fija los cuatro roles y lo que recibe cada uno.
 func TestContractRolesAndGrants(t *testing.T) {
 	c := BuildContract()
 	names := map[string]string{}
@@ -48,7 +48,7 @@ func TestContractRolesAndGrants(t *testing.T) {
 			landings[r.Name] = *r.LandingScreenKey
 		}
 	}
-	if len(c.Roles) != 3 || landings[RoleTeacher] != ScreenAnnouncementsListKey {
+	if len(c.Roles) != 4 || landings[RoleTeacher] != ScreenAnnouncementsListKey {
 		t.Fatalf("roles = %v, landings = %v", names, landings)
 	}
 	if landings[RoleStudent] != ScreenMyMaterialsListKey {
@@ -305,7 +305,11 @@ func TestWorldAccounts(t *testing.T) {
 		"super@edugo.test":                   "00000000-0000-0000-0000-000000000001",
 		"prof.martinez@edugo.test":           "00000000-0000-0000-0000-000000000005",
 		"prof.gonzalez@edugo.test":           "00000000-0000-0000-0000-000000000006",
+		"est.carlos@edugo.test":              StudentCarlosUserID,
 		"est.sofia@edugo.test":               "00000000-0000-0000-0000-000000000009",
+		"est.diego@edugo.test":               StudentDiegoUserID,
+		"tutor.mendoza@edugo.test":           GuardianMendozaUserID,
+		"tutor.castro@edugo.test":            GuardianCastroUserID,
 		"mateo.silva.relleno@edugo.test":     FillerStudentMateoUserID,
 		"valentina.perez.relleno@edugo.test": FillerStudentValentinaUserID,
 	}

@@ -20,25 +20,26 @@ import (
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
-// la HU-02.2 y la HU-02.5, ni una más.
+// la HU-02.2, la HU-02.5 y la AR-03.1, ni una más.
 var lineRowCounts = map[string]int64{
-	"iam.roles":                  3,
-	"iam.permissions":            11,
-	"iam.role_grants":            12,
-	"iam.resources":              6,
-	"academic.invitation_types":  2,
-	"ui_config.screen_templates": 7,
-	"ui_config.screen_instances": 10,
-	"ui_config.resource_screens": 10,
-	"academic.schools":           2,
-	"academic.academic_units":    4,
-	"academic.academic_periods":  2,
-	"academic.subjects":          1,
-	"academic.subject_offerings": 1,
-	"auth.users":                 6,
-	"academic.memberships":       6,
-	"iam.user_roles":             7,
-	"academic.announcements":     2,
+	"iam.roles":                   4,
+	"iam.permissions":             11,
+	"iam.role_grants":             13,
+	"iam.resources":               6,
+	"academic.invitation_types":   2,
+	"ui_config.screen_templates":  7,
+	"ui_config.screen_instances":  10,
+	"ui_config.resource_screens":  10,
+	"academic.schools":            2,
+	"academic.academic_units":     4,
+	"academic.academic_periods":   2,
+	"academic.subjects":           1,
+	"academic.subject_offerings":  1,
+	"auth.users":                  10,
+	"academic.memberships":        9,
+	"iam.user_roles":              13,
+	"academic.announcements":      2,
+	"academic.guardian_relations": 4,
 
 	"academic.subject_offering_enrollments": 3,
 	"content.materials":                     1,
@@ -59,6 +60,7 @@ var systemOnlyTables = []string{
 	"academic.school_invitation_roles",
 	"academic.concept_types",
 	"academic.school_concepts",
+	"academic.school_guardian_policy",
 	"iam.user_grants",
 }
 
@@ -76,8 +78,8 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		expectInt(t, gdb, 0, "SELECT count(*) FROM "+table)
 	}
 
-	// Ningún rol fuera de los tres: no queda nada de system.
-	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.roles WHERE name NOT IN ('super_admin','teacher','student')`)
+	// Ningún rol fuera de los cuatro: no queda nada de system.
+	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.roles WHERE name NOT IN ('super_admin','teacher','student','guardian')`)
 	expectInt(t, gdb, 0, `SELECT count(*) FROM auth.users WHERE email NOT LIKE '%@edugo.test'`)
 
 	// Las cuentas llevan el `sub` de identity-core.
@@ -85,7 +87,11 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		next.SuperEmail:           next.SuperUserID,
 		next.TeacherEmail:         next.TeacherUserID,
 		next.NonOwnerTeacherEmail: next.NonOwnerTeacherUserID,
+		next.StudentCarlosEmail:   next.StudentCarlosUserID,
 		next.StudentEmail:         next.StudentUserID,
+		next.StudentDiegoEmail:    next.StudentDiegoUserID,
+		next.GuardianMendozaEmail: next.GuardianMendozaUserID,
+		next.GuardianCastroEmail:  next.GuardianCastroUserID,
 	} {
 		expectInt(t, gdb, 1, `SELECT count(*) FROM auth.users WHERE email = ? AND id = ?`, email, id)
 	}
@@ -234,6 +240,23 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		JOIN assessment.question q ON q.id = a.question_id
 		WHERE a.id = ? AND a.attempt_id = ? AND q.question_type = 'open_ended' AND a.review_status = 'cancelled'`,
 		next.AttemptAnswerMateoCancelledID, next.AttemptReviewMateoID)
+
+	// El representante (AR-03.1): rol, un solo grant, landing, cuatro vínculos
+	// resolubles por SQL (user_role del tutor y membresía con unidad del alumno
+	// en esa escuela), tutores sin membresías y scope_pattern de cc…19.
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'guardian' AND landing_screen_key = 'announcements-list'`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.announcements.read'`, next.RoleGuardianID)
+	expectInt(t, gdb, 4, `SELECT count(*) FROM academic.guardian_relations gr
+		WHERE gr.is_active AND gr.status = 'active'
+		AND EXISTS (SELECT 1 FROM iam.user_roles ur WHERE ur.user_id = gr.guardian_id AND ur.role_id = ? AND ur.school_id = gr.school_id AND ur.is_active)
+		AND EXISTS (SELECT 1 FROM academic.memberships m WHERE m.user_id = gr.student_id AND m.school_id = gr.school_id AND m.academic_unit_id IS NOT NULL AND m.status = 'active')`,
+		next.RoleGuardianID)
+	expectInt(t, gdb, 2, `SELECT count(DISTINCT school_id) FROM academic.guardian_relations WHERE guardian_id = ? AND is_active`, next.GuardianCastroUserID)
+	expectInt(t, gdb, 1, `SELECT count(DISTINCT school_id) FROM academic.guardian_relations WHERE guardian_id = ? AND is_active`, next.GuardianMendozaUserID)
+	expectInt(t, gdb, 0, `SELECT count(*) FROM academic.memberships WHERE user_id IN (?, ?)`, next.GuardianMendozaUserID, next.GuardianCastroUserID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = ?`,
+		next.UserRoleGuardianCastroAcademyID, "school:"+next.SchoolAcademyID)
 }
 
 // TestApplyTwiceDoesNotDuplicate: Apply es re-ejecutable.
