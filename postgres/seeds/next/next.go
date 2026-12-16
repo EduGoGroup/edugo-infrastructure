@@ -4,10 +4,9 @@
 // (escuelas, aulas, usuarios, anuncios), y sustituye a system/ y a
 // playground_v2/ en la base que lo usa: una base lleva una línea o la otra.
 //
-// Hoy trae solo la rodaja del MVP-01: la entrada, el menú, `announcements-list`
-// y `announcement-form`; los roles teacher, student y super_admin; y las cuentas
-// prof.martinez@edugo.test y est.sofia@edugo.test (más super@edugo.test, que
-// solo firma un anuncio).
+// Nació con la rodaja del MVP-01 (la entrada, el menú y los anuncios) y hoy
+// lleva los roles super_admin, teacher, student y guardian. Lo que sumó cada
+// ficha está en la lista de seedVersion, más abajo.
 //
 // Reglas de la línea:
 //   - Una fila entra con la ficha de la historia que la usa. Ningún rol,
@@ -167,7 +166,8 @@ var requiredSlotKeys = map[string][]string{
 //   - cada pantalla por recurso apunta a un recurso y a una pantalla que existen;
 //   - cada membresía y cada rol de usuario apuntan a un tipo de invitación, un
 //     rol y un usuario que existen;
-//   - no hay ids repetidos.
+//   - no hay ids repetidos;
+//   - cada vínculo de acudido es resoluble por identity (validateGuardians).
 func Validate(c Contract, w World) error {
 	permissions := map[string]bool{}
 	for _, p := range c.Permissions {

@@ -20,7 +20,7 @@ import (
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
-// la HU-02.2 y la HU-02.5, ni una más.
+// la HU-02.2, la HU-02.5 y la AR-03.1, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   4,
 	"iam.permissions":             11,

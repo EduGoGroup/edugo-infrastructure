@@ -36,23 +36,40 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		roleByID[r.ID.String()] = r.Name
 	}
 
+	// Los doce grants anteriores a la AR-03.1, literales y en su orden: sus ids
+	// salen de la posición, así que mover uno cambiaría filas ya sembradas.
+	wantFirst := []string{
+		"super_admin *",
+		"teacher academic.announcements.read",
+		"teacher academic.announcements.create",
+		"teacher academic.announcements.update",
+		"teacher academic.announcements.delete",
+		"teacher content.assessments.read",
+		"teacher content.assessments.review",
+		"teacher content.assessments.create",
+		"student content.materials.read",
+		"student content.materials.download",
+		"student content.assessments_student.read",
+		"student content.assessments_student.attempt",
+	}
+	if len(c.Grants) != len(wantFirst)+1 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+1)
+	}
+
 	var guardianGrants []entities.RoleGrant
 	for i, g := range c.Grants {
 		wantID := derivedID(domRoleGrant, i+1)
 		if g.ID != wantID {
 			t.Errorf("grant[%d] id = %s, want %s", i, g.ID, wantID)
 		}
-		if i < 12 && roleByID[g.RoleID.String()] == RoleGuardian {
-			t.Errorf("grant[%d] belongs to guardian; first 12 grants must remain unchanged", i)
+		if got := roleByID[g.RoleID.String()] + " " + g.Pattern; i < len(wantFirst) && got != wantFirst[i] {
+			t.Errorf("grant[%d] = %q, want %q", i, got, wantFirst[i])
 		}
 		if g.RoleID.String() == RoleGuardianID {
 			guardianGrants = append(guardianGrants, g)
 		}
 	}
 
-	if len(c.Grants) != 13 {
-		t.Fatalf("len(c.Grants) = %d, want 13", len(c.Grants))
-	}
 	if len(guardianGrants) != 1 {
 		t.Fatalf("guardian grants = %d, want 1", len(guardianGrants))
 	}
@@ -98,6 +115,10 @@ func TestGuardianWorldAccountsMembershipsRolesAndLinks(t *testing.T) {
 		if uid == GuardianMendozaUserID || uid == GuardianCastroUserID {
 			t.Errorf("guardian %s must not have membership %s", uid, m.ID)
 		}
+	}
+
+	if len(w.Memberships) != 9 || len(w.UserRoles) != 13 {
+		t.Errorf("memberships = %d, user_roles = %d, want 9 and 13", len(w.Memberships), len(w.UserRoles))
 	}
 
 	membershipsByID := map[string]entities.Membership{}

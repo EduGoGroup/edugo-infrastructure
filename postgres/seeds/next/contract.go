@@ -98,7 +98,8 @@ func roleGrants() map[string][]string {
 // Contenido › Materiales, la lista y el detalle) y, desde la HU-02.2, sus
 // evaluaciones (dos permisos, Contenido › Mis evaluaciones, la lista y la
 // toma), con sus plantillas y los dos tipos de invitación que exigen las
-// membresías.
+// membresías; y, desde la AR-03.1, el rol del representante con la lectura de
+// anuncios.
 func BuildContract() Contract {
 	var c Contract
 

@@ -76,7 +76,7 @@ const (
 // Dominio de los ids derivados (los de iam.role_grants).
 const domRoleGrant = 0x0004
 
-// Ids de las tres cuentas: son el `sub` de identity-core. El canje busca al
+// Ids de las cuentas: son el `sub` de identity-core. El canje busca al
 // usuario por ese id (FindByID(identity.Subject)), así que sembrar otro deja la
 // cuenta sin entrar.
 const (

@@ -37,7 +37,7 @@ func TestContractPermissionKeys(t *testing.T) {
 	}
 }
 
-// TestContractRolesAndGrants fija los tres roles y lo que recibe cada uno.
+// TestContractRolesAndGrants fija los cuatro roles y lo que recibe cada uno.
 func TestContractRolesAndGrants(t *testing.T) {
 	c := BuildContract()
 	names := map[string]string{}

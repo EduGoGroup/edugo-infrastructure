@@ -61,6 +61,7 @@ Una base lleva **una línea o la otra**, nunca las dos:
 | `contract.go` | Roles, permisos, grants, recursos del menú y tipos de invitación |
 | `screens.go` | Plantillas, instancias SDUI (con su `slot_data` completo) y `resource_screens` |
 | `world.go` | Escuelas, unidades, períodos, materia y oferta, usuarios, membresías, `user_roles` y anuncios |
+| `guardian.go` | El representante (AR-03.1): sus cuentas, los acudidos, sus membresías y `user_roles`, los vínculos de `guardian_relations` y `validateGuardians` |
 
 **Cómo crece**: cada fila entra con la ficha (HU o arranque) que la usa. Nada «por si acaso»: un rol, un
 permiso o una pantalla que ninguna ruta de la tabla de la ficha use no se copia. Al añadir filas:
