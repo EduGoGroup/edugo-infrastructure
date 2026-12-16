@@ -113,7 +113,7 @@ func buildWardRecords(w *World) {
 }
 
 // validateWardRecords afirma que cada nota y cada asistencia pertenece a una
-// membresía activa con unidad inscrita en una oferta de esa misma materia en su
+// membresía del mundo, con unidad e inscrita en una oferta de esa misma materia en su
 // aula (y período en notas), sin repetir las claves únicas de BD.
 func validateWardRecords(w World) error {
 	memberships := map[uuid.UUID]entities.Membership{}

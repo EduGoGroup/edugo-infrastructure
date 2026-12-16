@@ -172,7 +172,9 @@ var requiredSlotKeys = map[string][]string{
 //   - cada membresía y cada rol de usuario apuntan a un tipo de invitación, un
 //     rol y un usuario que existen;
 //   - no hay ids repetidos;
-//   - cada vínculo de acudido es resoluble por identity (validateGuardians).
+//   - cada vínculo de acudido es resoluble por identity (validateGuardians);
+//   - cada nota y cada asistencia es de una membresía inscrita en la oferta de
+//     esa materia en su aula (validateWardRecords).
 func Validate(c Contract, w World) error {
 	permissions := map[string]bool{}
 	for _, p := range c.Permissions {

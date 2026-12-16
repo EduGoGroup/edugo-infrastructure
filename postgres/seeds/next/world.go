@@ -69,7 +69,8 @@ func utc(year int, month time.Month, day, hour int) time.Time {
 
 // BuildWorld arma el mundo de la rodaja del MVP-01: dos escuelas (el docente
 // elige entre ellas; la estudiante, con una, entra directo), un aula por
-// escuela, una materia ofertada en 5to A y dos anuncios. Los ids, los nombres y
+// escuela, una materia ofertada en 5to A y dos anuncios; la HU-03.3 suma la
+// materia y la oferta de la Academia, las notas y la asistencia. Los ids, los nombres y
 // las fechas son los de playground_v2/base, a propósito.
 func BuildWorld() World {
 	sanIgnacio, academy := id(SchoolSanIgnacioID), id(SchoolAcademyID)
