@@ -12,6 +12,7 @@ const (
 	RoleSuperAdminID = "5eed0001-0000-0000-0000-000000000001"
 	RoleTeacherID    = "5eed0001-0000-0000-0000-000000000002"
 	RoleStudentID    = "5eed0001-0000-0000-0000-000000000003"
+	RoleGuardianID   = "5eed0001-0000-0000-0000-000000000004"
 
 	ResourceAcademicID      = "5eed0002-0000-0000-0000-000000000001"
 	ResourceAnnouncementsID = "5eed0002-0000-0000-0000-000000000002"
@@ -82,12 +83,20 @@ const (
 	SuperUserID           = "00000000-0000-0000-0000-000000000001"
 	TeacherUserID         = "00000000-0000-0000-0000-000000000005"
 	NonOwnerTeacherUserID = "00000000-0000-0000-0000-000000000006"
+	StudentCarlosUserID   = "00000000-0000-0000-0000-000000000008"
 	StudentUserID         = "00000000-0000-0000-0000-000000000009"
+	StudentDiegoUserID    = "00000000-0000-0000-0000-000000000010"
+	GuardianMendozaUserID = "00000000-0000-0000-0000-000000000011"
+	GuardianCastroUserID  = "00000000-0000-0000-0000-000000000012"
 
 	SuperEmail           = "super@edugo.test"
 	TeacherEmail         = "prof.martinez@edugo.test"
 	NonOwnerTeacherEmail = "prof.gonzalez@edugo.test"
+	StudentCarlosEmail   = "est.carlos@edugo.test"
 	StudentEmail         = "est.sofia@edugo.test"
+	StudentDiegoEmail    = "est.diego@edugo.test"
+	GuardianMendozaEmail = "tutor.mendoza@edugo.test"
+	GuardianCastroEmail  = "tutor.castro@edugo.test"
 )
 
 // Ids del mundo: los de playground_v2/base, a propósito. Los fixtures del
@@ -182,6 +191,24 @@ const (
 	QuestionReviewCancelledID         = "e5000000-0000-0000-0000-000000000105"
 	AttemptAnswerMateoCancelledID     = "e9000000-0000-0000-0000-000000000109"
 	AttemptAnswerValentinaExtraOpenID = "e9000000-0000-0000-0000-000000000110"
+
+	// Representante y acudidos en la línea nueva (AR-03.1): mismos UUID de `base`
+	// salvo Diego, cuya membresía bb…04 entra en 5to A (propuesta 2, R-169).
+	MembershipCarlosFifthAID      = "bb000000-0000-0000-0000-000000000001"
+	MembershipCarlosClassMondayID = "bb000000-0000-0000-0000-000000000002"
+	MembershipDiegoFifthAID       = "bb000000-0000-0000-0000-000000000004"
+
+	UserRoleStudentCarlosIgnacioID   = "cc000000-0000-0000-0000-000000000010"
+	UserRoleStudentCarlosAcademyID   = "cc000000-0000-0000-0000-000000000011"
+	UserRoleStudentDiegoIgnacioID    = "cc000000-0000-0000-0000-000000000013"
+	UserRoleGuardianMendozaIgnacioID = "cc000000-0000-0000-0000-000000000017"
+	UserRoleGuardianCastroIgnacioID  = "cc000000-0000-0000-0000-000000000018"
+	UserRoleGuardianCastroAcademyID  = "cc000000-0000-0000-0000-000000000019"
+
+	GuardianRelationMendozaSofiaID        = "9a000000-0000-0000-0000-000000000001"
+	GuardianRelationCastroCarlosIgnacioID = "9a000000-0000-0000-0000-000000000002"
+	GuardianRelationCastroCarlosAcademyID = "9a000000-0000-0000-0000-000000000003"
+	GuardianRelationCastroDiegoIgnacioID  = "9a000000-0000-0000-0000-000000000004"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado

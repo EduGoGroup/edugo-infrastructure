@@ -14,19 +14,20 @@ import (
 // World es el mundo de la línea nueva como datos en Go. Es puro: se arma sin
 // tocar la base y las pruebas lo inspeccionan tal cual.
 type World struct {
-	Schools       []entities.School
-	Units         []entities.AcademicUnit
-	Periods       []entities.AcademicPeriod
-	Subjects      []entities.Subject
-	Users         []entities.User
-	Memberships   []entities.Membership
-	UserRoles     []entities.UserRole
-	Offerings     []entities.SubjectOffering
-	Enrollments   []entities.SubjectOfferingEnrollment
-	Announcements []entities.Announcement
-	Materials     []entities.Material
-	MaterialFiles []entities.MaterialFile
-	Assignments   []entities.MaterialAssignment
+	Schools           []entities.School
+	Units             []entities.AcademicUnit
+	Periods           []entities.AcademicPeriod
+	Subjects          []entities.Subject
+	Users             []entities.User
+	Memberships       []entities.Membership
+	UserRoles         []entities.UserRole
+	GuardianRelations []entities.GuardianRelation
+	Offerings         []entities.SubjectOffering
+	Enrollments       []entities.SubjectOfferingEnrollment
+	Announcements     []entities.Announcement
+	Materials         []entities.Material
+	MaterialFiles     []entities.MaterialFile
+	Assignments       []entities.MaterialAssignment
 
 	// Las evaluaciones del estudiante (HU-02.2): las arma y las valida
 	// student_assessments.go.
@@ -232,6 +233,7 @@ func BuildWorld() World {
 	buildStudentAssessments(&w)
 	buildReviewAssessment(&w)
 	buildReviewGradeWorld(&w)
+	buildGuardianWorld(&w)
 	return w
 }
 
@@ -263,6 +265,9 @@ func (w World) worldIDs() map[string][]uuid.UUID {
 	}
 	for _, r := range w.UserRoles {
 		out["user_role"] = append(out["user_role"], r.ID)
+	}
+	for _, r := range w.GuardianRelations {
+		out["guardian_relation"] = append(out["guardian_relation"], r.ID)
 	}
 	for _, r := range w.Offerings {
 		out["offering"] = append(out["offering"], r.ID)
@@ -296,6 +301,7 @@ func writeWorld(tx *gorm.DB, w World) error {
 		{"usuarios", func() error { return insert(tx, w.Users) }},
 		{"membresías", func() error { return insert(tx, w.Memberships) }},
 		{"roles de usuario", func() error { return insert(tx, w.UserRoles) }},
+		{"vínculos de acudido", func() error { return insert(tx, w.GuardianRelations) }},
 		{"ofertas", func() error { return insert(tx, w.Offerings) }},
 		{"inscripciones", func() error {
 			return insertOn(tx, w.Enrollments, "offering_id", "student_membership_id")

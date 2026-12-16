@@ -67,7 +67,11 @@ import (
 // `open-attempt` en `assessment-review-dashboard`, docente no titular
 // prof.gonzalez en 5.º A y respuesta abierta `cancelled` en el intento
 // `pending_review` de Mateo, propuesta E4).
-const seedVersion = "0.7.0"
+// 0.8.0 (2026-12-15, AR-03.1): el representante en el seed nuevo (rol
+// `guardian` con el único grant `academic.announcements.read`, cuentas
+// `tutor.mendoza`, `tutor.castro`, `est.carlos` y `est.diego` — Diego en 5to A
+// por propuesta 2 —, sus membresías, `user_roles` y los cuatro vínculos).
+const seedVersion = "0.8.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -300,8 +304,10 @@ func Validate(c Contract, w World) error {
 	if err := validateStudentAssessments(w); err != nil {
 		return err
 	}
-
-	return duplicateID(c, w)
+	if err := duplicateID(c, w); err != nil {
+		return err
+	}
+	return validateGuardians(w)
 }
 
 // addedActionPermissions lee el permiso de cada acción de `actions_added` del
