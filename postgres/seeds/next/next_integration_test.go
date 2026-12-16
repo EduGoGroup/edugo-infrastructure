@@ -23,25 +23,27 @@ import (
 // la HU-02.2, la HU-02.5 y la AR-03.1, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   4,
-	"iam.permissions":             11,
-	"iam.role_grants":             13,
-	"iam.resources":               6,
+	"iam.permissions":             13,
+	"iam.role_grants":             15,
+	"iam.resources":               8,
 	"academic.invitation_types":   2,
 	"ui_config.screen_templates":  7,
-	"ui_config.screen_instances":  10,
-	"ui_config.resource_screens":  10,
+	"ui_config.screen_instances":  12,
+	"ui_config.resource_screens":  12,
 	"academic.schools":            2,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
-	"academic.subjects":           1,
-	"academic.subject_offerings":  1,
+	"academic.subjects":           2,
+	"academic.subject_offerings":  2,
 	"auth.users":                  10,
 	"academic.memberships":        9,
 	"iam.user_roles":              13,
 	"academic.announcements":      2,
 	"academic.guardian_relations": 4,
+	"academic.grades":             4,
+	"academic.attendance":         10,
 
-	"academic.subject_offering_enrollments": 3,
+	"academic.subject_offering_enrollments": 6,
 	"content.materials":                     1,
 	"content.material_file":                 1,
 	"content.material_assignment":           1,
@@ -245,8 +247,24 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	// resolubles por SQL (user_role del tutor y membresía con unidad del alumno
 	// en esa escuela), tutores sin membresías y scope_pattern de cc…19.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'guardian' AND landing_screen_key = 'announcements-list'`, next.RoleGuardianID)
-	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
+	expectInt(t, gdb, 3, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.announcements.read'`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_grades.read:own'`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_attendance.read:own'`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
+		WHERE c.key = 'my_wards_grades' AND p.key = 'academic' AND c.icon = 'award' AND c.is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
+		WHERE c.key = 'my_wards_attendance' AND p.key = 'academic' AND c.icon = 'check-square' AND c.is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'my_wards_grades' AND screen_type = 'list' AND screen_key = 'ward-grades-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'my_wards_attendance' AND screen_type = 'list' AND screen_key = 'ward-attendance-list' AND is_default`)
+	expectInt(t, gdb, 4, `SELECT count(*) FROM academic.grades g
+		JOIN academic.subject_offerings o ON o.subject_id = g.subject_id AND o.period_id = g.period_id
+		JOIN academic.subject_offering_enrollments e ON e.offering_id = o.id AND e.student_membership_id = g.membership_id`)
+	expectInt(t, gdb, 10, `SELECT count(*) FROM academic.attendance a
+		JOIN academic.subject_offerings o ON o.subject_id = a.subject_id
+		JOIN academic.subject_offering_enrollments e ON e.offering_id = o.id AND e.student_membership_id = a.membership_id`)
 	expectInt(t, gdb, 4, `SELECT count(*) FROM academic.guardian_relations gr
 		WHERE gr.is_active AND gr.status = 'active'
 		AND EXISTS (SELECT 1 FROM iam.user_roles ur WHERE ur.user_id = gr.guardian_id AND ur.role_id = ? AND ur.school_id = gr.school_id AND ur.is_active)

@@ -38,6 +38,11 @@ type World struct {
 	Attempts              []entities.AssessmentAttempt
 	AttemptAnswers        []entities.AssessmentAttemptAnswer
 	AttemptReviews        []entities.AttemptReview
+
+	// Notas y asistencia del representante (HU-03.3): las arma y valida
+	// ward_records.go.
+	Grades     []entities.Grade
+	Attendance []entities.Attendance
 }
 
 // El PDF del material de Matemáticas: su nombre, su tipo y su tamaño exacto.
@@ -234,6 +239,7 @@ func BuildWorld() World {
 	buildReviewAssessment(&w)
 	buildReviewGradeWorld(&w)
 	buildGuardianWorld(&w)
+	buildWardRecords(&w)
 	return w
 }
 
@@ -285,6 +291,12 @@ func (w World) worldIDs() map[string][]uuid.UUID {
 		out["material_assignment"] = append(out["material_assignment"], r.ID)
 	}
 	w.studentAssessmentIDs(out)
+	for _, r := range w.Grades {
+		out["grade"] = append(out["grade"], r.ID)
+	}
+	for _, r := range w.Attendance {
+		out["attendance"] = append(out["attendance"], r.ID)
+	}
 	return out
 }
 
@@ -311,6 +323,8 @@ func writeWorld(tx *gorm.DB, w World) error {
 		{"archivos de material", func() error { return insert(tx, w.MaterialFiles) }},
 		{"asignaciones de material", func() error { return insert(tx, w.Assignments) }},
 		{"evaluaciones del estudiante", func() error { return writeStudentAssessments(tx, w) }},
+		{"notas", func() error { return insert(tx, w.Grades) }},
+		{"asistencia", func() error { return insert(tx, w.Attendance) }},
 	}
 	for _, s := range steps {
 		if err := s.fn(); err != nil {

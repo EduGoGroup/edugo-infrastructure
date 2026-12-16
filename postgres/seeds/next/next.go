@@ -70,7 +70,12 @@ import (
 // `guardian` con el único grant `academic.announcements.read`, cuentas
 // `tutor.mendoza`, `tutor.castro`, `est.carlos` y `est.diego` — Diego en 5to A
 // por propuesta 2 —, sus membresías, `user_roles` y los cuatro vínculos).
-const seedVersion = "0.8.0"
+// 0.9.0 (2026-12-16, HU-03.3): las notas y la asistencia del representante
+// (recursos `my_wards_grades` y `my_wards_attendance` bajo Académico, sus dos
+// permisos `:own`, sus dos grants y las pantallas `ward-grades-list` y
+// `ward-attendance-list`; materia y oferta de la Academia, inscripciones,
+// cuatro notas y diez filas de asistencia).
+const seedVersion = "0.9.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -298,16 +303,19 @@ func Validate(c Contract, w World) error {
 			return fmt.Errorf("anuncio %q: su autor %s no está en el mundo", a.Title, a.AuthorID)
 		}
 	}
+	if err := duplicateID(c, w); err != nil {
+		return err
+	}
+	if err := validateGuardians(w); err != nil {
+		return err
+	}
 	if err := validateMaterials(w); err != nil {
 		return err
 	}
 	if err := validateStudentAssessments(w); err != nil {
 		return err
 	}
-	if err := duplicateID(c, w); err != nil {
-		return err
-	}
-	return validateGuardians(w)
+	return validateWardRecords(w)
 }
 
 // addedActionPermissions lee el permiso de cada acción de `actions_added` del

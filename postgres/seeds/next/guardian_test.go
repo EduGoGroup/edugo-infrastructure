@@ -10,8 +10,10 @@ import (
 
 // TestGuardianContractRoleAndGrant fija el rol `guardian` de la AR-03.1:
 // «Apoderado», alcance `unit`, landing `announcements-list`, al final de
-// c.Roles para no mover los doce grants existentes, y con el único grant
-// `academic.announcements.read` (ordinal 13, efecto allow).
+// c.Roles para no mover los doce grants existentes, y con sus tres grants:
+// `academic.announcements.read` (ordinal 13, AR-03.1),
+// `academic.my_wards_grades.read:own` (14, HU-03.3) y
+// `academic.my_wards_attendance.read:own` (15, HU-03.3).
 func TestGuardianContractRoleAndGrant(t *testing.T) {
 	c := BuildContract()
 	if err := Validate(c, BuildWorld()); err != nil {
@@ -52,8 +54,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		"student content.assessments_student.read",
 		"student content.assessments_student.attempt",
 	}
-	if len(c.Grants) != len(wantFirst)+1 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+1)
+	if len(c.Grants) != len(wantFirst)+3 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+3)
 	}
 
 	var guardianGrants []entities.RoleGrant
@@ -70,14 +72,21 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		}
 	}
 
-	if len(guardianGrants) != 1 {
-		t.Fatalf("guardian grants = %d, want 1", len(guardianGrants))
+	if len(guardianGrants) != 3 {
+		t.Fatalf("guardian grants = %d, want 3", len(guardianGrants))
 	}
-	g := guardianGrants[0]
-	if g.ID.String() != "5eed0004-0000-0000-0000-000000000013" ||
-		g.Pattern != PermAnnouncementsRead ||
-		g.Effect != "allow" {
-		t.Errorf("guardian grant = %+v", g)
+	wantGuardianGrants := []struct {
+		id, pattern string
+	}{
+		{"5eed0004-0000-0000-0000-000000000013", PermAnnouncementsRead},
+		{"5eed0004-0000-0000-0000-000000000014", PermMyWardsGradesReadOwn},
+		{"5eed0004-0000-0000-0000-000000000015", PermMyWardsAttendanceReadOwn},
+	}
+	for i, want := range wantGuardianGrants {
+		g := guardianGrants[i]
+		if g.ID.String() != want.id || g.Pattern != want.pattern || g.Effect != "allow" {
+			t.Errorf("guardian grant[%d] = %+v, want %+v", i, g, want)
+		}
 	}
 }
 
