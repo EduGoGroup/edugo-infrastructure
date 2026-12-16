@@ -6,6 +6,30 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.45] - 2026-12-16
+
+HU-03.3 (MVP-03, fase 2): la línea nueva (`seeds/next/`) siembra las pantallas, los permisos y los registros de notas y
+asistencia del representante. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones;
+`SchemaVersion` no cambia. `next.SeedVersion()` 0.8.0 → **0.9.0**. Tag previsto: `postgres/v0.900.45`.
+
+> **Nota de despliegue:** la versión `0.9.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
+### Added
+
+- **Menú y permisos del representante**: recursos `my_wards_grades` («Notas», icono `award`) y `my_wards_attendance`
+  («Asistencia», icono `check-square`) bajo `academic`, permisos `academic.my_wards_grades.read:own` y
+  `academic.my_wards_attendance.read:own` (`scope: "unit"`) y sus dos grants para `guardian` (ordinales 14 y 15).
+- **Pantallas SDUI totales** (`list-read-v1`, `api_prefix: "academic"`, paginación `page`/`limit` de 20):
+  `ward-grades-list` (`/api/v1/me/wards/grades`, `items_key: "grades"`) y `ward-attendance-list`
+  (`/api/v1/me/wards/attendance`, `items_key: "records"`, con etiquetas de `status`).
+- **Datos en el mundo**: materia `English Basics A2` (`dd…07`) y su oferta en «Class Monday» (`c5…02`),
+  inscripciones de Carlos (San Ignacio y Academia) y Diego (San Ignacio), 4 notas (`a0…01`, `a0…03`, `ee…01`, `a0…04`)
+  y 10 filas de asistencia (`a1…01` a `a1…08`, `ef…01`, `ef…02`), más la validación `validateWardRecords` en `Validate`.
+- **Pruebas**: `seeds/next/ward_records_test.go` (nueva) y cobertura actualizada en `guardian_test.go`, `next_test.go` y
+  `next_integration_test.go`.
+
 ## [0.900.44] - 2026-12-15
 
 AR-03.1 (MVP-03, fase 2): la línea nueva (`seeds/next/`) siembra el rol representante, sus cuentas y sus vínculos. Sin

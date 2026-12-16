@@ -21,6 +21,8 @@ const (
 
 	ResourceAssessmentsStudentID = "5eed0002-0000-0000-0000-000000000005"
 	ResourceAssessmentsID        = "5eed0002-0000-0000-0000-000000000006"
+	ResourceMyWardsGradesID      = "5eed0002-0000-0000-0000-000000000007"
+	ResourceMyWardsAttendanceID  = "5eed0002-0000-0000-0000-000000000008"
 
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
@@ -34,6 +36,8 @@ const (
 	PermAssessmentsReadID           = "5eed0003-0000-0000-0000-000000000009"
 	PermAssessmentsReviewID         = "5eed0003-0000-0000-0000-000000000010"
 	PermAssessmentsCreateID         = "5eed0003-0000-0000-0000-000000000011"
+	PermMyWardsGradesReadOwnID      = "5eed0003-0000-0000-0000-000000000012"
+	PermMyWardsAttendanceReadOwnID  = "5eed0003-0000-0000-0000-000000000013"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -56,6 +60,8 @@ const (
 	ScreenAssessmentsManagementListID = "5eed0006-0000-0000-0000-000000000008"
 	ScreenAssessmentReviewDashboardID = "5eed0006-0000-0000-0000-000000000009"
 	ScreenAttemptReviewDetailID       = "5eed0006-0000-0000-0000-000000000010"
+	ScreenWardGradesListID            = "5eed0006-0000-0000-0000-000000000011"
+	ScreenWardAttendanceListID        = "5eed0006-0000-0000-0000-000000000012"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -68,6 +74,8 @@ const (
 	ResourceScreenAssessmentsManagementListID = "5eed0007-0000-0000-0000-000000000008"
 	ResourceScreenAssessmentReviewDashboardID = "5eed0007-0000-0000-0000-000000000009"
 	ResourceScreenAttemptReviewDetailID       = "5eed0007-0000-0000-0000-000000000010"
+	ResourceScreenWardGradesListID            = "5eed0007-0000-0000-0000-000000000011"
+	ResourceScreenWardAttendanceListID        = "5eed0007-0000-0000-0000-000000000012"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
@@ -209,6 +217,27 @@ const (
 	GuardianRelationCastroCarlosIgnacioID = "9a000000-0000-0000-0000-000000000002"
 	GuardianRelationCastroCarlosAcademyID = "9a000000-0000-0000-0000-000000000003"
 	GuardianRelationCastroDiegoIgnacioID  = "9a000000-0000-0000-0000-000000000004"
+
+	// Notas y asistencia del representante (HU-03.3): ids de `base` donde la
+	// fila existe, y rango propio `ee…` / `ef…` para la de Carlos en la Academia.
+	SubjectEnglishA2ID  = "dd000000-0000-0000-0000-000000000007"
+	OfferingEnglishA2ID = "c5000000-0000-0000-0000-000000000002"
+
+	GradeCarlosIgnacioID = "a0000000-0000-0000-0000-000000000001"
+	GradeSofiaIgnacioID  = "a0000000-0000-0000-0000-000000000003"
+	GradeDiegoIgnacioID  = "a0000000-0000-0000-0000-000000000004"
+	GradeCarlosAcademyID = "ee000000-0000-0000-0000-000000000001"
+
+	AttendanceCarlosIgnacioDay1ID = "a1000000-0000-0000-0000-000000000001"
+	AttendanceCarlosIgnacioDay2ID = "a1000000-0000-0000-0000-000000000003"
+	AttendanceCarlosIgnacioDay3ID = "a1000000-0000-0000-0000-000000000005"
+	AttendanceSofiaIgnacioDay1ID  = "a1000000-0000-0000-0000-000000000002"
+	AttendanceSofiaIgnacioDay2ID  = "a1000000-0000-0000-0000-000000000004"
+	AttendanceSofiaIgnacioDay3ID  = "a1000000-0000-0000-0000-000000000006"
+	AttendanceDiegoIgnacioDay1ID  = "a1000000-0000-0000-0000-000000000007"
+	AttendanceDiegoIgnacioDay2ID  = "a1000000-0000-0000-0000-000000000008"
+	AttendanceCarlosAcademyDay1ID = "ef000000-0000-0000-0000-000000000001"
+	AttendanceCarlosAcademyDay2ID = "ef000000-0000-0000-0000-000000000002"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado

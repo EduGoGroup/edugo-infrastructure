@@ -19,6 +19,8 @@ func TestContractPermissionKeys(t *testing.T) {
 		"academic.announcements.delete",
 		"academic.announcements.read",
 		"academic.announcements.update",
+		"academic.my_wards_attendance.read:own",
+		"academic.my_wards_grades.read:own",
 		"content.assessments.create",
 		"content.assessments.read",
 		"content.assessments.review",
@@ -97,6 +99,8 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenAssessmentsManagementListKey: AssessmentsAPIBasePath,
 		ScreenAssessmentReviewDashboardKey: AssessmentAttemptsAPIBasePath,
 		ScreenAttemptReviewDetailKey:       "",
+		ScreenWardGradesListKey:            WardGradesAPIBasePath,
+		ScreenWardAttendanceListKey:        WardAttendanceAPIBasePath,
 	}
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
@@ -109,6 +113,8 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenAssessmentsManagementListKey: PermAssessmentsRead,
 		ScreenAssessmentReviewDashboardKey: PermAssessmentsReview,
 		ScreenAttemptReviewDetailKey:       PermAssessmentsReview,
+		ScreenWardGradesListKey:            PermMyWardsGradesReadOwn,
+		ScreenWardAttendanceListKey:        PermMyWardsAttendanceReadOwn,
 	}
 	rendering := map[string]string{
 		ScreenAssessmentTakeKey:      RenderingCombined,
@@ -276,8 +282,8 @@ func TestAssessmentsStudentResource(t *testing.T) {
 // inscrita en ella.
 func TestTheStudentMaterial(t *testing.T) {
 	w := BuildWorld()
-	if len(w.Materials) != 1 || len(w.MaterialFiles) != 1 || len(w.Assignments) != 1 || len(w.Enrollments) != 3 {
-		t.Fatalf("materials/files/assignments/enrollments = %d/%d/%d/%d, want 1/1/1/3",
+	if len(w.Materials) != 1 || len(w.MaterialFiles) != 1 || len(w.Assignments) != 1 || len(w.Enrollments) != 6 {
+		t.Fatalf("materials/files/assignments/enrollments = %d/%d/%d/%d, want 1/1/1/6",
 			len(w.Materials), len(w.MaterialFiles), len(w.Assignments), len(w.Enrollments))
 	}
 	m, f, a, e := w.Materials[0], w.MaterialFiles[0], w.Assignments[0], w.Enrollments[0]

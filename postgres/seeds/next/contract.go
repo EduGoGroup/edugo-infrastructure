@@ -39,6 +39,10 @@ const (
 	PermAssessmentsReview = "content.assessments.review"
 	PermAssessmentsCreate = "content.assessments.create"
 
+	// Los dos de notas y asistencia del representante (HU-03.3).
+	PermMyWardsGradesReadOwn     = "academic.my_wards_grades.read:own"
+	PermMyWardsAttendanceReadOwn = "academic.my_wards_attendance.read:own"
+
 	// GrantAll es el comodín del super_admin.
 	GrantAll = "*"
 
@@ -49,6 +53,8 @@ const (
 
 	ResourceAssessmentsStudentKey = "assessments_student"
 	ResourceAssessmentsKey        = "assessments"
+	ResourceMyWardsGradesKey      = "my_wards_grades"
+	ResourceMyWardsAttendanceKey  = "my_wards_attendance"
 )
 
 // Contract es el contrato de la línea nueva como datos en Go: las filas de iam,
@@ -88,6 +94,8 @@ func roleGrants() map[string][]string {
 		},
 		RoleGuardian: {
 			PermAnnouncementsRead,
+			PermMyWardsGradesReadOwn,
+			PermMyWardsAttendanceReadOwn,
 		},
 	}
 }
@@ -172,6 +180,18 @@ func BuildContract() Contract {
 			ParentID:  ptr(id(ResourceContentID)),
 			SortOrder: 3, IsMenuVisible: true, Scope: "unit", IsActive: true,
 		},
+		{
+			ID: id(ResourceMyWardsGradesID), Key: ResourceMyWardsGradesKey, DisplayName: "Notas",
+			Description: ptr("Notas de los alumnos a cargo del representante"), Icon: ptr(iconWardGrades),
+			ParentID:  ptr(id(ResourceAcademicID)),
+			SortOrder: 1, IsMenuVisible: true, Scope: "unit", IsActive: true,
+		},
+		{
+			ID: id(ResourceMyWardsAttendanceID), Key: ResourceMyWardsAttendanceKey, DisplayName: "Asistencia",
+			Description: ptr("Asistencia de los alumnos a cargo del representante"), Icon: ptr(iconWardAttendance),
+			ParentID:  ptr(id(ResourceAcademicID)),
+			SortOrder: 2, IsMenuVisible: true, Scope: "unit", IsActive: true,
+		},
 	}
 
 	permission := func(idStr, resourceID, name, displayName, action, scope string) entities.Permission {
@@ -196,6 +216,9 @@ func BuildContract() Contract {
 		permission(PermAssessmentsReadID, ResourceAssessmentsID, PermAssessmentsRead, "Ver evaluaciones", "read", "unit"),
 		permission(PermAssessmentsReviewID, ResourceAssessmentsID, PermAssessmentsReview, "Revisar intentos de evaluaciones", "review", "unit"),
 		permission(PermAssessmentsCreateID, ResourceAssessmentsID, PermAssessmentsCreate, "Crear evaluaciones", "create", "unit"),
+		// Los dos del representante (HU-03.3).
+		permission(PermMyWardsGradesReadOwnID, ResourceMyWardsGradesID, PermMyWardsGradesReadOwn, "Ver Notas de Acudidos", "read:own", "unit"),
+		permission(PermMyWardsAttendanceReadOwnID, ResourceMyWardsAttendanceID, PermMyWardsAttendanceReadOwn, "Ver Asistencia de Acudidos", "read:own", "unit"),
 	}
 
 	// Orden estable: el de c.Roles, y dentro de cada rol el de roleGrants.
