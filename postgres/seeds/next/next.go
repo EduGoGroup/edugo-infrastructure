@@ -85,7 +85,11 @@ import (
 // `dashboard` «Inicio», permiso `dashboard.view`, grant 18, plantilla
 // `dashboard-v1`, pantalla combinada `dashboard-guardian` y landing del rol
 // `guardian` en `dashboard-guardian`).
-const seedVersion = "0.11.0"
+// 0.12.0 (2026-12-17, HU-03.6): el detalle del material y el resultado de
+// evaluación del acudido (permiso `academic.my_wards_materials.download`, grant
+// 19 exclusivo de `guardian`, pantallas `ward-material-detail` y
+// `ward-assessment-result` y sus enlaces `detail`).
+const seedVersion = "0.12.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

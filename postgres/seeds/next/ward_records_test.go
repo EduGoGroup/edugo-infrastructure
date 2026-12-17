@@ -51,19 +51,28 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 	for _, rs := range c.ResourceScreens {
 		rsByRes[rs.ResourceKey] = append(rsByRes[rs.ResourceKey], rs)
 	}
-	for key, screenKey := range map[string]string{
-		ResourceMyWardsGradesKey:      ScreenWardGradesListKey,
-		ResourceMyWardsAttendanceKey:  ScreenWardAttendanceListKey,
-		ResourceMyWardsAssessmentsKey: ScreenWardAssessmentsListKey,
-		ResourceMyWardsMaterialsKey:   ScreenWardMaterialsListKey,
+	for key, want := range map[string]struct {
+		list   string
+		detail string
+	}{
+		ResourceMyWardsGradesKey:      {list: ScreenWardGradesListKey},
+		ResourceMyWardsAttendanceKey:  {list: ScreenWardAttendanceListKey},
+		ResourceMyWardsAssessmentsKey: {list: ScreenWardAssessmentsListKey, detail: ScreenWardAssessmentResultKey},
+		ResourceMyWardsMaterialsKey:   {list: ScreenWardMaterialsListKey, detail: ScreenWardMaterialDetailKey},
 	} {
 		list := rsByRes[key]
-		if len(list) != 1 {
-			t.Fatalf("resource_screens[%q] len = %d, want 1", key, len(list))
+		wantLen := 1
+		if want.detail != "" {
+			wantLen = 2
 		}
-		rs := list[0]
-		if rs.ScreenKey != screenKey || rs.ScreenType != "list" || !rs.IsDefault || !rs.IsActive {
-			t.Errorf("resource_screen[%q] = %+v", key, rs)
+		if len(list) != wantLen {
+			t.Fatalf("resource_screens[%q] len = %d, want %d", key, len(list), wantLen)
+		}
+		if list[0].ScreenKey != want.list || list[0].ScreenType != "list" || !list[0].IsDefault || !list[0].IsActive {
+			t.Errorf("resource_screen[%q][0] = %+v", key, list[0])
+		}
+		if want.detail != "" && (list[1].ScreenKey != want.detail || list[1].ScreenType != "detail" || list[1].IsDefault || !list[1].IsActive) {
+			t.Errorf("resource_screen[%q][1] = %+v", key, list[1])
 		}
 	}
 
@@ -180,6 +189,25 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 		t.Errorf("announcement-detail = %+v", annDetail)
 	}
 	assertAnnouncementDetailContract(t, c, annDetail.SlotData)
+	matDetail, ok := screens[ScreenWardMaterialDetailKey]
+	if !ok || matDetail.TemplateID.String() != TemplateDetailID || matDetail.Scope != "unit" ||
+		matDetail.RequiredPermission == nil || *matDetail.RequiredPermission != PermMyWardsMaterialsReadOwn {
+		t.Fatalf("ward-material-detail = %+v (ok=%v)", matDetail, ok)
+	}
+	resDetail, ok := screens[ScreenWardAssessmentResultKey]
+	if !ok || resDetail.TemplateID.String() != TemplateDetailResultID || resDetail.Scope != "unit" ||
+		resDetail.RequiredPermission == nil || *resDetail.RequiredPermission != PermMyWardsAssessmentsReadOwn {
+		t.Fatalf("ward-assessment-result = %+v (ok=%v)", resDetail, ok)
+	}
+	resSlot := string(resDetail.SlotData)
+	for _, wantText := range []string{WardAssessmentsAPIBasePath, "/{id}/result", `"Su respuesta"`, `"Comentario de la docente"`} {
+		if !strings.Contains(resSlot, wantText) {
+			t.Errorf("ward-assessment-result slot_data missing %s", wantText)
+		}
+	}
+	if strings.Contains(resSlot, "attempts_path") {
+		t.Errorf("ward-assessment-result must not define attempts_path")
+	}
 
 	roleByID := map[string]string{}
 	for _, r := range c.Roles {
@@ -189,7 +217,8 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 		role := roleByID[g.RoleID.String()]
 		if (role == RoleTeacher || role == RoleStudent) &&
 			(g.Pattern == PermMyWardsGradesReadOwn || g.Pattern == PermMyWardsAttendanceReadOwn ||
-				g.Pattern == PermMyWardsAssessmentsReadOwn || g.Pattern == PermMyWardsMaterialsReadOwn) {
+				g.Pattern == PermMyWardsAssessmentsReadOwn || g.Pattern == PermMyWardsMaterialsReadOwn ||
+				g.Pattern == PermMyWardsMaterialsDownload) {
 			t.Errorf("role %q must not receive %q", role, g.Pattern)
 		}
 	}

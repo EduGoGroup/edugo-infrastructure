@@ -15,8 +15,9 @@ import (
 // `academic.my_wards_grades.read:own` (14, HU-03.3),
 // `academic.my_wards_attendance.read:own` (15, HU-03.3),
 // `academic.my_wards_assessments.read:own` (16, HU-03.4),
-// `academic.my_wards_materials.read:own` (17, HU-03.4) y
-// `dashboard.view` (18, HU-03.5).
+// `academic.my_wards_materials.read:own` (17, HU-03.4),
+// `dashboard.view` (18, HU-03.5) y
+// `academic.my_wards_materials.download` (19, HU-03.6).
 func TestGuardianContractRoleAndGrant(t *testing.T) {
 	c := BuildContract()
 	if err := Validate(c, BuildWorld()); err != nil {
@@ -57,8 +58,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		"student content.assessments_student.read",
 		"student content.assessments_student.attempt",
 	}
-	if len(c.Grants) != len(wantFirst)+6 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+6)
+	if len(c.Grants) != len(wantFirst)+7 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+7)
 	}
 
 	var guardianGrants []entities.RoleGrant
@@ -75,8 +76,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		}
 	}
 
-	if len(guardianGrants) != 6 {
-		t.Fatalf("guardian grants = %d, want 6", len(guardianGrants))
+	if len(guardianGrants) != 7 {
+		t.Fatalf("guardian grants = %d, want 7", len(guardianGrants))
 	}
 	wantGuardianGrants := []struct {
 		id, pattern string
@@ -87,6 +88,7 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		{"5eed0004-0000-0000-0000-000000000016", PermMyWardsAssessmentsReadOwn},
 		{"5eed0004-0000-0000-0000-000000000017", PermMyWardsMaterialsReadOwn},
 		{"5eed0004-0000-0000-0000-000000000018", PermDashboardView},
+		{"5eed0004-0000-0000-0000-000000000019", PermMyWardsMaterialsDownload},
 	}
 	for i, want := range wantGuardianGrants {
 		g := guardianGrants[i]

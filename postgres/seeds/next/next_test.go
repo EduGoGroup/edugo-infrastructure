@@ -22,6 +22,7 @@ func TestContractPermissionKeys(t *testing.T) {
 		"academic.my_wards_assessments.read:own",
 		"academic.my_wards_attendance.read:own",
 		"academic.my_wards_grades.read:own",
+		"academic.my_wards_materials.download",
 		"academic.my_wards_materials.read:own",
 		"content.assessments.create",
 		"content.assessments.read",
@@ -108,6 +109,8 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenWardMaterialsListKey:         WardMaterialsAPIBasePath,
 		ScreenAnnouncementDetailKey:        AnnouncementsAPIBasePath,
 		ScreenGuardianDashboardKey:         "",
+		ScreenWardMaterialDetailKey:        WardMaterialsAPIBasePath,
+		ScreenWardAssessmentResultKey:      WardAssessmentsAPIBasePath,
 	}
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
@@ -126,6 +129,8 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenWardMaterialsListKey:         PermMyWardsMaterialsReadOwn,
 		ScreenAnnouncementDetailKey:        PermAnnouncementsRead,
 		ScreenGuardianDashboardKey:         PermDashboardView,
+		ScreenWardMaterialDetailKey:        PermMyWardsMaterialsReadOwn,
+		ScreenWardAssessmentResultKey:      PermMyWardsAssessmentsReadOwn,
 	}
 	rendering := map[string]string{
 		ScreenAssessmentTakeKey:      RenderingCombined,

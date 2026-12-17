@@ -44,6 +44,7 @@ const (
 	PermMyWardsAssessmentsReadOwnID = "5eed0003-0000-0000-0000-000000000014"
 	PermMyWardsMaterialsReadOwnID   = "5eed0003-0000-0000-0000-000000000015"
 	PermDashboardViewID             = "5eed0003-0000-0000-0000-000000000016"
+	PermMyWardsMaterialsDownloadID  = "5eed0003-0000-0000-0000-000000000017"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -76,6 +77,8 @@ const (
 	ScreenWardMaterialsListID         = "5eed0006-0000-0000-0000-000000000014"
 	ScreenAnnouncementDetailID        = "5eed0006-0000-0000-0000-000000000015"
 	ScreenGuardianDashboardID         = "5eed0006-0000-0000-0000-000000000016"
+	ScreenWardMaterialDetailID        = "5eed0006-0000-0000-0000-000000000017"
+	ScreenWardAssessmentResultID      = "5eed0006-0000-0000-0000-000000000018"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -94,6 +97,8 @@ const (
 	ResourceScreenWardMaterialsListID         = "5eed0007-0000-0000-0000-000000000014"
 	ResourceScreenAnnouncementsDetailID       = "5eed0007-0000-0000-0000-000000000015"
 	ResourceScreenGuardianDashboardID         = "5eed0007-0000-0000-0000-000000000016"
+	ResourceScreenWardMaterialsDetailID       = "5eed0007-0000-0000-0000-000000000017"
+	ResourceScreenWardAssessmentsResultID     = "5eed0007-0000-0000-0000-000000000018"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
