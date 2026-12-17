@@ -9,13 +9,14 @@ import (
 )
 
 // TestGuardianContractRoleAndGrant fija el rol `guardian` de la AR-03.1:
-// «Apoderado», alcance `unit`, landing `announcements-list`, al final de
-// c.Roles para no mover los doce grants existentes, y con sus cinco grants:
+// «Apoderado», alcance `unit`, landing `dashboard-guardian` (HU-03.5), al final de
+// c.Roles para no mover los doce grants existentes, y con sus seis grants:
 // `academic.announcements.read` (ordinal 13, AR-03.1),
 // `academic.my_wards_grades.read:own` (14, HU-03.3),
 // `academic.my_wards_attendance.read:own` (15, HU-03.3),
-// `academic.my_wards_assessments.read:own` (16, HU-03.4) y
-// `academic.my_wards_materials.read:own` (17, HU-03.4).
+// `academic.my_wards_assessments.read:own` (16, HU-03.4),
+// `academic.my_wards_materials.read:own` (17, HU-03.4) y
+// `dashboard.view` (18, HU-03.5).
 func TestGuardianContractRoleAndGrant(t *testing.T) {
 	c := BuildContract()
 	if err := Validate(c, BuildWorld()); err != nil {
@@ -30,7 +31,7 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 	if guardianRole.ID.String() != RoleGuardianID ||
 		guardianRole.DisplayName != "Apoderado" ||
 		guardianRole.Scope != "unit" ||
-		guardianRole.LandingScreenKey == nil || *guardianRole.LandingScreenKey != ScreenAnnouncementsListKey ||
+		guardianRole.LandingScreenKey == nil || *guardianRole.LandingScreenKey != ScreenGuardianDashboardKey ||
 		!guardianRole.IsActive || !guardianRole.IsSystem {
 		t.Errorf("guardian role = %+v", guardianRole)
 	}
@@ -56,8 +57,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		"student content.assessments_student.read",
 		"student content.assessments_student.attempt",
 	}
-	if len(c.Grants) != len(wantFirst)+5 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+5)
+	if len(c.Grants) != len(wantFirst)+6 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+6)
 	}
 
 	var guardianGrants []entities.RoleGrant
@@ -74,8 +75,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		}
 	}
 
-	if len(guardianGrants) != 5 {
-		t.Fatalf("guardian grants = %d, want 5", len(guardianGrants))
+	if len(guardianGrants) != 6 {
+		t.Fatalf("guardian grants = %d, want 6", len(guardianGrants))
 	}
 	wantGuardianGrants := []struct {
 		id, pattern string
@@ -85,6 +86,7 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		{"5eed0004-0000-0000-0000-000000000015", PermMyWardsAttendanceReadOwn},
 		{"5eed0004-0000-0000-0000-000000000016", PermMyWardsAssessmentsReadOwn},
 		{"5eed0004-0000-0000-0000-000000000017", PermMyWardsMaterialsReadOwn},
+		{"5eed0004-0000-0000-0000-000000000018", PermDashboardView},
 	}
 	for i, want := range wantGuardianGrants {
 		g := guardianGrants[i]

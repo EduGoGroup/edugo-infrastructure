@@ -30,6 +30,7 @@ func TestContractPermissionKeys(t *testing.T) {
 		"content.assessments_student.read",
 		"content.materials.download",
 		"content.materials.read",
+		"dashboard.view",
 	}
 	var got []string
 	for _, p := range BuildContract().Permissions {
@@ -106,6 +107,7 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenWardAssessmentsListKey:       WardAssessmentsAPIBasePath,
 		ScreenWardMaterialsListKey:         WardMaterialsAPIBasePath,
 		ScreenAnnouncementDetailKey:        AnnouncementsAPIBasePath,
+		ScreenGuardianDashboardKey:         "",
 	}
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
@@ -123,10 +125,12 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenWardAssessmentsListKey:       PermMyWardsAssessmentsReadOwn,
 		ScreenWardMaterialsListKey:         PermMyWardsMaterialsReadOwn,
 		ScreenAnnouncementDetailKey:        PermAnnouncementsRead,
+		ScreenGuardianDashboardKey:         PermDashboardView,
 	}
 	rendering := map[string]string{
 		ScreenAssessmentTakeKey:      RenderingCombined,
 		ScreenAttemptReviewDetailKey: RenderingCombined,
+		ScreenGuardianDashboardKey:   RenderingCombined,
 	}
 	slots := map[string]map[string]any{}
 	for _, s := range BuildContract().Screens {

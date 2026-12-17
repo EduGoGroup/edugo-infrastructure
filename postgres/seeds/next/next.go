@@ -81,7 +81,11 @@ import (
 // `ward-assessments-list` y `ward-materials-list`, la plantilla `detail-text-v1`
 // y `announcement-detail`; material sin asignar `e1…02` y anuncio de la
 // Academia `a3…04`).
-const seedVersion = "0.10.0"
+// 0.11.0 (2026-12-17, HU-03.5): el panel de inicio del representante (recurso
+// `dashboard` «Inicio», permiso `dashboard.view`, grant 18, plantilla
+// `dashboard-v1`, pantalla combinada `dashboard-guardian` y landing del rol
+// `guardian` en `dashboard-guardian`).
+const seedVersion = "0.11.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
