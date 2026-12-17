@@ -25,6 +25,7 @@ const (
 	ResourceMyWardsAttendanceID  = "5eed0002-0000-0000-0000-000000000008"
 	ResourceMyWardsAssessmentsID = "5eed0002-0000-0000-0000-000000000009"
 	ResourceMyWardsMaterialsID   = "5eed0002-0000-0000-0000-000000000010"
+	ResourceDashboardID          = "5eed0002-0000-0000-0000-000000000011"
 
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
@@ -42,6 +43,7 @@ const (
 	PermMyWardsAttendanceReadOwnID  = "5eed0003-0000-0000-0000-000000000013"
 	PermMyWardsAssessmentsReadOwnID = "5eed0003-0000-0000-0000-000000000014"
 	PermMyWardsMaterialsReadOwnID   = "5eed0003-0000-0000-0000-000000000015"
+	PermDashboardViewID             = "5eed0003-0000-0000-0000-000000000016"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -54,6 +56,8 @@ const (
 	TemplateReviewID = "5eed0005-0000-0000-0000-000000000007"
 	// TemplateDetailTextID es el detalle genérico sin archivos ni acciones (HU-03.4).
 	TemplateDetailTextID = "5eed0005-0000-0000-0000-000000000008"
+	// TemplateDashboardID es el tablero de resumen combinado (HU-03.5).
+	TemplateDashboardID = "5eed0005-0000-0000-0000-000000000009"
 
 	ScreenAnnouncementsListID = "5eed0006-0000-0000-0000-000000000001"
 	ScreenAnnouncementFormID  = "5eed0006-0000-0000-0000-000000000002"
@@ -71,6 +75,7 @@ const (
 	ScreenWardAssessmentsListID       = "5eed0006-0000-0000-0000-000000000013"
 	ScreenWardMaterialsListID         = "5eed0006-0000-0000-0000-000000000014"
 	ScreenAnnouncementDetailID        = "5eed0006-0000-0000-0000-000000000015"
+	ScreenGuardianDashboardID         = "5eed0006-0000-0000-0000-000000000016"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -88,6 +93,7 @@ const (
 	ResourceScreenWardAssessmentsListID       = "5eed0007-0000-0000-0000-000000000013"
 	ResourceScreenWardMaterialsListID         = "5eed0007-0000-0000-0000-000000000014"
 	ResourceScreenAnnouncementsDetailID       = "5eed0007-0000-0000-0000-000000000015"
+	ResourceScreenGuardianDashboardID         = "5eed0007-0000-0000-0000-000000000016"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"

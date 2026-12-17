@@ -39,11 +39,12 @@ const (
 	PermAssessmentsReview = "content.assessments.review"
 	PermAssessmentsCreate = "content.assessments.create"
 
-	// Los de notas, asistencia, evaluaciones y materiales del representante (HU-03.3, HU-03.4).
+	// Los de notas, asistencia, evaluaciones, materiales y panel del representante (HU-03.3, HU-03.4, HU-03.5).
 	PermMyWardsGradesReadOwn      = "academic.my_wards_grades.read:own"
 	PermMyWardsAttendanceReadOwn  = "academic.my_wards_attendance.read:own"
 	PermMyWardsAssessmentsReadOwn = "academic.my_wards_assessments.read:own"
 	PermMyWardsMaterialsReadOwn   = "academic.my_wards_materials.read:own"
+	PermDashboardView             = "dashboard.view"
 
 	// GrantAll es el comodín del super_admin.
 	GrantAll = "*"
@@ -59,6 +60,7 @@ const (
 	ResourceMyWardsAttendanceKey  = "my_wards_attendance"
 	ResourceMyWardsAssessmentsKey = "my_wards_assessments"
 	ResourceMyWardsMaterialsKey   = "my_wards_materials"
+	ResourceDashboardKey          = "dashboard"
 )
 
 // Contract es el contrato de la línea nueva como datos en Go: las filas de iam,
@@ -102,6 +104,7 @@ func roleGrants() map[string][]string {
 			PermMyWardsAttendanceReadOwn,
 			PermMyWardsAssessmentsReadOwn,
 			PermMyWardsMaterialsReadOwn,
+			PermDashboardView,
 		},
 	}
 }
@@ -141,11 +144,11 @@ func BuildContract() Contract {
 		},
 		{
 			// Va al final de c.Roles para no mover los 12 ids de grants previos.
-			// Su landing provisional es announcements-list hasta la HU-03.5 (AR-03.1).
+			// Su landing pasa al panel `dashboard-guardian` en HU-03.5.
 			ID: id(RoleGuardianID), Name: RoleGuardian, DisplayName: "Apoderado",
 			Description:      ptr("Tutor legal o apoderado vinculado a uno o más estudiantes."),
 			Scope:            "unit",
-			LandingScreenKey: ptr(ScreenAnnouncementsListKey),
+			LandingScreenKey: ptr(ScreenGuardianDashboardKey),
 			IsActive:         true, IsSystem: true,
 		},
 	}
@@ -261,6 +264,7 @@ func BuildContract() Contract {
 	c.Templates, c.Screens, c.ResourceScreens = buildScreens()
 	appendReviewGradeContract(&c)
 	appendGuardianReadingContract(&c)
+	appendGuardianDashboardContract(&c)
 	return c
 }
 

@@ -23,13 +23,13 @@ import (
 // la HU-02.2, la HU-02.5, la AR-03.1, la HU-03.3 y la HU-03.4, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   4,
-	"iam.permissions":             15,
-	"iam.role_grants":             17,
-	"iam.resources":               10,
+	"iam.permissions":             16,
+	"iam.role_grants":             18,
+	"iam.resources":               11,
 	"academic.invitation_types":   2,
-	"ui_config.screen_templates":  8,
-	"ui_config.screen_instances":  15,
-	"ui_config.resource_screens":  15,
+	"ui_config.screen_templates":  9,
+	"ui_config.screen_instances":  16,
+	"ui_config.resource_screens":  16,
 	"academic.schools":            2,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
@@ -243,15 +243,20 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE a.id = ? AND a.attempt_id = ? AND q.question_type = 'open_ended' AND a.review_status = 'cancelled'`,
 		next.AttemptAnswerMateoCancelledID, next.AttemptReviewMateoID)
 
-	// El representante (AR-03.1, HU-03.3, HU-03.4): rol, sus cinco grants,
+	// El representante (AR-03.1, HU-03.3, HU-03.4, HU-03.5): rol, sus seis grants,
 	// landing, cuatro vínculos resolubles por SQL, tutores sin membresías y scope_pattern.
-	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'guardian' AND landing_screen_key = 'announcements-list'`, next.RoleGuardianID)
-	expectInt(t, gdb, 5, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'guardian' AND landing_screen_key = 'dashboard-guardian'`, next.RoleGuardianID)
+	expectInt(t, gdb, 6, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.announcements.read'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_grades.read:own'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_attendance.read:own'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_assessments.read:own'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_materials.read:own'`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'dashboard.view'`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources
+		WHERE key = 'dashboard' AND parent_id IS NULL AND icon = 'dashboard' AND display_name = 'Inicio' AND is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'dashboard' AND screen_type = 'dashboard' AND screen_key = 'dashboard-guardian' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
 		WHERE c.key = 'my_wards_grades' AND p.key = 'academic' AND c.icon = 'award' AND c.is_menu_visible`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
