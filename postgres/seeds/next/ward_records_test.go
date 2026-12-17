@@ -194,13 +194,19 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 		matDetail.RequiredPermission == nil || *matDetail.RequiredPermission != PermMyWardsMaterialsReadOwn {
 		t.Fatalf("ward-material-detail = %+v (ok=%v)", matDetail, ok)
 	}
+	matSlot := string(matDetail.SlotData)
+	for _, wantText := range []string{`"rendering": "sdui"`, WardMaterialsAPIBasePath, `"item_path": "/{id}"`, `"download_path": "/{id}/files/{file_id}/download-url"`} {
+		if !strings.Contains(matSlot, wantText) {
+			t.Errorf("ward-material-detail slot_data missing %s", wantText)
+		}
+	}
 	resDetail, ok := screens[ScreenWardAssessmentResultKey]
 	if !ok || resDetail.TemplateID.String() != TemplateDetailResultID || resDetail.Scope != "unit" ||
 		resDetail.RequiredPermission == nil || *resDetail.RequiredPermission != PermMyWardsAssessmentsReadOwn {
 		t.Fatalf("ward-assessment-result = %+v (ok=%v)", resDetail, ok)
 	}
 	resSlot := string(resDetail.SlotData)
-	for _, wantText := range []string{WardAssessmentsAPIBasePath, "/{id}/result", `"Su respuesta"`, `"Comentario de la docente"`} {
+	for _, wantText := range []string{`"rendering": "sdui"`, WardAssessmentsAPIBasePath, "/{id}/result", `"Su respuesta"`, `"Comentario de la docente"`} {
 		if !strings.Contains(resSlot, wantText) {
 			t.Errorf("ward-assessment-result slot_data missing %s", wantText)
 		}

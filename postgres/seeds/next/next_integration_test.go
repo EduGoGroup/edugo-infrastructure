@@ -20,7 +20,7 @@ import (
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
-// la HU-02.2, la HU-02.5, la AR-03.1, la HU-03.3 y la HU-03.4, ni una más.
+// la HU-02.2, la HU-02.5, la AR-03.1 y las HU-03.3 a HU-03.6, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   4,
 	"iam.permissions":             17,
@@ -243,7 +243,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE a.id = ? AND a.attempt_id = ? AND q.question_type = 'open_ended' AND a.review_status = 'cancelled'`,
 		next.AttemptAnswerMateoCancelledID, next.AttemptReviewMateoID)
 
-	// El representante (AR-03.1, HU-03.3, HU-03.4, HU-03.5): rol, sus seis grants,
+	// El representante (AR-03.1, HU-03.3 a HU-03.6): rol, sus siete grants,
 	// landing, cuatro vínculos resolubles por SQL, tutores sin membresías y scope_pattern.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'guardian' AND landing_screen_key = 'dashboard-guardian'`, next.RoleGuardianID)
 	expectInt(t, gdb, 7, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
