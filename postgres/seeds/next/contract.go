@@ -44,6 +44,7 @@ const (
 	PermMyWardsAttendanceReadOwn  = "academic.my_wards_attendance.read:own"
 	PermMyWardsAssessmentsReadOwn = "academic.my_wards_assessments.read:own"
 	PermMyWardsMaterialsReadOwn   = "academic.my_wards_materials.read:own"
+	PermMyWardsMaterialsDownload  = "academic.my_wards_materials.download"
 	PermDashboardView             = "dashboard.view"
 
 	// GrantAll es el comodín del super_admin.
@@ -105,6 +106,7 @@ func roleGrants() map[string][]string {
 			PermMyWardsAssessmentsReadOwn,
 			PermMyWardsMaterialsReadOwn,
 			PermDashboardView,
+			PermMyWardsMaterialsDownload,
 		},
 	}
 }
@@ -242,6 +244,7 @@ func BuildContract() Contract {
 		permission(PermMyWardsAttendanceReadOwnID, ResourceMyWardsAttendanceID, PermMyWardsAttendanceReadOwn, "Ver Asistencia de Acudidos", "read:own", "unit"),
 		permission(PermMyWardsAssessmentsReadOwnID, ResourceMyWardsAssessmentsID, PermMyWardsAssessmentsReadOwn, "Ver Evaluaciones de Acudidos", "read:own", "unit"),
 		permission(PermMyWardsMaterialsReadOwnID, ResourceMyWardsMaterialsID, PermMyWardsMaterialsReadOwn, "Ver Materiales de Acudidos", "read:own", "unit"),
+		permission(PermMyWardsMaterialsDownloadID, ResourceMyWardsMaterialsID, PermMyWardsMaterialsDownload, "Descargar materiales del acudido", "download", "unit"),
 	}
 
 	// Orden estable: el de c.Roles, y dentro de cada rol el de roleGrants.
@@ -265,6 +268,7 @@ func BuildContract() Contract {
 	appendReviewGradeContract(&c)
 	appendGuardianReadingContract(&c)
 	appendGuardianDashboardContract(&c)
+	appendGuardianDetailContract(&c)
 	return c
 }
 

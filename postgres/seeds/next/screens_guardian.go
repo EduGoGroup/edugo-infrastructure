@@ -8,12 +8,14 @@ import (
 
 // Claves, iconos y rutas de las pantallas del representante (HU-03.3, HU-03.4).
 const (
-	ScreenWardGradesListKey      = "ward-grades-list"
-	ScreenWardAttendanceListKey  = "ward-attendance-list"
-	ScreenWardAssessmentsListKey = "ward-assessments-list"
-	ScreenWardMaterialsListKey   = "ward-materials-list"
-	ScreenAnnouncementDetailKey  = "announcement-detail"
-	TemplateDetailTextKey        = "detail-text-v1"
+	ScreenWardGradesListKey       = "ward-grades-list"
+	ScreenWardAttendanceListKey   = "ward-attendance-list"
+	ScreenWardAssessmentsListKey  = "ward-assessments-list"
+	ScreenWardMaterialsListKey    = "ward-materials-list"
+	ScreenWardMaterialDetailKey   = "ward-material-detail"
+	ScreenWardAssessmentResultKey = "ward-assessment-result"
+	ScreenAnnouncementDetailKey   = "announcement-detail"
+	TemplateDetailTextKey         = "detail-text-v1"
 
 	WardGradesAPIBasePath      = "/api/v1/me/wards/grades"
 	WardAttendanceAPIBasePath  = "/api/v1/me/wards/attendance"
@@ -223,6 +225,84 @@ func appendGuardianReadingContract(c *Contract) {
 			ID: id(ResourceScreenAnnouncementsDetailID), ResourceID: id(ResourceAnnouncementsID),
 			ResourceKey: ResourceAnnouncementsKey, ScreenKey: ScreenAnnouncementDetailKey,
 			ScreenType: "detail", IsDefault: false, SortOrder: 2, IsActive: true,
+		},
+	)
+}
+
+const wardMaterialDetailSlotData = `{
+  "rendering": "sdui",
+  "title": "Material",
+  "page_title": "Material",
+  "api_prefix": "learning",
+  "api_base_path": "` + WardMaterialsAPIBasePath + `",
+  "item_path": "/{id}",
+  "title_key": "title",
+  "sections": [
+    { "key": "subject_name", "label": "Materia" },
+    { "key": "description", "label": "Descripción" }
+  ],
+  "files": {
+    "label": "Archivos",
+    "items_key": "files",
+    "id_key": "id",
+    "name_key": "file_name",
+    "size_key": "file_size_bytes",
+    "type_key": "file_type",
+    "download_path": "/{id}/files/{file_id}/download-url"
+  }
+}`
+
+const wardAssessmentResultSlotData = `{
+  "rendering": "sdui",
+  "title": "Resultado",
+  "page_title": "Resultado",
+  "api_prefix": "learning",
+  "api_base_path": "` + WardAssessmentsAPIBasePath + `",
+  "item_path": "/{id}/result",
+  "sections": [],
+  "result": {
+    "header": [
+      { "key": "score", "label": "Puntaje" },
+      { "key": "percentage", "label": "Porcentaje" },
+      { "key": "teacher_feedback", "label": "Comentario de la docente" }
+    ],
+    "answers_label": "Respuestas",
+    "your_answer_label": "Su respuesta",
+    "correct_answer_label": "Respuesta correcta",
+    "feedback_label": "Comentario de la docente",
+    "points_label": "Puntos"
+  }
+}`
+
+// appendGuardianDetailContract suma el detalle del material y el resultado de
+// evaluación del acudido (HU-03.6).
+func appendGuardianDetailContract(c *Contract) {
+	c.Screens = append(c.Screens,
+		entities.ScreenInstance{
+			ID: id(ScreenWardMaterialDetailID), ScreenKey: ScreenWardMaterialDetailKey,
+			TemplateID: id(TemplateDetailID),
+			Name:       "Detalle de material del acudido", Description: ptr("Vista de solo lectura de un material asignado al estudiante a cargo"),
+			SlotData: json.RawMessage(wardMaterialDetailSlotData), Scope: "unit",
+			RequiredPermission: ptr(PermMyWardsMaterialsReadOwn), IsActive: true,
+		},
+		entities.ScreenInstance{
+			ID: id(ScreenWardAssessmentResultID), ScreenKey: ScreenWardAssessmentResultKey,
+			TemplateID: id(TemplateDetailResultID),
+			Name:       "Resultado de evaluación del acudido", Description: ptr("Vista de solo lectura del resultado del último intento cerrado del acudido"),
+			SlotData: json.RawMessage(wardAssessmentResultSlotData), Scope: "unit",
+			RequiredPermission: ptr(PermMyWardsAssessmentsReadOwn), IsActive: true,
+		},
+	)
+	c.ResourceScreens = append(c.ResourceScreens,
+		entities.ResourceScreen{
+			ID: id(ResourceScreenWardMaterialsDetailID), ResourceID: id(ResourceMyWardsMaterialsID),
+			ResourceKey: ResourceMyWardsMaterialsKey, ScreenKey: ScreenWardMaterialDetailKey,
+			ScreenType: "detail", IsDefault: false, SortOrder: 1, IsActive: true,
+		},
+		entities.ResourceScreen{
+			ID: id(ResourceScreenWardAssessmentsResultID), ResourceID: id(ResourceMyWardsAssessmentsID),
+			ResourceKey: ResourceMyWardsAssessmentsKey, ScreenKey: ScreenWardAssessmentResultKey,
+			ScreenType: "detail", IsDefault: false, SortOrder: 1, IsActive: true,
 		},
 	)
 }
