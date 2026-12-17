@@ -141,7 +141,7 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 		assessScreen.RequiredPermission == nil || *assessScreen.RequiredPermission != PermMyWardsAssessmentsReadOwn {
 		t.Errorf("ward-assessments-list = %+v", assessScreen)
 	}
-	assessSlot := assertWardListSlotData(t, assessScreen.SlotData, wantWardSlot{
+	assertWardListSlotData(t, assessScreen.SlotData, wantWardSlot{
 		title: "Evaluaciones", apiPrefix: "learning", apiBasePath: "/api/v1/me/wards/assessments",
 		itemsKey: "assessments", rowIDKey: "assessment.id", noPagination: true,
 		emptyTitle: "Sin evaluaciones", emptyDesc: "Todavía no hay evaluaciones asignadas en esta aula.",
@@ -151,7 +151,6 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 			{"due_date", "Vence"},
 		},
 	})
-	_ = assessSlot
 
 	matScreen, ok := screens[ScreenWardMaterialsListKey]
 	if !ok {

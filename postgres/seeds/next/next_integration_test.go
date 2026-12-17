@@ -20,7 +20,7 @@ import (
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
-// la HU-02.2, la HU-02.5, la AR-03.1 y la HU-03.3, ni una más.
+// la HU-02.2, la HU-02.5, la AR-03.1, la HU-03.3 y la HU-03.4, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   4,
 	"iam.permissions":             15,
@@ -197,7 +197,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE screen_key = 'announcement-form' AND slot_data->>'item_path' = '/{id}'
 		AND jsonb_array_length(slot_data->'always_send') = 0`)
 
-	// Los dos anuncios: el propio del docente y el de otra autora.
+	// Los anuncios de San Ignacio: el propio del docente y el de otra autora.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.announcements
 		WHERE id = ? AND author_id = ? AND academic_unit_id = ? AND scope = 'unit'`,
 		next.AnnouncementMathTestID, next.TeacherUserID, next.UnitFifthAID)
