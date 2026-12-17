@@ -23,6 +23,8 @@ const (
 	ResourceAssessmentsID        = "5eed0002-0000-0000-0000-000000000006"
 	ResourceMyWardsGradesID      = "5eed0002-0000-0000-0000-000000000007"
 	ResourceMyWardsAttendanceID  = "5eed0002-0000-0000-0000-000000000008"
+	ResourceMyWardsAssessmentsID = "5eed0002-0000-0000-0000-000000000009"
+	ResourceMyWardsMaterialsID   = "5eed0002-0000-0000-0000-000000000010"
 
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
@@ -38,6 +40,8 @@ const (
 	PermAssessmentsCreateID         = "5eed0003-0000-0000-0000-000000000011"
 	PermMyWardsGradesReadOwnID      = "5eed0003-0000-0000-0000-000000000012"
 	PermMyWardsAttendanceReadOwnID  = "5eed0003-0000-0000-0000-000000000013"
+	PermMyWardsAssessmentsReadOwnID = "5eed0003-0000-0000-0000-000000000014"
+	PermMyWardsMaterialsReadOwnID   = "5eed0003-0000-0000-0000-000000000015"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -48,6 +52,8 @@ const (
 	TemplateDetailResultID = "5eed0005-0000-0000-0000-000000000006"
 	// TemplateReviewID es la plantilla de revisión docente de un intento (HU-02.6).
 	TemplateReviewID = "5eed0005-0000-0000-0000-000000000007"
+	// TemplateDetailTextID es el detalle genérico sin archivos ni acciones (HU-03.4).
+	TemplateDetailTextID = "5eed0005-0000-0000-0000-000000000008"
 
 	ScreenAnnouncementsListID = "5eed0006-0000-0000-0000-000000000001"
 	ScreenAnnouncementFormID  = "5eed0006-0000-0000-0000-000000000002"
@@ -62,6 +68,9 @@ const (
 	ScreenAttemptReviewDetailID       = "5eed0006-0000-0000-0000-000000000010"
 	ScreenWardGradesListID            = "5eed0006-0000-0000-0000-000000000011"
 	ScreenWardAttendanceListID        = "5eed0006-0000-0000-0000-000000000012"
+	ScreenWardAssessmentsListID       = "5eed0006-0000-0000-0000-000000000013"
+	ScreenWardMaterialsListID         = "5eed0006-0000-0000-0000-000000000014"
+	ScreenAnnouncementDetailID        = "5eed0006-0000-0000-0000-000000000015"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -76,6 +85,9 @@ const (
 	ResourceScreenAttemptReviewDetailID       = "5eed0007-0000-0000-0000-000000000010"
 	ResourceScreenWardGradesListID            = "5eed0007-0000-0000-0000-000000000011"
 	ResourceScreenWardAttendanceListID        = "5eed0007-0000-0000-0000-000000000012"
+	ResourceScreenWardAssessmentsListID       = "5eed0007-0000-0000-0000-000000000013"
+	ResourceScreenWardMaterialsListID         = "5eed0007-0000-0000-0000-000000000014"
+	ResourceScreenAnnouncementsDetailID       = "5eed0007-0000-0000-0000-000000000015"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
@@ -238,6 +250,12 @@ const (
 	AttendanceDiegoIgnacioDay2ID  = "a1000000-0000-0000-0000-000000000008"
 	AttendanceCarlosAcademyDay1ID = "ef000000-0000-0000-0000-000000000001"
 	AttendanceCarlosAcademyDay2ID = "ef000000-0000-0000-0000-000000000002"
+
+	// Datos añadidos en HU-03.4 (propuesta 4, R-169): material sin asignar en
+	// San Ignacio para medir la deuda 105 y anuncio de Academia para distinguir
+	// escuelas al representante.
+	MaterialUnassignedFractionsID = "e1000000-0000-0000-0000-000000000002"
+	AnnouncementAcademyParentsID  = "a3000000-0000-0000-0000-000000000004"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado

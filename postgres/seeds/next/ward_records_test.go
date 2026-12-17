@@ -29,6 +29,8 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 	}{
 		{ResourceMyWardsGradesID, ResourceMyWardsGradesKey, "Notas", "award", 1},
 		{ResourceMyWardsAttendanceID, ResourceMyWardsAttendanceKey, "Asistencia", "check-square", 2},
+		{ResourceMyWardsAssessmentsID, ResourceMyWardsAssessmentsKey, "Evaluaciones", "clipboard", 3},
+		{ResourceMyWardsMaterialsID, ResourceMyWardsMaterialsKey, "Materiales", "book", 4},
 	}
 	for _, want := range wantResources {
 		r, ok := resources[want.key]
@@ -50,8 +52,10 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 		rsByRes[rs.ResourceKey] = append(rsByRes[rs.ResourceKey], rs)
 	}
 	for key, screenKey := range map[string]string{
-		ResourceMyWardsGradesKey:     ScreenWardGradesListKey,
-		ResourceMyWardsAttendanceKey: ScreenWardAttendanceListKey,
+		ResourceMyWardsGradesKey:      ScreenWardGradesListKey,
+		ResourceMyWardsAttendanceKey:  ScreenWardAttendanceListKey,
+		ResourceMyWardsAssessmentsKey: ScreenWardAssessmentsListKey,
+		ResourceMyWardsMaterialsKey:   ScreenWardMaterialsListKey,
 	} {
 		list := rsByRes[key]
 		if len(list) != 1 {
@@ -128,6 +132,55 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 		}
 	}
 
+	assessScreen, ok := screens[ScreenWardAssessmentsListKey]
+	if !ok {
+		t.Fatalf("missing screen %q", ScreenWardAssessmentsListKey)
+	}
+	if assessScreen.TemplateID.String() != TemplateListReadID ||
+		assessScreen.Scope != "unit" ||
+		assessScreen.RequiredPermission == nil || *assessScreen.RequiredPermission != PermMyWardsAssessmentsReadOwn {
+		t.Errorf("ward-assessments-list = %+v", assessScreen)
+	}
+	assertWardListSlotData(t, assessScreen.SlotData, wantWardSlot{
+		title: "Evaluaciones", apiPrefix: "learning", apiBasePath: "/api/v1/me/wards/assessments",
+		itemsKey: "assessments", rowIDKey: "assessment.id", noPagination: true,
+		emptyTitle: "Sin evaluaciones", emptyDesc: "Todavía no hay evaluaciones asignadas en esta aula.",
+		columns: [][2]string{
+			{"assessment.title", "Evaluación"},
+			{"assessment.subject_name", "Materia"},
+			{"due_date", "Vence"},
+		},
+	})
+
+	matScreen, ok := screens[ScreenWardMaterialsListKey]
+	if !ok {
+		t.Fatalf("missing screen %q", ScreenWardMaterialsListKey)
+	}
+	if matScreen.TemplateID.String() != TemplateListReadID ||
+		matScreen.Scope != "unit" ||
+		matScreen.RequiredPermission == nil || *matScreen.RequiredPermission != PermMyWardsMaterialsReadOwn {
+		t.Errorf("ward-materials-list = %+v", matScreen)
+	}
+	assertWardListSlotData(t, matScreen.SlotData, wantWardSlot{
+		title: "Materiales", apiPrefix: "academic", apiBasePath: "/api/v1/me/wards/materials", itemsKey: "materials",
+		emptyTitle: "Sin materiales", emptyDesc: "Todavía no hay materiales asignados en esta aula.",
+		columns: [][2]string{
+			{"title", "Título"},
+			{"subject_name", "Materia"},
+			{"created_at", "Publicado"},
+		},
+	})
+
+	annDetail, ok := screens[ScreenAnnouncementDetailKey]
+	if !ok {
+		t.Fatalf("missing screen %q", ScreenAnnouncementDetailKey)
+	}
+	if annDetail.TemplateID.String() != TemplateDetailTextID || annDetail.Scope != "school" ||
+		annDetail.RequiredPermission == nil || *annDetail.RequiredPermission != PermAnnouncementsRead {
+		t.Errorf("announcement-detail = %+v", annDetail)
+	}
+	assertAnnouncementDetailContract(t, c, annDetail.SlotData)
+
 	roleByID := map[string]string{}
 	for _, r := range c.Roles {
 		roleByID[r.ID.String()] = r.Name
@@ -135,33 +188,32 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 	for _, g := range c.Grants {
 		role := roleByID[g.RoleID.String()]
 		if (role == RoleTeacher || role == RoleStudent) &&
-			(g.Pattern == PermMyWardsGradesReadOwn || g.Pattern == PermMyWardsAttendanceReadOwn) {
+			(g.Pattern == PermMyWardsGradesReadOwn || g.Pattern == PermMyWardsAttendanceReadOwn ||
+				g.Pattern == PermMyWardsAssessmentsReadOwn || g.Pattern == PermMyWardsMaterialsReadOwn) {
 			t.Errorf("role %q must not receive %q", role, g.Pattern)
 		}
 	}
 }
 
 type wantWardSlot struct {
-	title, apiBasePath, itemsKey, emptyTitle, emptyDesc string
-	columns                                             [][2]string
+	title, apiPrefix, apiBasePath, itemsKey, rowIDKey, emptyTitle, emptyDesc string
+	noPagination                                                             bool
+	columns                                                                  [][2]string
 }
 
 type parsedWardSlot struct {
-	Rendering   string `json:"rendering"`
-	Title       string `json:"title"`
-	PageTitle   string `json:"page_title"`
-	APIPrefix   string `json:"api_prefix"`
-	APIBasePath string `json:"api_base_path"`
-	Pagination  struct {
-		PageParam string `json:"page_param"`
-		SizeParam string `json:"size_param"`
-		Size      int    `json:"size"`
-	} `json:"pagination"`
-	ItemsKey        string `json:"items_key"`
-	TotalKey        string `json:"total_key"`
-	EmptyStateTitle string `json:"empty_state_title"`
-	EmptyStateDesc  string `json:"empty_state_description"`
-	Columns         []struct {
+	Rendering   string          `json:"rendering"`
+	Title       string          `json:"title"`
+	PageTitle   string          `json:"page_title"`
+	APIPrefix   string          `json:"api_prefix"`
+	APIBasePath string          `json:"api_base_path"`
+	Pagination  json.RawMessage `json:"pagination"`
+	ItemsKey    string          `json:"items_key"`
+	TotalKey    string          `json:"total_key"`
+	RowIDKey    string          `json:"row_id_key"`
+	EmptyTitle  string          `json:"empty_state_title"`
+	EmptyDesc   string          `json:"empty_state_description"`
+	Columns     []struct {
 		Key    string            `json:"key"`
 		Label  string            `json:"label"`
 		Labels map[string]string `json:"labels"`
@@ -174,12 +226,29 @@ func assertWardListSlotData(t *testing.T, raw json.RawMessage, want wantWardSlot
 	if err := json.Unmarshal(raw, &slot); err != nil {
 		t.Fatalf("slot_data: %v", err)
 	}
+	apiPrefix := want.apiPrefix
+	if apiPrefix == "" {
+		apiPrefix = "academic"
+	}
 	if slot.Rendering != RenderingSDUI || slot.Title != want.title || slot.PageTitle != want.title ||
-		slot.APIPrefix != "academic" || slot.APIBasePath != want.apiBasePath ||
-		slot.Pagination.PageParam != "page" || slot.Pagination.SizeParam != "limit" || slot.Pagination.Size != 20 ||
-		slot.ItemsKey != want.itemsKey || slot.TotalKey != "total" ||
-		slot.EmptyStateTitle != want.emptyTitle || slot.EmptyStateDesc != want.emptyDesc {
+		slot.APIPrefix != apiPrefix || slot.APIBasePath != want.apiBasePath ||
+		slot.ItemsKey != want.itemsKey || slot.TotalKey != "total" || slot.RowIDKey != want.rowIDKey ||
+		slot.EmptyTitle != want.emptyTitle || slot.EmptyDesc != want.emptyDesc {
 		t.Errorf("slot_data = %+v, want %+v", slot, want)
+	}
+	if want.noPagination {
+		if string(slot.Pagination) != `"none"` {
+			t.Errorf("pagination = %s, want \"none\"", slot.Pagination)
+		}
+	} else {
+		var p struct {
+			PageParam string `json:"page_param"`
+			SizeParam string `json:"size_param"`
+			Size      int    `json:"size"`
+		}
+		if err := json.Unmarshal(slot.Pagination, &p); err != nil || p.PageParam != "page" || p.SizeParam != "limit" || p.Size != 20 {
+			t.Errorf("pagination = %s (%v), want page/limit 20", slot.Pagination, err)
+		}
 	}
 	if len(slot.Columns) != len(want.columns) {
 		t.Fatalf("columns len = %d, want %d", len(slot.Columns), len(want.columns))
@@ -190,6 +259,46 @@ func assertWardListSlotData(t *testing.T, raw json.RawMessage, want wantWardSlot
 		}
 	}
 	return slot
+}
+
+func assertAnnouncementDetailContract(t *testing.T, c Contract, raw json.RawMessage) {
+	t.Helper()
+	var slot struct {
+		Rendering   string `json:"rendering"`
+		APIPrefix   string `json:"api_prefix"`
+		APIBasePath string `json:"api_base_path"`
+		ItemPath    string `json:"item_path"`
+		TitleKey    string `json:"title_key"`
+		Sections    []struct {
+			Key   string `json:"key"`
+			Label string `json:"label"`
+		} `json:"sections"`
+	}
+	if err := json.Unmarshal(raw, &slot); err != nil {
+		t.Fatalf("announcement-detail slot_data: %v", err)
+	}
+	if slot.Rendering != RenderingSDUI || slot.APIPrefix != "platform" ||
+		slot.APIBasePath != AnnouncementsAPIBasePath || slot.ItemPath != "/{id}" || slot.TitleKey != "title" {
+		t.Errorf("announcement-detail = %+v", slot)
+	}
+	wantSections := [][2]string{{"body", "Mensaje"}, {"published_at", "Publicado"}, {"expires_at", "Vigente hasta"}}
+	if len(slot.Sections) != len(wantSections) {
+		t.Fatalf("sections len = %d, want %d", len(slot.Sections), len(wantSections))
+	}
+	for i, w := range wantSections {
+		if slot.Sections[i].Key != w[0] || slot.Sections[i].Label != w[1] {
+			t.Errorf("section[%d] = %+v, want %v", i, slot.Sections[i], w)
+		}
+	}
+	var linked bool
+	for _, rs := range c.ResourceScreens {
+		if rs.ResourceKey == ResourceAnnouncementsKey && rs.ScreenKey == ScreenAnnouncementDetailKey && rs.ScreenType == "detail" && !rs.IsDefault {
+			linked = true
+		}
+	}
+	if !linked {
+		t.Errorf("announcements resource lacks detail link to %s", ScreenAnnouncementDetailKey)
+	}
 }
 
 // TestWardRecordsWorld fija la materia y oferta de la Academia, las seis
@@ -394,5 +503,51 @@ func TestValidateWardRecordsRedCases(t *testing.T) {
 			}
 			t.Logf("rojo, como debe: %v", err)
 		})
+	}
+}
+
+// TestTheStudentMaterial fija el material de 5to A (movido desde next_test.go
+// para mantener el límite de líneas) y el material sin asignar de la HU-03.4.
+func TestTheStudentMaterial(t *testing.T) {
+	w := BuildWorld()
+	if len(w.Materials) != 2 || len(w.MaterialFiles) != 1 || len(w.Assignments) != 1 || len(w.Enrollments) != 6 {
+		t.Fatalf("materials/files/assignments/enrollments = %d/%d/%d/%d, want 2/1/1/6",
+			len(w.Materials), len(w.MaterialFiles), len(w.Assignments), len(w.Enrollments))
+	}
+	m, f, a, e := w.Materials[0], w.MaterialFiles[0], w.Assignments[0], w.Enrollments[0]
+	if m.Status != "ready" || m.SubjectID == nil || m.SubjectID.String() != SubjectMathID {
+		t.Errorf("material[0] status/subject = %s/%v", m.Status, m.SubjectID)
+	}
+	if f.FileURL != "materials/"+MaterialFractionsID+"/files/"+MaterialFractionsFileID {
+		t.Errorf("file key = %q", f.FileURL)
+	}
+	if f.FileType != "application/pdf" || f.FileSizeBytes != MaterialFractionsFileSize {
+		t.Errorf("file type/size = %s/%d", f.FileType, f.FileSizeBytes)
+	}
+	if a.SubjectOfferingID.String() != OfferingMathID || a.AvailableFrom != nil || a.AvailableUntil != nil {
+		t.Errorf("assignment = %+v", a)
+	}
+	if e.OfferingID.String() != OfferingMathID || e.StudentMembershipID.String() != MembershipStudentFifthAID {
+		t.Errorf("enrollment = %+v", e)
+	}
+
+	unassigned := w.Materials[1]
+	if unassigned.ID.String() != MaterialUnassignedFractionsID || unassigned.Status != "ready" ||
+		unassigned.SchoolID.String() != SchoolSanIgnacioID || unassigned.AcademicUnitID == nil ||
+		unassigned.AcademicUnitID.String() != UnitFifthAID || unassigned.SubjectID == nil ||
+		unassigned.SubjectID.String() != SubjectMathID || unassigned.Title != "Repaso de fracciones" {
+		t.Errorf("unassigned material = %+v", unassigned)
+	}
+	for _, ann := range w.Announcements {
+		if ann.ExpiresAt != nil {
+			t.Errorf("announcement %s has ExpiresAt = %v, want nil", ann.ID, ann.ExpiresAt)
+		}
+	}
+	academyAnn := w.Announcements[2]
+	if academyAnn.ID.String() != AnnouncementAcademyParentsID || academyAnn.SchoolID.String() != SchoolAcademyID ||
+		academyAnn.AcademicUnitID != nil || academyAnn.AuthorID.String() != SuperUserID ||
+		academyAnn.Scope != "school" || strings.Join(academyAnn.TargetRoles, ",") != "guardian" ||
+		academyAnn.Title != "Reunión de apoderados" {
+		t.Errorf("academy announcement = %+v", academyAnn)
 	}
 }

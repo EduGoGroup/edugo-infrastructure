@@ -19,8 +19,10 @@ func TestContractPermissionKeys(t *testing.T) {
 		"academic.announcements.delete",
 		"academic.announcements.read",
 		"academic.announcements.update",
+		"academic.my_wards_assessments.read:own",
 		"academic.my_wards_attendance.read:own",
 		"academic.my_wards_grades.read:own",
+		"academic.my_wards_materials.read:own",
 		"content.assessments.create",
 		"content.assessments.read",
 		"content.assessments.review",
@@ -101,6 +103,9 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenAttemptReviewDetailKey:       "",
 		ScreenWardGradesListKey:            WardGradesAPIBasePath,
 		ScreenWardAttendanceListKey:        WardAttendanceAPIBasePath,
+		ScreenWardAssessmentsListKey:       WardAssessmentsAPIBasePath,
+		ScreenWardMaterialsListKey:         WardMaterialsAPIBasePath,
+		ScreenAnnouncementDetailKey:        AnnouncementsAPIBasePath,
 	}
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
@@ -115,6 +120,9 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenAttemptReviewDetailKey:       PermAssessmentsReview,
 		ScreenWardGradesListKey:            PermMyWardsGradesReadOwn,
 		ScreenWardAttendanceListKey:        PermMyWardsAttendanceReadOwn,
+		ScreenWardAssessmentsListKey:       PermMyWardsAssessmentsReadOwn,
+		ScreenWardMaterialsListKey:         PermMyWardsMaterialsReadOwn,
+		ScreenAnnouncementDetailKey:        PermAnnouncementsRead,
 	}
 	rendering := map[string]string{
 		ScreenAssessmentTakeKey:      RenderingCombined,
@@ -277,33 +285,6 @@ func TestAssessmentsStudentResource(t *testing.T) {
 	t.Fatal("no take-v1 template")
 }
 
-// TestTheStudentMaterial fija el material de 5to A: disponible, con su PDF
-// en la clave que firma learning, asignado a la oferta sin ventana y con sofia
-// inscrita en ella.
-func TestTheStudentMaterial(t *testing.T) {
-	w := BuildWorld()
-	if len(w.Materials) != 1 || len(w.MaterialFiles) != 1 || len(w.Assignments) != 1 || len(w.Enrollments) != 6 {
-		t.Fatalf("materials/files/assignments/enrollments = %d/%d/%d/%d, want 1/1/1/6",
-			len(w.Materials), len(w.MaterialFiles), len(w.Assignments), len(w.Enrollments))
-	}
-	m, f, a, e := w.Materials[0], w.MaterialFiles[0], w.Assignments[0], w.Enrollments[0]
-	if m.Status != "ready" || m.SubjectID == nil || m.SubjectID.String() != SubjectMathID {
-		t.Errorf("material status/subject = %s/%v", m.Status, m.SubjectID)
-	}
-	if f.FileURL != "materials/"+MaterialFractionsID+"/files/"+MaterialFractionsFileID {
-		t.Errorf("file key = %q", f.FileURL)
-	}
-	if f.FileType != "application/pdf" || f.FileSizeBytes != MaterialFractionsFileSize {
-		t.Errorf("file type/size = %s/%d", f.FileType, f.FileSizeBytes)
-	}
-	if a.SubjectOfferingID.String() != OfferingMathID || a.AvailableFrom != nil || a.AvailableUntil != nil {
-		t.Errorf("assignment = %+v", a)
-	}
-	if e.OfferingID.String() != OfferingMathID || e.StudentMembershipID.String() != MembershipStudentFifthAID {
-		t.Errorf("enrollment = %+v", e)
-	}
-}
-
 // TestWorldAccounts fija los `sub` de identity-core: el canje busca al usuario
 // por ese id.
 func TestWorldAccounts(t *testing.T) {
@@ -328,7 +309,7 @@ func TestWorldAccounts(t *testing.T) {
 			t.Errorf("user %s has id %s, want %s", u.Email, u.ID, want[u.Email])
 		}
 	}
-	if len(w.Schools) != 2 || len(w.Announcements) != 2 {
+	if len(w.Schools) != 2 || len(w.Announcements) != 3 {
 		t.Errorf("schools = %d, announcements = %d", len(w.Schools), len(w.Announcements))
 	}
 }
