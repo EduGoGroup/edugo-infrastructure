@@ -6,6 +6,19 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+Tag previsto: `postgres/v0.900.48`.
+
+HU-03.6 (MVP-03, fase 3): la línea nueva (`seeds/next/`) siembra el permiso de descarga de materiales del acudido y las dos pantallas de detalle para materiales y evaluaciones (`ward-material-detail` y `ward-assessment-result`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.11.0 → **0.12.0**.
+
+> **Nota de despliegue:** la versión `0.12.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
+### Added
+
+- Permiso `academic.my_wards_materials.download` («Descargar materiales del acudido», acción `download`, `scope: "unit"`) sobre el recurso `my_wards_materials`, con grant exclusivo para `guardian` (ordinal 19).
+- Pantallas SDUI `ward-material-detail` (`detail-read-v1`, `learning`, `/api/v1/me/wards/materials/{id}` y `/{id}/files/{file_id}/download-url`) y `ward-assessment-result` (`detail-result-v1`, `learning`, `/api/v1/me/wards/assessments/{id}/result`, «Su respuesta»), enlazadas como `detail` de `my_wards_materials` y `my_wards_assessments`.
+
 ## [0.900.47] - 2026-12-17
 
 HU-03.5 (MVP-03, fase 3): la línea nueva (`seeds/next/`) siembra el panel de inicio del representante (`dashboard-guardian`) y lo fija como su pantalla de inicio. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.10.0 → **0.11.0**.

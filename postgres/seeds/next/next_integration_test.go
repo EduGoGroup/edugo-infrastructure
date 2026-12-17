@@ -20,16 +20,16 @@ import (
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
-// la HU-02.2, la HU-02.5, la AR-03.1, la HU-03.3 y la HU-03.4, ni una más.
+// la HU-02.2, la HU-02.5, la AR-03.1 y las HU-03.3 a HU-03.6, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   4,
-	"iam.permissions":             16,
-	"iam.role_grants":             18,
+	"iam.permissions":             17,
+	"iam.role_grants":             19,
 	"iam.resources":               11,
 	"academic.invitation_types":   2,
 	"ui_config.screen_templates":  9,
-	"ui_config.screen_instances":  16,
-	"ui_config.resource_screens":  16,
+	"ui_config.screen_instances":  18,
+	"ui_config.resource_screens":  18,
 	"academic.schools":            2,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
@@ -243,10 +243,11 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE a.id = ? AND a.attempt_id = ? AND q.question_type = 'open_ended' AND a.review_status = 'cancelled'`,
 		next.AttemptAnswerMateoCancelledID, next.AttemptReviewMateoID)
 
-	// El representante (AR-03.1, HU-03.3, HU-03.4, HU-03.5): rol, sus seis grants,
+	// El representante (AR-03.1, HU-03.3 a HU-03.6): rol, sus siete grants,
 	// landing, cuatro vínculos resolubles por SQL, tutores sin membresías y scope_pattern.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'guardian' AND landing_screen_key = 'dashboard-guardian'`, next.RoleGuardianID)
-	expectInt(t, gdb, 6, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
+	expectInt(t, gdb, 7, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_materials.download'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.announcements.read'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_grades.read:own'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_attendance.read:own'`, next.RoleGuardianID)
