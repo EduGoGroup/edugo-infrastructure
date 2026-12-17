@@ -39,9 +39,11 @@ const (
 	PermAssessmentsReview = "content.assessments.review"
 	PermAssessmentsCreate = "content.assessments.create"
 
-	// Los dos de notas y asistencia del representante (HU-03.3).
-	PermMyWardsGradesReadOwn     = "academic.my_wards_grades.read:own"
-	PermMyWardsAttendanceReadOwn = "academic.my_wards_attendance.read:own"
+	// Los de notas, asistencia, evaluaciones y materiales del representante (HU-03.3, HU-03.4).
+	PermMyWardsGradesReadOwn      = "academic.my_wards_grades.read:own"
+	PermMyWardsAttendanceReadOwn  = "academic.my_wards_attendance.read:own"
+	PermMyWardsAssessmentsReadOwn = "academic.my_wards_assessments.read:own"
+	PermMyWardsMaterialsReadOwn   = "academic.my_wards_materials.read:own"
 
 	// GrantAll es el comodín del super_admin.
 	GrantAll = "*"
@@ -55,6 +57,8 @@ const (
 	ResourceAssessmentsKey        = "assessments"
 	ResourceMyWardsGradesKey      = "my_wards_grades"
 	ResourceMyWardsAttendanceKey  = "my_wards_attendance"
+	ResourceMyWardsAssessmentsKey = "my_wards_assessments"
+	ResourceMyWardsMaterialsKey   = "my_wards_materials"
 )
 
 // Contract es el contrato de la línea nueva como datos en Go: las filas de iam,
@@ -96,6 +100,8 @@ func roleGrants() map[string][]string {
 			PermAnnouncementsRead,
 			PermMyWardsGradesReadOwn,
 			PermMyWardsAttendanceReadOwn,
+			PermMyWardsAssessmentsReadOwn,
+			PermMyWardsMaterialsReadOwn,
 		},
 	}
 }
@@ -192,6 +198,18 @@ func BuildContract() Contract {
 			ParentID:  ptr(id(ResourceAcademicID)),
 			SortOrder: 2, IsMenuVisible: true, Scope: "unit", IsActive: true,
 		},
+		{
+			ID: id(ResourceMyWardsAssessmentsID), Key: ResourceMyWardsAssessmentsKey, DisplayName: "Evaluaciones",
+			Description: ptr("Evaluaciones de los alumnos a cargo del representante"), Icon: ptr(iconWardAssessments),
+			ParentID:  ptr(id(ResourceAcademicID)),
+			SortOrder: 3, IsMenuVisible: true, Scope: "unit", IsActive: true,
+		},
+		{
+			ID: id(ResourceMyWardsMaterialsID), Key: ResourceMyWardsMaterialsKey, DisplayName: "Materiales",
+			Description: ptr("Materiales asignados a los alumnos a cargo del representante"), Icon: ptr(iconWardMaterials),
+			ParentID:  ptr(id(ResourceAcademicID)),
+			SortOrder: 4, IsMenuVisible: true, Scope: "unit", IsActive: true,
+		},
 	}
 
 	permission := func(idStr, resourceID, name, displayName, action, scope string) entities.Permission {
@@ -216,9 +234,11 @@ func BuildContract() Contract {
 		permission(PermAssessmentsReadID, ResourceAssessmentsID, PermAssessmentsRead, "Ver evaluaciones", "read", "unit"),
 		permission(PermAssessmentsReviewID, ResourceAssessmentsID, PermAssessmentsReview, "Revisar intentos de evaluaciones", "review", "unit"),
 		permission(PermAssessmentsCreateID, ResourceAssessmentsID, PermAssessmentsCreate, "Crear evaluaciones", "create", "unit"),
-		// Los dos del representante (HU-03.3).
+		// Los del representante (HU-03.3, HU-03.4).
 		permission(PermMyWardsGradesReadOwnID, ResourceMyWardsGradesID, PermMyWardsGradesReadOwn, "Ver Notas de Acudidos", "read:own", "unit"),
 		permission(PermMyWardsAttendanceReadOwnID, ResourceMyWardsAttendanceID, PermMyWardsAttendanceReadOwn, "Ver Asistencia de Acudidos", "read:own", "unit"),
+		permission(PermMyWardsAssessmentsReadOwnID, ResourceMyWardsAssessmentsID, PermMyWardsAssessmentsReadOwn, "Ver Evaluaciones de Acudidos", "read:own", "unit"),
+		permission(PermMyWardsMaterialsReadOwnID, ResourceMyWardsMaterialsID, PermMyWardsMaterialsReadOwn, "Ver Materiales de Acudidos", "read:own", "unit"),
 	}
 
 	// Orden estable: el de c.Roles, y dentro de cada rol el de roleGrants.
@@ -240,6 +260,7 @@ func BuildContract() Contract {
 
 	c.Templates, c.Screens, c.ResourceScreens = buildScreens()
 	appendReviewGradeContract(&c)
+	appendGuardianReadingContract(&c)
 	return c
 }
 

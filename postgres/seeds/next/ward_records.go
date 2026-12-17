@@ -7,6 +7,7 @@ import (
 
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
 	"github.com/google/uuid"
+	"github.com/lib/pq"
 )
 
 // buildWardRecords suma al mundo la materia y oferta de la Academia, las
@@ -110,6 +111,28 @@ func buildWardRecords(w *World) {
 			RecordedBy: teacherUser, CreatedAt: utc(2026, time.March, a.day, 8),
 		})
 	}
+
+	// Propuesta 4 (R-169, HU-03.4): añadidos detrás para no mover w.Materials[0] ni w.Announcements[0].
+	fifthA := id(UnitFifthAID)
+	sanIgnacio := id(SchoolSanIgnacioID)
+	unassignedAt := utc(2026, time.March, 12, 9)
+	w.Materials = append(w.Materials, entities.Material{
+		ID: id(MaterialUnassignedFractionsID), SchoolID: sanIgnacio,
+		UploadedByMembershipID: teacherIgnacio,
+		SubjectID:              ptr(mathID), AcademicUnitID: &fifthA,
+		Title:       "Repaso de fracciones",
+		Description: ptr("Material de práctica de fracciones sin asignar al aula: mide la deuda 105."),
+		Status:      "ready",
+		CreatedAt:   unassignedAt, UpdatedAt: unassignedAt,
+	})
+	w.Announcements = append(w.Announcements, entities.Announcement{
+		ID: id(AnnouncementAcademyParentsID), SchoolID: academy, AuthorID: id(SuperUserID),
+		Title:       "Reunión de apoderados",
+		Body:        "Reunión informativa de apoderados de Academia Global English el próximo viernes a las 18:00.",
+		Scope:       "school",
+		TargetRoles: pq.StringArray{RoleGuardian},
+		PublishedAt: ptr(utc(2026, time.March, 20, 10)),
+	})
 }
 
 // validateWardRecords afirma que cada nota y cada asistencia pertenece a una
