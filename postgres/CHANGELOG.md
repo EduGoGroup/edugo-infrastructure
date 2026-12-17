@@ -6,7 +6,7 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
-Tag previsto: `postgres/v0.900.48`.
+## [0.900.48] - 2026-12-17
 
 HU-03.6 (MVP-03, fase 3): la línea nueva (`seeds/next/`) siembra el permiso de descarga de materiales del acudido y las dos pantallas de detalle para materiales y evaluaciones (`ward-material-detail` y `ward-assessment-result`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.11.0 → **0.12.0**.
 
