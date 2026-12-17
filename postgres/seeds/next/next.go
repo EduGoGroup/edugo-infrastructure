@@ -75,7 +75,13 @@ import (
 // permisos `:own`, sus dos grants y las pantallas `ward-grades-list` y
 // `ward-attendance-list`; materia y oferta de la Academia, inscripciones,
 // cuatro notas y diez filas de asistencia).
-const seedVersion = "0.9.0"
+// 0.10.0 (2026-12-16, HU-03.4): las evaluaciones, los materiales y la lectura
+// de un anuncio del representante (recursos `my_wards_assessments` y
+// `my_wards_materials`, sus dos permisos `:own` y grants 16 y 17, las pantallas
+// `ward-assessments-list` y `ward-materials-list`, la plantilla `detail-text-v1`
+// y `announcement-detail`; material sin asignar `e1…02` y anuncio de la
+// Academia `a3…04`).
+const seedVersion = "0.10.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

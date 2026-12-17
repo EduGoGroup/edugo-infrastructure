@@ -6,16 +6,24 @@ import (
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
 )
 
-// Claves, iconos y rutas de las pantallas del representante (HU-03.3).
+// Claves, iconos y rutas de las pantallas del representante (HU-03.3, HU-03.4).
 const (
-	ScreenWardGradesListKey     = "ward-grades-list"
-	ScreenWardAttendanceListKey = "ward-attendance-list"
+	ScreenWardGradesListKey      = "ward-grades-list"
+	ScreenWardAttendanceListKey  = "ward-attendance-list"
+	ScreenWardAssessmentsListKey = "ward-assessments-list"
+	ScreenWardMaterialsListKey   = "ward-materials-list"
+	ScreenAnnouncementDetailKey  = "announcement-detail"
+	TemplateDetailTextKey        = "detail-text-v1"
 
-	WardGradesAPIBasePath     = "/api/v1/me/wards/grades"
-	WardAttendanceAPIBasePath = "/api/v1/me/wards/attendance"
+	WardGradesAPIBasePath      = "/api/v1/me/wards/grades"
+	WardAttendanceAPIBasePath  = "/api/v1/me/wards/attendance"
+	WardAssessmentsAPIBasePath = "/api/v1/me/wards/assessments"
+	WardMaterialsAPIBasePath   = "/api/v1/me/wards/materials"
 
-	iconWardGrades     = "award"
-	iconWardAttendance = "check-square"
+	iconWardGrades      = "award"
+	iconWardAttendance  = "check-square"
+	iconWardAssessments = "clipboard"
+	iconWardMaterials   = "book"
 )
 
 // wardGradesListSlotData es la lista de notas del hijo (SDUI total):
@@ -70,6 +78,72 @@ const wardAttendanceListSlotData = `{
   "total_key": "total"
 }`
 
+// wardAssessmentsListSlotData es la lista de evaluaciones del hijo (SDUI total):
+// sin paginar (`learning` no pagina esta ruta) y con filas anidadas.
+const wardAssessmentsListSlotData = `{
+  "rendering": "sdui",
+  "title": "Evaluaciones",
+  "page_title": "Evaluaciones",
+  "columns": [
+    { "key": "assessment.title", "label": "Evaluación" },
+    { "key": "assessment.subject_name", "label": "Materia" },
+    { "key": "due_date", "label": "Vence" }
+  ],
+  "empty_state_title": "Sin evaluaciones",
+  "empty_state_description": "Todavía no hay evaluaciones asignadas en esta aula.",
+  "api_prefix": "learning",
+  "api_base_path": "` + WardAssessmentsAPIBasePath + `",
+  "pagination": "none",
+  "items_key": "assessments",
+  "total_key": "total",
+  "row_id_key": "assessment.id"
+}`
+
+// wardMaterialsListSlotData es la lista de materiales asignados al hijo (SDUI total):
+// paginada (`page`/`limit` de 20) y sin `file_count` (deuda 377).
+const wardMaterialsListSlotData = `{
+  "rendering": "sdui",
+  "title": "Materiales",
+  "page_title": "Materiales",
+  "columns": [
+    { "key": "title", "label": "Título" },
+    { "key": "subject_name", "label": "Materia" },
+    { "key": "created_at", "label": "Publicado" }
+  ],
+  "empty_state_title": "Sin materiales",
+  "empty_state_description": "Todavía no hay materiales asignados en esta aula.",
+  "api_prefix": "academic",
+  "api_base_path": "` + WardMaterialsAPIBasePath + `",
+  "pagination": { "page_param": "page", "size_param": "limit", "size": 20 },
+  "items_key": "materials",
+  "total_key": "total"
+}`
+
+// detailTextV1Definition es el detalle genérico sin archivos ni acciones:
+// con `open_file`, Validate exigiría `academic.announcements.download`.
+const detailTextV1Definition = `{
+  "navigation": {"topBar": {"title": "slot:page_title", "showBack": true}},
+  "zones": [
+    {"id": "detail_sections", "type": "detail-section", "slots": []}
+  ]
+}`
+
+// announcementDetailSlotData es la lectura de un anuncio (SDUI total, sin edición).
+const announcementDetailSlotData = `{
+  "rendering": "sdui",
+  "title": "Anuncio",
+  "page_title": "Anuncio",
+  "api_prefix": "platform",
+  "api_base_path": "` + AnnouncementsAPIBasePath + `",
+  "item_path": "/{id}",
+  "title_key": "title",
+  "sections": [
+    { "key": "body", "label": "Mensaje" },
+    { "key": "published_at", "label": "Publicado" },
+    { "key": "expires_at", "label": "Vigente hasta" }
+  ]
+}`
+
 func buildGuardianScreens() ([]entities.ScreenInstance, []entities.ResourceScreen) {
 	screens := []entities.ScreenInstance{
 		{
@@ -102,4 +176,53 @@ func buildGuardianScreens() ([]entities.ScreenInstance, []entities.ResourceScree
 	}
 
 	return screens, resourceScreens
+}
+
+// appendGuardianReadingContract suma las listas de evaluaciones y materiales del
+// representante, la plantilla `detail-text-v1` y la lectura `announcement-detail` (HU-03.4).
+func appendGuardianReadingContract(c *Contract) {
+	c.Templates = append(c.Templates, entities.ScreenTemplate{
+		ID: id(TemplateDetailTextID), Pattern: "detail", Name: TemplateDetailTextKey, Version: 1,
+		Definition: json.RawMessage(detailTextV1Definition), IsActive: true,
+	})
+	c.Screens = append(c.Screens,
+		entities.ScreenInstance{
+			ID: id(ScreenWardAssessmentsListID), ScreenKey: ScreenWardAssessmentsListKey,
+			TemplateID: id(TemplateListReadID),
+			Name:       "Evaluaciones del acudido", Description: ptr("Listado de evaluaciones asignadas al estudiante a cargo del representante"),
+			SlotData: json.RawMessage(wardAssessmentsListSlotData), Scope: "unit",
+			RequiredPermission: ptr(PermMyWardsAssessmentsReadOwn), IsActive: true,
+		},
+		entities.ScreenInstance{
+			ID: id(ScreenWardMaterialsListID), ScreenKey: ScreenWardMaterialsListKey,
+			TemplateID: id(TemplateListReadID),
+			Name:       "Materiales del acudido", Description: ptr("Listado de materiales asignados al estudiante a cargo del representante"),
+			SlotData: json.RawMessage(wardMaterialsListSlotData), Scope: "unit",
+			RequiredPermission: ptr(PermMyWardsMaterialsReadOwn), IsActive: true,
+		},
+		entities.ScreenInstance{
+			ID: id(ScreenAnnouncementDetailID), ScreenKey: ScreenAnnouncementDetailKey,
+			TemplateID: id(TemplateDetailTextID),
+			Name:       "Lectura de anuncio", Description: ptr("Vista de solo lectura de un anuncio institucional"),
+			SlotData: json.RawMessage(announcementDetailSlotData), Scope: "school",
+			RequiredPermission: ptr(PermAnnouncementsRead), IsActive: true,
+		},
+	)
+	c.ResourceScreens = append(c.ResourceScreens,
+		entities.ResourceScreen{
+			ID: id(ResourceScreenWardAssessmentsListID), ResourceID: id(ResourceMyWardsAssessmentsID),
+			ResourceKey: ResourceMyWardsAssessmentsKey, ScreenKey: ScreenWardAssessmentsListKey,
+			ScreenType: "list", IsDefault: true, SortOrder: 0, IsActive: true,
+		},
+		entities.ResourceScreen{
+			ID: id(ResourceScreenWardMaterialsListID), ResourceID: id(ResourceMyWardsMaterialsID),
+			ResourceKey: ResourceMyWardsMaterialsKey, ScreenKey: ScreenWardMaterialsListKey,
+			ScreenType: "list", IsDefault: true, SortOrder: 0, IsActive: true,
+		},
+		entities.ResourceScreen{
+			ID: id(ResourceScreenAnnouncementsDetailID), ResourceID: id(ResourceAnnouncementsID),
+			ResourceKey: ResourceAnnouncementsKey, ScreenKey: ScreenAnnouncementDetailKey,
+			ScreenType: "detail", IsDefault: false, SortOrder: 2, IsActive: true,
+		},
+	)
 }

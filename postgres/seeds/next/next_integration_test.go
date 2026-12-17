@@ -20,16 +20,16 @@ import (
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
-// la HU-02.2, la HU-02.5, la AR-03.1 y la HU-03.3, ni una más.
+// la HU-02.2, la HU-02.5, la AR-03.1, la HU-03.3 y la HU-03.4, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   4,
-	"iam.permissions":             13,
-	"iam.role_grants":             15,
-	"iam.resources":               8,
+	"iam.permissions":             15,
+	"iam.role_grants":             17,
+	"iam.resources":               10,
 	"academic.invitation_types":   2,
-	"ui_config.screen_templates":  7,
-	"ui_config.screen_instances":  12,
-	"ui_config.resource_screens":  12,
+	"ui_config.screen_templates":  8,
+	"ui_config.screen_instances":  15,
+	"ui_config.resource_screens":  15,
 	"academic.schools":            2,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
@@ -38,13 +38,13 @@ var lineRowCounts = map[string]int64{
 	"auth.users":                  10,
 	"academic.memberships":        9,
 	"iam.user_roles":              13,
-	"academic.announcements":      2,
+	"academic.announcements":      3,
 	"academic.guardian_relations": 4,
 	"academic.grades":             4,
 	"academic.attendance":         10,
 
 	"academic.subject_offering_enrollments": 6,
-	"content.materials":                     1,
+	"content.materials":                     2,
 	"content.material_file":                 1,
 	"content.material_assignment":           1,
 
@@ -120,10 +120,10 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key = 'announcements-list'`, next.RoleTeacherID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = '*'`, next.RoleSuperAdminID)
 
-	// El menú: Académico › Anuncios, con sus dos pantallas.
+	// El menú: Académico › Anuncios, con sus tres pantallas (list, form, detail).
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
 		WHERE c.key = 'announcements' AND p.key = 'academic' AND c.is_menu_visible AND p.is_menu_visible`)
-	expectInt(t, gdb, 2, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'announcements' AND is_active`)
+	expectInt(t, gdb, 3, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'announcements' AND is_active`)
 
 	// Contenido › Materiales, con la lista y el detalle (HU-02.1).
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
@@ -186,8 +186,8 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE a.attempt_id = ? AND a.review_status = 'reviewed' AND r.points_awarded = 1 AND r.feedback IS NOT NULL`,
 		next.AttemptReadingPassedID)
 
-	// Las dos pantallas de anuncios, con lo que el cliente necesita en su slot_data.
-	expectInt(t, gdb, 2, `SELECT count(*) FROM ui_config.screen_instances
+	// Las tres pantallas de anuncios, con lo que el cliente necesita en su slot_data.
+	expectInt(t, gdb, 3, `SELECT count(*) FROM ui_config.screen_instances
 		WHERE slot_data->>'rendering' = 'sdui' AND slot_data->>'api_base_path' = '/api/v1/announcements'
 		AND slot_data->>'api_prefix' = 'platform' AND required_permission = 'academic.announcements.read'`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.screen_instances
@@ -197,7 +197,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE screen_key = 'announcement-form' AND slot_data->>'item_path' = '/{id}'
 		AND jsonb_array_length(slot_data->'always_send') = 0`)
 
-	// Los dos anuncios: el propio del docente y el de otra autora.
+	// Los anuncios de San Ignacio: el propio del docente y el de otra autora.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.announcements
 		WHERE id = ? AND author_id = ? AND academic_unit_id = ? AND scope = 'unit'`,
 		next.AnnouncementMathTestID, next.TeacherUserID, next.UnitFifthAID)
@@ -243,23 +243,39 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE a.id = ? AND a.attempt_id = ? AND q.question_type = 'open_ended' AND a.review_status = 'cancelled'`,
 		next.AttemptAnswerMateoCancelledID, next.AttemptReviewMateoID)
 
-	// El representante (AR-03.1): rol, sus tres grants (anuncios,
-	// notas y asistencia; los dos últimos, de la HU-03.3), landing, cuatro vínculos
-	// resolubles por SQL (user_role del tutor y membresía con unidad del alumno
-	// en esa escuela), tutores sin membresías y scope_pattern de cc…19.
+	// El representante (AR-03.1, HU-03.3, HU-03.4): rol, sus cinco grants,
+	// landing, cuatro vínculos resolubles por SQL, tutores sin membresías y scope_pattern.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'guardian' AND landing_screen_key = 'announcements-list'`, next.RoleGuardianID)
-	expectInt(t, gdb, 3, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
+	expectInt(t, gdb, 5, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.announcements.read'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_grades.read:own'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_attendance.read:own'`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_assessments.read:own'`, next.RoleGuardianID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = 'academic.my_wards_materials.read:own'`, next.RoleGuardianID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
 		WHERE c.key = 'my_wards_grades' AND p.key = 'academic' AND c.icon = 'award' AND c.is_menu_visible`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
 		WHERE c.key = 'my_wards_attendance' AND p.key = 'academic' AND c.icon = 'check-square' AND c.is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
+		WHERE c.key = 'my_wards_assessments' AND p.key = 'academic' AND c.icon = 'clipboard' AND c.is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
+		WHERE c.key = 'my_wards_materials' AND p.key = 'academic' AND c.icon = 'book' AND c.is_menu_visible`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
 		WHERE resource_key = 'my_wards_grades' AND screen_type = 'list' AND screen_key = 'ward-grades-list' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
 		WHERE resource_key = 'my_wards_attendance' AND screen_type = 'list' AND screen_key = 'ward-attendance-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'my_wards_assessments' AND screen_type = 'list' AND screen_key = 'ward-assessments-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'my_wards_materials' AND screen_type = 'list' AND screen_key = 'ward-materials-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
+		WHERE resource_key = 'announcements' AND screen_type = 'detail' AND screen_key = 'announcement-detail' AND NOT is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM content.materials m
+		WHERE m.id = ? AND m.status = 'ready'
+		AND NOT EXISTS (SELECT 1 FROM content.material_assignment a WHERE a.material_id = m.id)`, next.MaterialUnassignedFractionsID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.announcements
+		WHERE id = ? AND school_id = ? AND academic_unit_id IS NULL AND scope = 'school' AND expires_at IS NULL`,
+		next.AnnouncementAcademyParentsID, next.SchoolAcademyID)
 	expectInt(t, gdb, 4, `SELECT count(*) FROM academic.grades g
 		JOIN academic.subject_offerings o ON o.subject_id = g.subject_id AND o.period_id = g.period_id
 		JOIN academic.subject_offering_enrollments e ON e.offering_id = o.id AND e.student_membership_id = g.membership_id`)

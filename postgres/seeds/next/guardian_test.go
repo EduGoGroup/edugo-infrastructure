@@ -10,10 +10,12 @@ import (
 
 // TestGuardianContractRoleAndGrant fija el rol `guardian` de la AR-03.1:
 // «Apoderado», alcance `unit`, landing `announcements-list`, al final de
-// c.Roles para no mover los doce grants existentes, y con sus tres grants:
+// c.Roles para no mover los doce grants existentes, y con sus cinco grants:
 // `academic.announcements.read` (ordinal 13, AR-03.1),
-// `academic.my_wards_grades.read:own` (14, HU-03.3) y
-// `academic.my_wards_attendance.read:own` (15, HU-03.3).
+// `academic.my_wards_grades.read:own` (14, HU-03.3),
+// `academic.my_wards_attendance.read:own` (15, HU-03.3),
+// `academic.my_wards_assessments.read:own` (16, HU-03.4) y
+// `academic.my_wards_materials.read:own` (17, HU-03.4).
 func TestGuardianContractRoleAndGrant(t *testing.T) {
 	c := BuildContract()
 	if err := Validate(c, BuildWorld()); err != nil {
@@ -54,8 +56,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		"student content.assessments_student.read",
 		"student content.assessments_student.attempt",
 	}
-	if len(c.Grants) != len(wantFirst)+3 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+3)
+	if len(c.Grants) != len(wantFirst)+5 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+5)
 	}
 
 	var guardianGrants []entities.RoleGrant
@@ -72,8 +74,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		}
 	}
 
-	if len(guardianGrants) != 3 {
-		t.Fatalf("guardian grants = %d, want 3", len(guardianGrants))
+	if len(guardianGrants) != 5 {
+		t.Fatalf("guardian grants = %d, want 5", len(guardianGrants))
 	}
 	wantGuardianGrants := []struct {
 		id, pattern string
@@ -81,6 +83,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		{"5eed0004-0000-0000-0000-000000000013", PermAnnouncementsRead},
 		{"5eed0004-0000-0000-0000-000000000014", PermMyWardsGradesReadOwn},
 		{"5eed0004-0000-0000-0000-000000000015", PermMyWardsAttendanceReadOwn},
+		{"5eed0004-0000-0000-0000-000000000016", PermMyWardsAssessmentsReadOwn},
+		{"5eed0004-0000-0000-0000-000000000017", PermMyWardsMaterialsReadOwn},
 	}
 	for i, want := range wantGuardianGrants {
 		g := guardianGrants[i]
