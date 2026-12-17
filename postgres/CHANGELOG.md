@@ -6,12 +6,21 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.46] - 2026-12-17
+
+HU-03.4 (MVP-03, fase 3): la línea nueva (`seeds/next/`) siembra las evaluaciones, los materiales y la lectura del anuncio
+del representante. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no
+cambia. `next.SeedVersion()` 0.9.0 → **0.10.0**.
+
+> **Nota de despliegue:** la versión `0.10.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
 ### Added
 
-- **HU-03.4 (MVP-03, fase 3 — tag previsto `postgres/v0.900.46`)**: `next.SeedVersion()` 0.9.0 → **0.10.0** (sin DDL ni cambios en `system/` o `playground_v2/`):
-  - **Menú y permisos del representante**: recursos `my_wards_assessments` («Evaluaciones», icono `clipboard`) y `my_wards_materials` («Materiales», icono `book`) bajo `academic`, permisos `academic.my_wards_assessments.read:own` y `academic.my_wards_materials.read:own` (`scope: "unit"`) y sus grants para `guardian` (ordinales 16 y 17).
-  - **Pantallas SDUI totales**: `ward-assessments-list` (`learning`, `/api/v1/me/wards/assessments`, `pagination: "none"`, `row_id_key: "assessment.id"`), `ward-materials-list` (`academic`, `/api/v1/me/wards/materials`, `page`/`limit` de 20, sin `file_count`), plantilla `detail-text-v1` (sin `open_file`) y `announcement-detail` (`platform`, `/api/v1/announcements/{id}`) enlazada como `detail` del recurso `announcements`.
-  - **Datos en el mundo**: material `ready` de Matemáticas 5.º A sin asignar («Repaso de fracciones», `e1…02`) para medir la deuda 105, y anuncio de la Academia para `guardian` sin caducidad («Reunión de apoderados», `a3…04`).
+- **Menú y permisos del representante**: recursos `my_wards_assessments` («Evaluaciones», icono `clipboard`) y `my_wards_materials` («Materiales», icono `book`) bajo `academic`, permisos `academic.my_wards_assessments.read:own` y `academic.my_wards_materials.read:own` (`scope: "unit"`) y sus grants para `guardian` (ordinales 16 y 17).
+- **Pantallas SDUI totales**: `ward-assessments-list` (`learning`, `/api/v1/me/wards/assessments`, `pagination: "none"`, `row_id_key: "assessment.id"`), `ward-materials-list` (`academic`, `/api/v1/me/wards/materials`, `page`/`limit` de 20, sin `file_count`), plantilla `detail-text-v1` (sin `open_file`) y `announcement-detail` (`platform`, `/api/v1/announcements/{id}`) enlazada como `detail` del recurso `announcements`.
+- **Datos en el mundo**: material `ready` de Matemáticas 5.º A sin asignar («Repaso de fracciones», `e1…02`) para medir la deuda 105, y anuncio de la Academia para `guardian` sin caducidad («Reunión de apoderados», `a3…04`).
 
 ## [0.900.45] - 2026-12-16
 
