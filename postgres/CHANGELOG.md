@@ -6,6 +6,16 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-03.5 (MVP-03, fase 3 · tag previsto `postgres/v0.900.47`): la línea nueva (`seeds/next/`) siembra el panel de inicio del representante (`dashboard-guardian`) y lo fija como su pantalla de inicio. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.10.0 → **0.11.0**.
+
+> **Nota de despliegue:** la versión `0.11.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas (incluido `landing_screen_key` del rol `guardian`).
+
+### Added
+
+- **Menú, permiso y pantalla de inicio del representante**: recurso raíz `dashboard` («Inicio», icono `dashboard`, `scope: "unit"`), permiso `dashboard.view` y su grant exclusivo para `guardian` (ordinal 18), plantilla combinada `dashboard-v1` (`pattern: "dashboard"`), instancia `dashboard-guardian` (`academic`, `stats_path: /api/v1/guardians/me/stats`, las 3 métricas con sus conteos y textos vacíos, y los 5 atajos en `actions_added`) y `resource_screen` por defecto; `guardian.landing_screen_key` pasa de `announcements-list` a `dashboard-guardian`.
+
 ## [0.900.46] - 2026-12-17
 
 HU-03.4 (MVP-03, fase 3): la línea nueva (`seeds/next/`) siembra las evaluaciones, los materiales y la lectura del anuncio
