@@ -5,8 +5,8 @@
 // playground_v2/ en la base que lo usa: una base lleva una línea o la otra.
 //
 // Nació con la rodaja del MVP-01 (la entrada, el menú y los anuncios) y hoy
-// lleva los roles super_admin, teacher, student y guardian. Lo que sumó cada
-// ficha está en la lista de seedVersion, más abajo.
+// lleva los roles super_admin, teacher, student, guardian y school_admin. Lo
+// que sumó cada ficha está en la lista de seedVersion, más abajo.
 //
 // Reglas de la línea:
 //   - Una fila entra con la ficha de la historia que la usa. Ningún rol,
@@ -89,7 +89,12 @@ import (
 // evaluación del acudido (permiso `academic.my_wards_materials.download`, grant
 // 19 exclusivo de `guardian`, pantallas `ward-material-detail` y
 // `ward-assessment-result` y sus enlaces `detail`).
-const seedVersion = "0.12.0"
+// 0.13.0 (2026-12-18, AR-04.1): el directivo en el seed nuevo (rol
+// `school_admin`, seis grants ordinales 20 a 25, recursos `reports` «Inicio» y
+// `context`, permisos `reports.stats.school` y `context.browse_units`, tipo de
+// invitación `admin`, panel `dashboard-schooladmin` y cuenta
+// `admin.sanignacio@edugo.test`).
+const seedVersion = "0.13.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

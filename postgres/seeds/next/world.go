@@ -241,6 +241,7 @@ func BuildWorld() World {
 	buildReviewGradeWorld(&w)
 	buildGuardianWorld(&w)
 	buildWardRecords(&w)
+	buildSchoolAdminWorld(&w)
 	return w
 }
 
