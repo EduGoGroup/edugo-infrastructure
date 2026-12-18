@@ -6,7 +6,9 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
-AR-04.1 (MVP-04, fase 2): la línea nueva (`seeds/next/`) siembra el rol `school_admin`, sus seis grants iniciales, la cuenta `admin.sanignacio@edugo.test`, el tipo de invitación `admin`, los recursos `reports` y `context` y el panel `dashboard-schooladmin`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.12.0 → **0.13.0**. Tag previsto: `postgres/v0.900.49`.
+## [0.900.49] - 2026-12-18
+
+AR-04.1 (MVP-04, fase 2): la línea nueva (`seeds/next/`) siembra el rol `school_admin`, sus seis grants iniciales, la cuenta `admin.sanignacio@edugo.test`, el tipo de invitación `admin`, los recursos `reports` y `context` y el panel `dashboard-schooladmin`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.12.0 → **0.13.0**.
 
 > **Nota de despliegue:** la versión `0.13.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
 > `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
