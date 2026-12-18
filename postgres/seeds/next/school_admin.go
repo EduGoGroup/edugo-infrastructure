@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
+	"github.com/google/uuid"
 )
 
 // Claves y rutas del directivo (AR-04.1).
@@ -87,7 +88,9 @@ func appendSchoolAdminContract(c *Contract) {
 
 // buildSchoolAdminWorld suma al mundo la cuenta `admin.sanignacio@edugo.test`
 // (Carmen Valdes, con su `sub` de hoy), su membresía de San Ignacio sin unidad
-// y de tipo `admin`, y su `user_role` `school_admin` en San Ignacio (AR-04.1).
+// y de tipo `admin`, y su `user_role` `school_admin` en San Ignacio (AR-04.1);
+// y la cuenta `directora.rojas@edugo.test` (Elena Rojas), directiva de San
+// Ignacio y de la Academia, sin unidad en ninguna (HU-04.1b).
 func buildSchoolAdminWorld(w *World) {
 	sanIgnacio := id(SchoolSanIgnacioID)
 	admin := id(SchoolAdminUserID)
@@ -106,4 +109,30 @@ func buildSchoolAdminWorld(w *World) {
 		ID: id(UserRoleSchoolAdminIgnacioID), UserID: admin, RoleID: id(RoleSchoolAdminID),
 		SchoolID: &sanIgnacio, IsActive: true, GrantedBy: &super, GrantedAt: enrolledAt,
 	})
+
+	// HU-04.1b: la directora de dos escuelas. Sin unidad en ninguna, así que
+	// el canje le devuelve las dos escuelas y ningún contexto.
+	academy := id(SchoolAcademyID)
+	twoSchools := id(TwoSchoolsAdminUserID)
+	w.Users = append(w.Users, entities.User{
+		ID: twoSchools, Email: TwoSchoolsAdminEmail, FirstName: "Elena", LastName: "Rojas", IsActive: true,
+	})
+	for _, seat := range []struct {
+		membership, userRole string
+		school               uuid.UUID
+	}{
+		{MembershipTwoSchoolsAdminIgnacioID, UserRoleTwoSchoolsAdminIgnacioID, sanIgnacio},
+		{MembershipTwoSchoolsAdminAcademyID, UserRoleTwoSchoolsAdminAcademyID, academy},
+	} {
+		school := seat.school
+		w.Memberships = append(w.Memberships, entities.Membership{
+			ID: id(seat.membership), UserID: twoSchools, SchoolID: school,
+			AcademicUnitID: nil, InvitationTypeID: id(InvitationTypeAdminID),
+			Metadata: json.RawMessage(`{}`), Status: "active", EnrolledAt: enrolledAt,
+		})
+		w.UserRoles = append(w.UserRoles, entities.UserRole{
+			ID: id(seat.userRole), UserID: twoSchools, RoleID: id(RoleSchoolAdminID),
+			SchoolID: &school, IsActive: true, GrantedBy: &super, GrantedAt: enrolledAt,
+		})
+	}
 }

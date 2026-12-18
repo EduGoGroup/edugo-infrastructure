@@ -35,9 +35,9 @@ var lineRowCounts = map[string]int64{
 	"academic.academic_periods":   2,
 	"academic.subjects":           2,
 	"academic.subject_offerings":  2,
-	"auth.users":                  11,
-	"academic.memberships":        10,
-	"iam.user_roles":              14,
+	"auth.users":                  12,
+	"academic.memberships":        12,
+	"iam.user_roles":              16,
 	"academic.announcements":      3,
 	"academic.guardian_relations": 4,
 	"academic.grades":             4,
@@ -88,6 +88,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	for email, id := range map[string]string{
 		next.SuperEmail:           next.SuperUserID,
 		next.SchoolAdminEmail:     next.SchoolAdminUserID,
+		next.TwoSchoolsAdminEmail: next.TwoSchoolsAdminUserID,
 		next.TeacherEmail:         next.TeacherUserID,
 		next.NonOwnerTeacherEmail: next.NonOwnerTeacherUserID,
 		next.StudentCarlosEmail:   next.StudentCarlosUserID,
@@ -316,6 +317,17 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		AND ur.id = ? AND ur.role_id = ? AND ur.scope_pattern = ?`,
 		next.MembershipSchoolAdminSanIgnacioID, next.SchoolAdminUserID, next.SchoolSanIgnacioID,
 		next.UserRoleSchoolAdminIgnacioID, next.RoleSchoolAdminID, "school:"+next.SchoolSanIgnacioID)
+
+	// La directora de dos escuelas (HU-04.1b): una membresía sin unidad y un
+	// `user_role` `school_admin` por escuela, y nada más.
+	expectInt(t, gdb, 2, `SELECT count(DISTINCT m.school_id) FROM academic.memberships m
+		JOIN academic.invitation_types it ON it.id = m.invitation_type_id
+		JOIN iam.user_roles ur ON ur.user_id = m.user_id AND ur.school_id = m.school_id
+		WHERE m.user_id = ? AND m.academic_unit_id IS NULL AND it.key = 'admin' AND m.status = 'active'
+		AND ur.role_id = ? AND ur.is_active AND ur.academic_unit_id IS NULL`,
+		next.TwoSchoolsAdminUserID, next.RoleSchoolAdminID)
+	expectInt(t, gdb, 2, `SELECT count(*) FROM academic.memberships WHERE user_id = ?`, next.TwoSchoolsAdminUserID)
+	expectInt(t, gdb, 2, `SELECT count(*) FROM iam.user_roles WHERE user_id = ?`, next.TwoSchoolsAdminUserID)
 }
 
 // TestApplyTwiceDoesNotDuplicate: Apply es re-ejecutable.

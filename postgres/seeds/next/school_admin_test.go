@@ -274,6 +274,72 @@ func TestSchoolAdminWorldAccountMembershipAndRole(t *testing.T) {
 	}
 }
 
+// TestTwoSchoolsAdminWorld fija la cuenta Elena Rojas (`…0003`, HU-04.1b): dos
+// membresías activas de tipo `admin`, las dos sin unidad y una por escuela, y
+// el rol `school_admin` en cada una. Ninguna otra cuenta es directiva de dos
+// escuelas.
+func TestTwoSchoolsAdminWorld(t *testing.T) {
+	w := BuildWorld()
+
+	users := 0
+	for _, u := range w.Users {
+		if u.ID.String() == TwoSchoolsAdminUserID {
+			users++
+			if u.Email != TwoSchoolsAdminEmail || u.FirstName != "Elena" || u.LastName != "Rojas" || !u.IsActive {
+				t.Errorf("two schools admin user = %+v", u)
+			}
+		}
+	}
+	if users != 1 {
+		t.Fatalf("two schools admin users = %d, want 1", users)
+	}
+
+	memberships := map[string]string{}
+	for _, m := range w.Memberships {
+		if m.UserID.String() != TwoSchoolsAdminUserID {
+			continue
+		}
+		if m.AcademicUnitID != nil || m.InvitationTypeID.String() != InvitationTypeAdminID || m.Status != "active" {
+			t.Errorf("membership %s = %+v", m.ID, m)
+		}
+		memberships[m.SchoolID.String()] = m.ID.String()
+	}
+	wantMemberships := map[string]string{
+		SchoolSanIgnacioID: MembershipTwoSchoolsAdminIgnacioID,
+		SchoolAcademyID:    MembershipTwoSchoolsAdminAcademyID,
+	}
+	if len(memberships) != 2 || memberships[SchoolSanIgnacioID] != wantMemberships[SchoolSanIgnacioID] ||
+		memberships[SchoolAcademyID] != wantMemberships[SchoolAcademyID] {
+		t.Errorf("memberships by school = %v, want %v", memberships, wantMemberships)
+	}
+
+	adminSchools := map[string]map[string]bool{}
+	for _, ur := range w.UserRoles {
+		if ur.RoleID.String() != RoleSchoolAdminID || ur.SchoolID == nil {
+			continue
+		}
+		if ur.UserID.String() == TwoSchoolsAdminUserID && (ur.AcademicUnitID != nil || !ur.IsActive) {
+			t.Errorf("user_role %s = %+v", ur.ID, ur)
+		}
+		if adminSchools[ur.UserID.String()] == nil {
+			adminSchools[ur.UserID.String()] = map[string]bool{}
+		}
+		adminSchools[ur.UserID.String()][ur.SchoolID.String()] = true
+	}
+	for user, schools := range adminSchools {
+		want := 1
+		if user == TwoSchoolsAdminUserID {
+			want = 2
+		}
+		if len(schools) != want {
+			t.Errorf("school_admin %s has %d schools, want %d", user, len(schools), want)
+		}
+	}
+	if err := Validate(BuildContract(), w); err != nil {
+		t.Errorf("Validate: %v", err)
+	}
+}
+
 // TestValidateSchoolAdminRedCases afirma los dos casos rojos del plan de pruebas:
 // sin el tipo de invitación `admin` falla nombrando `bb…14`; con un comodín
 // `academic.*` en el directivo falla por comodín.
