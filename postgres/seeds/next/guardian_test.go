@@ -24,11 +24,18 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		t.Fatalf("Validate() = %v", err)
 	}
 
-	if len(c.Roles) == 0 || c.Roles[len(c.Roles)-1].Name != RoleGuardian {
-		t.Fatalf("c.Roles must end with %q, got %+v", RoleGuardian, c.Roles)
+	var guardianRole entities.Role
+	var foundGuardian bool
+	for _, r := range c.Roles {
+		if r.Name == RoleGuardian {
+			guardianRole = r
+			foundGuardian = true
+			break
+		}
 	}
-
-	guardianRole := c.Roles[len(c.Roles)-1]
+	if !foundGuardian {
+		t.Fatalf("missing role %q in %+v", RoleGuardian, c.Roles)
+	}
 	if guardianRole.ID.String() != RoleGuardianID ||
 		guardianRole.DisplayName != "Apoderado" ||
 		guardianRole.Scope != "unit" ||
@@ -58,8 +65,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		"student content.assessments_student.read",
 		"student content.assessments_student.attempt",
 	}
-	if len(c.Grants) != len(wantFirst)+7 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+7)
+	if len(c.Grants) != len(wantFirst)+7+6 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+7+6)
 	}
 
 	var guardianGrants []entities.RoleGrant
@@ -134,8 +141,8 @@ func TestGuardianWorldAccountsMembershipsRolesAndLinks(t *testing.T) {
 		}
 	}
 
-	if len(w.Memberships) != 9 || len(w.UserRoles) != 13 {
-		t.Errorf("memberships = %d, user_roles = %d, want 9 and 13", len(w.Memberships), len(w.UserRoles))
+	if len(w.Memberships) != 10 || len(w.UserRoles) != 14 {
+		t.Errorf("memberships = %d, user_roles = %d, want 10 and 14", len(w.Memberships), len(w.UserRoles))
 	}
 
 	membershipsByID := map[string]entities.Membership{}

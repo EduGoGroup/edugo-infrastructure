@@ -31,7 +31,9 @@ func TestContractPermissionKeys(t *testing.T) {
 		"content.assessments_student.read",
 		"content.materials.download",
 		"content.materials.read",
+		"context.browse_units",
 		"dashboard.view",
+		"reports.stats.school",
 	}
 	var got []string
 	for _, p := range BuildContract().Permissions {
@@ -54,7 +56,7 @@ func TestContractRolesAndGrants(t *testing.T) {
 			landings[r.Name] = *r.LandingScreenKey
 		}
 	}
-	if len(c.Roles) != 4 || landings[RoleTeacher] != ScreenAnnouncementsListKey {
+	if len(c.Roles) != 5 || landings[RoleTeacher] != ScreenAnnouncementsListKey {
 		t.Fatalf("roles = %v, landings = %v", names, landings)
 	}
 	if landings[RoleStudent] != ScreenMyMaterialsListKey {
@@ -111,6 +113,7 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenGuardianDashboardKey:         "",
 		ScreenWardMaterialDetailKey:        WardMaterialsAPIBasePath,
 		ScreenWardAssessmentResultKey:      WardAssessmentsAPIBasePath,
+		ScreenSchoolAdminDashboardKey:      "",
 	}
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
@@ -131,11 +134,13 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenGuardianDashboardKey:         PermDashboardView,
 		ScreenWardMaterialDetailKey:        PermMyWardsMaterialsReadOwn,
 		ScreenWardAssessmentResultKey:      PermMyWardsAssessmentsReadOwn,
+		ScreenSchoolAdminDashboardKey:      PermReportsStatsSchool,
 	}
 	rendering := map[string]string{
-		ScreenAssessmentTakeKey:      RenderingCombined,
-		ScreenAttemptReviewDetailKey: RenderingCombined,
-		ScreenGuardianDashboardKey:   RenderingCombined,
+		ScreenAssessmentTakeKey:       RenderingCombined,
+		ScreenAttemptReviewDetailKey:  RenderingCombined,
+		ScreenGuardianDashboardKey:    RenderingCombined,
+		ScreenSchoolAdminDashboardKey: RenderingCombined,
 	}
 	slots := map[string]map[string]any{}
 	for _, s := range BuildContract().Screens {
@@ -299,6 +304,7 @@ func TestAssessmentsStudentResource(t *testing.T) {
 func TestWorldAccounts(t *testing.T) {
 	want := map[string]string{
 		"super@edugo.test":                   "00000000-0000-0000-0000-000000000001",
+		"admin.sanignacio@edugo.test":        SchoolAdminUserID,
 		"prof.martinez@edugo.test":           "00000000-0000-0000-0000-000000000005",
 		"prof.gonzalez@edugo.test":           "00000000-0000-0000-0000-000000000006",
 		"est.carlos@edugo.test":              StudentCarlosUserID,

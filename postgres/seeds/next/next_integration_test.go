@@ -22,22 +22,22 @@ import (
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
 // la HU-02.2, la HU-02.5, la AR-03.1 y las HU-03.3 a HU-03.6, ni una más.
 var lineRowCounts = map[string]int64{
-	"iam.roles":                   4,
-	"iam.permissions":             17,
-	"iam.role_grants":             19,
-	"iam.resources":               11,
-	"academic.invitation_types":   2,
+	"iam.roles":                   5,
+	"iam.permissions":             19,
+	"iam.role_grants":             25,
+	"iam.resources":               13,
+	"academic.invitation_types":   3,
 	"ui_config.screen_templates":  9,
-	"ui_config.screen_instances":  18,
-	"ui_config.resource_screens":  18,
+	"ui_config.screen_instances":  19,
+	"ui_config.resource_screens":  19,
 	"academic.schools":            2,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
 	"academic.subjects":           2,
 	"academic.subject_offerings":  2,
-	"auth.users":                  10,
-	"academic.memberships":        9,
-	"iam.user_roles":              13,
+	"auth.users":                  11,
+	"academic.memberships":        10,
+	"iam.user_roles":              14,
 	"academic.announcements":      3,
 	"academic.guardian_relations": 4,
 	"academic.grades":             4,
@@ -80,13 +80,14 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		expectInt(t, gdb, 0, "SELECT count(*) FROM "+table)
 	}
 
-	// Ningún rol fuera de los cuatro: no queda nada de system.
-	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.roles WHERE name NOT IN ('super_admin','teacher','student','guardian')`)
+	// Ningún rol fuera de los cinco: no queda nada de system.
+	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.roles WHERE name NOT IN ('super_admin','teacher','student','guardian','school_admin')`)
 	expectInt(t, gdb, 0, `SELECT count(*) FROM auth.users WHERE email NOT LIKE '%@edugo.test'`)
 
 	// Las cuentas llevan el `sub` de identity-core.
 	for email, id := range map[string]string{
 		next.SuperEmail:           next.SuperUserID,
+		next.SchoolAdminEmail:     next.SchoolAdminUserID,
 		next.TeacherEmail:         next.TeacherUserID,
 		next.NonOwnerTeacherEmail: next.NonOwnerTeacherUserID,
 		next.StudentCarlosEmail:   next.StudentCarlosUserID,
@@ -298,6 +299,23 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 0, `SELECT count(*) FROM academic.memberships WHERE user_id IN (?, ?)`, next.GuardianMendozaUserID, next.GuardianCastroUserID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = ?`,
 		next.UserRoleGuardianCastroAcademyID, "school:"+next.SchoolAcademyID)
+
+	// El directivo (AR-04.1): rol, sus seis grants, recursos `reports` y
+	// `context`, panel `dashboard-schooladmin`, membresía sin unidad y
+	// `user_role` en San Ignacio.
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'school_admin' AND scope = 'school' AND landing_screen_key = 'dashboard-schooladmin'`, next.RoleSchoolAdminID)
+	expectInt(t, gdb, 6, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'reports' AND parent_id IS NULL AND display_name = 'Inicio' AND is_menu_visible AND scope = 'school'`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'context' AND parent_id IS NULL AND NOT is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'reports' AND screen_type = 'dashboard' AND screen_key = 'dashboard-schooladmin' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.memberships m
+		JOIN academic.invitation_types it ON it.id = m.invitation_type_id
+		JOIN iam.user_roles ur ON ur.user_id = m.user_id AND ur.school_id = m.school_id
+		WHERE m.id = ? AND m.user_id = ? AND m.school_id = ? AND m.academic_unit_id IS NULL
+		AND it.key = 'admin' AND NOT it.requires_unit AND m.status = 'active'
+		AND ur.id = ? AND ur.role_id = ? AND ur.scope_pattern = ?`,
+		next.MembershipSchoolAdminSanIgnacioID, next.SchoolAdminUserID, next.SchoolSanIgnacioID,
+		next.UserRoleSchoolAdminIgnacioID, next.RoleSchoolAdminID, "school:"+next.SchoolSanIgnacioID)
 }
 
 // TestApplyTwiceDoesNotDuplicate: Apply es re-ejecutable.
