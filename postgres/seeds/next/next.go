@@ -97,7 +97,11 @@ import (
 // 0.14.0 (2026-12-18, HU-04.1b): la directora de dos escuelas
 // (`directora.rojas@edugo.test`, membresía sin unidad y rol `school_admin` en
 // San Ignacio y en la Academia).
-const seedVersion = "0.14.0"
+// 0.15.0 (2026-12-18, AR-04.2): `announcement-form` declara sus cuatro textos
+// (`texts`: cargando, sin permiso, ya no existe y confirmar el borrado), que
+// salen del cliente. Sin filas nuevas. Validate conoce los tipos de campo de
+// un formulario (form_fields.go).
+const seedVersion = "0.15.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -389,6 +393,9 @@ func validateSlotData(screenKey string, raw json.RawMessage) error {
 		if _, ok := slot[key]; !ok {
 			return fmt.Errorf("pantalla %q: a su slot_data le falta %q", screenKey, key)
 		}
+	}
+	if err := validateFormFields(screenKey, slot); err != nil {
+		return err
 	}
 	if rendering == RenderingCombined {
 		return requireExplicitPath(screenKey, slot)

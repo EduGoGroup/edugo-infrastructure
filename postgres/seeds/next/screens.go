@@ -144,7 +144,8 @@ const announcementsListSlotData = `{
 // y la lista (vacía) de campos que se mandan siempre. Desde la HU-02.4 crea:
 // `title` es el del modo crear («Nuevo anuncio»; `edit_title` el de editar) y
 // `actions_added` sustituye la `save_new` de la plantilla para decir
-// «Publicar», con su permiso ya resuelto (slot.permission, ADR 0003).
+// «Publicar», con su permiso ya resuelto (slot.permission, ADR 0003). Desde la
+// AR-04.2 declara en `texts` los cuatro textos que el cliente llevaba fijos.
 const announcementFormSlotData = `{
   "rendering": "sdui",
   "title": "Nuevo anuncio",
@@ -163,6 +164,12 @@ const announcementFormSlotData = `{
     { "key": "is_pinned", "label": "Fijar arriba", "type": "toggle", "default": "false" },
     { "key": "published_at", "label": "Fecha de publicación", "type": "datetime", "required": false }
   ],
+  "texts": {
+    "loading": "Cargando el anuncio…",
+    "forbidden": "No puedes editar este anuncio",
+    "not_found": "El anuncio ya no existe",
+    "confirm_delete": "¿Eliminar este anuncio?"
+  },
   "api_prefix": "platform",
   "api_base_path": "/api/v1/announcements",
   "item_path": "/{id}",
