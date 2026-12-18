@@ -6,6 +6,20 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.49] - 2026-12-18
+
+AR-04.1 (MVP-04, fase 2): la línea nueva (`seeds/next/`) siembra el rol `school_admin`, sus seis grants iniciales, la cuenta `admin.sanignacio@edugo.test`, el tipo de invitación `admin`, los recursos `reports` y `context` y el panel `dashboard-schooladmin`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.12.0 → **0.13.0**.
+
+> **Nota de despliegue:** la versión `0.13.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
+### Added
+
+- Rol `school_admin` («Administrador de Escuela», alcance `school`, inicio `dashboard-schooladmin`) al final de `iam.roles`, con seis grants: los cuatro de `academic.announcements.*`, `reports.stats.school` y `context.browse_units` (ordinales 20 a 25).
+- Recursos raíz `reports` («Inicio», en el menú) y `context` (fuera del menú), permisos `reports.stats.school` y `context.browse_units`, tipo de invitación `admin` (`requires_unit: false`), pantalla combinada `dashboard-schooladmin` (`dashboard-v1`, `/api/v1/stats/school`, cinco métricas enteras y atajo «Anuncios») y su `resource_screen`.
+- Cuenta `admin.sanignacio@edugo.test` (Carmen Valdes, `00000000-…-0002`), su membresía `bb…14` en San Ignacio sin unidad y su `user_role` `cc…02`.
+
 ## [0.900.48] - 2026-12-17
 
 HU-03.6 (MVP-03, fase 3): la línea nueva (`seeds/next/`) siembra el permiso de descarga de materiales del acudido y las dos pantallas de detalle para materiales y evaluaciones (`ward-material-detail` y `ward-assessment-result`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.11.0 → **0.12.0**.

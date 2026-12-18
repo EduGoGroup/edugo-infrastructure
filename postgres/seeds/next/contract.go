@@ -10,10 +10,11 @@ import (
 // Nombres de los roles y claves de permiso de la línea. Son los mismos del seed
 // de hoy (R-092, P12): cambian los ids y lo que cada rol recibe, no las claves.
 const (
-	RoleSuperAdmin = "super_admin"
-	RoleTeacher    = "teacher"
-	RoleStudent    = "student"
-	RoleGuardian   = "guardian"
+	RoleSuperAdmin  = "super_admin"
+	RoleTeacher     = "teacher"
+	RoleStudent     = "student"
+	RoleGuardian    = "guardian"
+	RoleSchoolAdmin = "school_admin"
 
 	PermAnnouncementsRead   = "academic.announcements.read"
 	PermAnnouncementsCreate = "academic.announcements.create"
@@ -46,6 +47,8 @@ const (
 	PermMyWardsMaterialsReadOwn   = "academic.my_wards_materials.read:own"
 	PermMyWardsMaterialsDownload  = "academic.my_wards_materials.download"
 	PermDashboardView             = "dashboard.view"
+	PermReportsStatsSchool        = "reports.stats.school"
+	PermContextBrowseUnits        = "context.browse_units"
 
 	// GrantAll es el comodín del super_admin.
 	GrantAll = "*"
@@ -62,6 +65,8 @@ const (
 	ResourceMyWardsAssessmentsKey = "my_wards_assessments"
 	ResourceMyWardsMaterialsKey   = "my_wards_materials"
 	ResourceDashboardKey          = "dashboard"
+	ResourceReportsKey            = "reports"
+	ResourceContextKey            = "context"
 )
 
 // Contract es el contrato de la línea nueva como datos en Go: las filas de iam,
@@ -108,6 +113,14 @@ func roleGrants() map[string][]string {
 			PermDashboardView,
 			PermMyWardsMaterialsDownload,
 		},
+		RoleSchoolAdmin: {
+			PermAnnouncementsRead,
+			PermAnnouncementsCreate,
+			PermAnnouncementsUpdate,
+			PermAnnouncementsDelete,
+			PermReportsStatsSchool,
+			PermContextBrowseUnits,
+		},
 	}
 }
 
@@ -151,6 +164,14 @@ func BuildContract() Contract {
 			Description:      ptr("Tutor legal o apoderado vinculado a uno o más estudiantes."),
 			Scope:            "unit",
 			LandingScreenKey: ptr(ScreenGuardianDashboardKey),
+			IsActive:         true, IsSystem: true,
+		},
+		{
+			// Al final de c.Roles para no mover los 19 ids de grants previos (AR-04.1).
+			ID: id(RoleSchoolAdminID), Name: RoleSchoolAdmin, DisplayName: "Administrador de Escuela",
+			Description:      ptr("Administrador con control total dentro de una institución educativa."),
+			Scope:            "school",
+			LandingScreenKey: ptr(ScreenSchoolAdminDashboardKey),
 			IsActive:         true, IsSystem: true,
 		},
 	}
@@ -269,6 +290,7 @@ func BuildContract() Contract {
 	appendGuardianReadingContract(&c)
 	appendGuardianDashboardContract(&c)
 	appendGuardianDetailContract(&c)
+	appendSchoolAdminContract(&c)
 	return c
 }
 
@@ -279,7 +301,7 @@ func writeContract(tx *gorm.DB, c Contract) error {
 		fn   func() error
 	}{
 		{"roles", func() error { return insert(tx, c.Roles) }},
-		{"recursos", func() error { return insert(tx, c.Resources) }},
+		{"recursos", func() error { return insertResources(tx, c.Resources) }},
 		{"permisos", func() error { return insert(tx, c.Permissions) }},
 		{"grants", func() error { return insert(tx, c.Grants) }},
 		{"tipos de invitación", func() error { return insert(tx, c.InvitationTypes) }},
@@ -290,6 +312,28 @@ func writeContract(tx *gorm.DB, c Contract) error {
 	for _, s := range steps {
 		if err := s.fn(); err != nil {
 			return fmt.Errorf("%s: %w", s.name, err)
+		}
+	}
+	return nil
+}
+
+// insertResources inserta recursos por SQL crudo para evitar el bug de
+// zero-value de GORM: `is_menu_visible` lleva `default:true`, por lo que
+// `Create` omite `false` y Postgres aplica el default `true`.
+func insertResources(tx *gorm.DB, rows []entities.Resource) error {
+	const sql = `
+		INSERT INTO iam.resources
+			(id, key, display_name, description, icon, parent_id, sort_order, is_menu_visible, scope, is_active, priority, pin, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::iam.permission_scope, ?, ?, ?, NOW(), NOW())
+		ON CONFLICT (id) DO NOTHING
+	`
+	for i := range rows {
+		r := rows[i]
+		if err := tx.Exec(sql,
+			r.ID, r.Key, r.DisplayName, r.Description, r.Icon, r.ParentID,
+			r.SortOrder, r.IsMenuVisible, r.Scope, r.IsActive, r.Priority, r.Pin,
+		).Error; err != nil {
+			return err
 		}
 	}
 	return nil

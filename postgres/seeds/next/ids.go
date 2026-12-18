@@ -9,10 +9,11 @@ import (
 // Ids del contrato: rango propio del paquete, 5eed00DD-…, partido por dominio.
 // No coinciden con los de system/ a propósito: la línea nueva no hereda nada.
 const (
-	RoleSuperAdminID = "5eed0001-0000-0000-0000-000000000001"
-	RoleTeacherID    = "5eed0001-0000-0000-0000-000000000002"
-	RoleStudentID    = "5eed0001-0000-0000-0000-000000000003"
-	RoleGuardianID   = "5eed0001-0000-0000-0000-000000000004"
+	RoleSuperAdminID  = "5eed0001-0000-0000-0000-000000000001"
+	RoleTeacherID     = "5eed0001-0000-0000-0000-000000000002"
+	RoleStudentID     = "5eed0001-0000-0000-0000-000000000003"
+	RoleGuardianID    = "5eed0001-0000-0000-0000-000000000004"
+	RoleSchoolAdminID = "5eed0001-0000-0000-0000-000000000005"
 
 	ResourceAcademicID      = "5eed0002-0000-0000-0000-000000000001"
 	ResourceAnnouncementsID = "5eed0002-0000-0000-0000-000000000002"
@@ -26,6 +27,8 @@ const (
 	ResourceMyWardsAssessmentsID = "5eed0002-0000-0000-0000-000000000009"
 	ResourceMyWardsMaterialsID   = "5eed0002-0000-0000-0000-000000000010"
 	ResourceDashboardID          = "5eed0002-0000-0000-0000-000000000011"
+	ResourceReportsID            = "5eed0002-0000-0000-0000-000000000012"
+	ResourceContextID            = "5eed0002-0000-0000-0000-000000000013"
 
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
@@ -45,6 +48,8 @@ const (
 	PermMyWardsMaterialsReadOwnID   = "5eed0003-0000-0000-0000-000000000015"
 	PermDashboardViewID             = "5eed0003-0000-0000-0000-000000000016"
 	PermMyWardsMaterialsDownloadID  = "5eed0003-0000-0000-0000-000000000017"
+	PermReportsStatsSchoolID        = "5eed0003-0000-0000-0000-000000000018"
+	PermContextBrowseUnitsID        = "5eed0003-0000-0000-0000-000000000019"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -79,6 +84,7 @@ const (
 	ScreenGuardianDashboardID         = "5eed0006-0000-0000-0000-000000000016"
 	ScreenWardMaterialDetailID        = "5eed0006-0000-0000-0000-000000000017"
 	ScreenWardAssessmentResultID      = "5eed0006-0000-0000-0000-000000000018"
+	ScreenSchoolAdminDashboardID      = "5eed0006-0000-0000-0000-000000000019"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -99,9 +105,11 @@ const (
 	ResourceScreenGuardianDashboardID         = "5eed0007-0000-0000-0000-000000000016"
 	ResourceScreenWardMaterialsDetailID       = "5eed0007-0000-0000-0000-000000000017"
 	ResourceScreenWardAssessmentsResultID     = "5eed0007-0000-0000-0000-000000000018"
+	ResourceScreenSchoolAdminDashboardID      = "5eed0007-0000-0000-0000-000000000019"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
+	InvitationTypeAdminID   = "5eed0008-0000-0000-0000-000000000003"
 )
 
 // Dominio de los ids derivados (los de iam.role_grants).
@@ -112,6 +120,7 @@ const domRoleGrant = 0x0004
 // cuenta sin entrar.
 const (
 	SuperUserID           = "00000000-0000-0000-0000-000000000001"
+	SchoolAdminUserID     = "00000000-0000-0000-0000-000000000002"
 	TeacherUserID         = "00000000-0000-0000-0000-000000000005"
 	NonOwnerTeacherUserID = "00000000-0000-0000-0000-000000000006"
 	StudentCarlosUserID   = "00000000-0000-0000-0000-000000000008"
@@ -121,6 +130,7 @@ const (
 	GuardianCastroUserID  = "00000000-0000-0000-0000-000000000012"
 
 	SuperEmail           = "super@edugo.test"
+	SchoolAdminEmail     = "admin.sanignacio@edugo.test"
 	TeacherEmail         = "prof.martinez@edugo.test"
 	NonOwnerTeacherEmail = "prof.gonzalez@edugo.test"
 	StudentCarlosEmail   = "est.carlos@edugo.test"
@@ -267,6 +277,11 @@ const (
 	// escuelas al representante.
 	MaterialUnassignedFractionsID = "e1000000-0000-0000-0000-000000000002"
 	AnnouncementAcademyParentsID  = "a3000000-0000-0000-0000-000000000004"
+
+	// Directivo en la línea nueva (AR-04.1): mismos UUID de `base`,
+	// membresía sin unidad y tipo `admin`.
+	MembershipSchoolAdminSanIgnacioID = "bb000000-0000-0000-0000-000000000014"
+	UserRoleSchoolAdminIgnacioID      = "cc000000-0000-0000-0000-000000000002"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado
