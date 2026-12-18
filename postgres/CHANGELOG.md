@@ -6,6 +6,18 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.50] - 2026-12-18
+
+HU-04.1b (MVP-04, fase 2): la línea nueva (`seeds/next/`) siembra una directora de dos escuelas, para probar que quien ve la escuela entera entra sin aula también cuando el canje no le resuelve contexto. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.13.0 → **0.14.0**.
+
+> **Nota de despliegue:** la versión `0.14.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
+### Added
+
+- Cuenta `directora.rojas@edugo.test` (Elena Rojas, `00000000-…-0003`), con membresía sin unidad y de tipo `admin` en San Ignacio (`bb…15`) y en Academia Global English (`bb…16`), y su `user_role` `school_admin` en cada una (`cc…03` y `cc…04`).
+
 ## [0.900.49] - 2026-12-18
 
 AR-04.1 (MVP-04, fase 2): la línea nueva (`seeds/next/`) siembra el rol `school_admin`, sus seis grants iniciales, la cuenta `admin.sanignacio@edugo.test`, el tipo de invitación `admin`, los recursos `reports` y `context` y el panel `dashboard-schooladmin`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.12.0 → **0.13.0**.
