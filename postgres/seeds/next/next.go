@@ -94,7 +94,10 @@ import (
 // `context`, permisos `reports.stats.school` y `context.browse_units`, tipo de
 // invitación `admin`, panel `dashboard-schooladmin` y cuenta
 // `admin.sanignacio@edugo.test`).
-const seedVersion = "0.13.0"
+// 0.14.0 (2026-12-18, HU-04.1b): la directora de dos escuelas
+// (`directora.rojas@edugo.test`, membresía sin unidad y rol `school_admin` en
+// San Ignacio y en la Academia).
+const seedVersion = "0.14.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

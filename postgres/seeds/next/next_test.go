@@ -305,6 +305,7 @@ func TestWorldAccounts(t *testing.T) {
 	want := map[string]string{
 		"super@edugo.test":                   "00000000-0000-0000-0000-000000000001",
 		"admin.sanignacio@edugo.test":        SchoolAdminUserID,
+		"directora.rojas@edugo.test":         TwoSchoolsAdminUserID,
 		"prof.martinez@edugo.test":           "00000000-0000-0000-0000-000000000005",
 		"prof.gonzalez@edugo.test":           "00000000-0000-0000-0000-000000000006",
 		"est.carlos@edugo.test":              StudentCarlosUserID,

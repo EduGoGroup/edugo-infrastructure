@@ -141,8 +141,8 @@ func TestGuardianWorldAccountsMembershipsRolesAndLinks(t *testing.T) {
 		}
 	}
 
-	if len(w.Memberships) != 10 || len(w.UserRoles) != 14 {
-		t.Errorf("memberships = %d, user_roles = %d, want 10 and 14", len(w.Memberships), len(w.UserRoles))
+	if len(w.Memberships) != 12 || len(w.UserRoles) != 16 {
+		t.Errorf("memberships = %d, user_roles = %d, want 12 and 16", len(w.Memberships), len(w.UserRoles))
 	}
 
 	membershipsByID := map[string]entities.Membership{}

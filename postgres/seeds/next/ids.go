@@ -282,6 +282,15 @@ const (
 	// membresía sin unidad y tipo `admin`.
 	MembershipSchoolAdminSanIgnacioID = "bb000000-0000-0000-0000-000000000014"
 	UserRoleSchoolAdminIgnacioID      = "cc000000-0000-0000-0000-000000000002"
+
+	// Directivo de dos escuelas (HU-04.1b): Elena Rojas, con membresía sin
+	// unidad en San Ignacio y en la Academia. El canje no le resuelve contexto.
+	TwoSchoolsAdminUserID              = "00000000-0000-0000-0000-000000000003"
+	TwoSchoolsAdminEmail               = "directora.rojas@edugo.test"
+	MembershipTwoSchoolsAdminIgnacioID = "bb000000-0000-0000-0000-000000000015"
+	MembershipTwoSchoolsAdminAcademyID = "bb000000-0000-0000-0000-000000000016"
+	UserRoleTwoSchoolsAdminIgnacioID   = "cc000000-0000-0000-0000-000000000003"
+	UserRoleTwoSchoolsAdminAcademyID   = "cc000000-0000-0000-0000-000000000004"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado
