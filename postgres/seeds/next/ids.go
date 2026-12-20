@@ -29,6 +29,7 @@ const (
 	ResourceDashboardID          = "5eed0002-0000-0000-0000-000000000011"
 	ResourceReportsID            = "5eed0002-0000-0000-0000-000000000012"
 	ResourceContextID            = "5eed0002-0000-0000-0000-000000000013"
+	ResourceUnitsID              = "5eed0002-0000-0000-0000-000000000014"
 
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
@@ -50,6 +51,10 @@ const (
 	PermMyWardsMaterialsDownloadID  = "5eed0003-0000-0000-0000-000000000017"
 	PermReportsStatsSchoolID        = "5eed0003-0000-0000-0000-000000000018"
 	PermContextBrowseUnitsID        = "5eed0003-0000-0000-0000-000000000019"
+	PermUnitsReadID                 = "5eed0003-0000-0000-0000-000000000020"
+	PermUnitsCreateID               = "5eed0003-0000-0000-0000-000000000021"
+	PermUnitsUpdateID               = "5eed0003-0000-0000-0000-000000000022"
+	PermUnitsDeleteID               = "5eed0003-0000-0000-0000-000000000023"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -85,6 +90,8 @@ const (
 	ScreenWardMaterialDetailID        = "5eed0006-0000-0000-0000-000000000017"
 	ScreenWardAssessmentResultID      = "5eed0006-0000-0000-0000-000000000018"
 	ScreenSchoolAdminDashboardID      = "5eed0006-0000-0000-0000-000000000019"
+	ScreenUnitsListID                 = "5eed0006-0000-0000-0000-000000000020"
+	ScreenUnitsFormID                 = "5eed0006-0000-0000-0000-000000000021"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -106,6 +113,8 @@ const (
 	ResourceScreenWardMaterialsDetailID       = "5eed0007-0000-0000-0000-000000000017"
 	ResourceScreenWardAssessmentsResultID     = "5eed0007-0000-0000-0000-000000000018"
 	ResourceScreenSchoolAdminDashboardID      = "5eed0007-0000-0000-0000-000000000019"
+	ResourceScreenUnitsListID                 = "5eed0007-0000-0000-0000-000000000020"
+	ResourceScreenUnitsFormID                 = "5eed0007-0000-0000-0000-000000000021"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
