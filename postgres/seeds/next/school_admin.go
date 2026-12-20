@@ -34,7 +34,8 @@ const schoolAdminDashboardSlotData = `{
   ],
   "shortcuts_label": "Ver",
   "actions_added": [
-    { "id": "open-announcements", "scope": "shortcut", "label": "Anuncios", "opens": "` + ScreenAnnouncementsListKey + `", "permission": "` + PermAnnouncementsRead + `" }
+    { "id": "open-announcements", "scope": "shortcut", "label": "Anuncios", "opens": "` + ScreenAnnouncementsListKey + `", "permission": "` + PermAnnouncementsRead + `" },
+    { "id": "open-units", "scope": "shortcut", "label": "Unidades", "opens": "` + ScreenUnitsListKey + `", "permission": "` + PermUnitsRead + `" }
   ],
   "error_title": "No se pudo cargar el resumen",
   "retry_label": "Reintentar"

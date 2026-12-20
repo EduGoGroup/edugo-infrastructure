@@ -23,13 +23,13 @@ import (
 // la HU-02.2, la HU-02.5, la AR-03.1 y las HU-03.3 a HU-03.6, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             19,
-	"iam.role_grants":             25,
-	"iam.resources":               13,
+	"iam.permissions":             23,
+	"iam.role_grants":             29,
+	"iam.resources":               14,
 	"academic.invitation_types":   3,
 	"ui_config.screen_templates":  9,
-	"ui_config.screen_instances":  19,
-	"ui_config.resource_screens":  19,
+	"ui_config.screen_instances":  21,
+	"ui_config.resource_screens":  21,
 	"academic.schools":            2,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
@@ -301,11 +301,11 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = ?`,
 		next.UserRoleGuardianCastroAcademyID, "school:"+next.SchoolAcademyID)
 
-	// El directivo (AR-04.1): rol, sus seis grants, recursos `reports` y
-	// `context`, panel `dashboard-schooladmin`, membresía sin unidad y
+	// El directivo (AR-04.1, HU-04.2): rol, sus diez grants, recursos `reports`,
+	// `context` y `units`, panel `dashboard-schooladmin`, membresía sin unidad y
 	// `user_role` en San Ignacio.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'school_admin' AND scope = 'school' AND landing_screen_key = 'dashboard-schooladmin'`, next.RoleSchoolAdminID)
-	expectInt(t, gdb, 6, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
+	expectInt(t, gdb, 10, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'reports' AND parent_id IS NULL AND display_name = 'Inicio' AND is_menu_visible AND scope = 'school'`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'context' AND parent_id IS NULL AND NOT is_menu_visible`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'reports' AND screen_type = 'dashboard' AND screen_key = 'dashboard-schooladmin' AND is_default`)

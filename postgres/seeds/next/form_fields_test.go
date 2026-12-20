@@ -90,10 +90,91 @@ func TestValidateFormFields(t *testing.T) {
 			fields: `[{"key":"year","type":"number","min":"1900"}]`,
 			want:   `pantalla "p": fields no es una lista de campos`,
 		},
+		{
+			name: "valid remote_select with options_source and clearable",
+			fields: `[{"key":"parent_unit_id","type":"remote_select","clearable":false,"options_source":{
+				"path":"/api/v1/units","items_key":"units","value_key":"id","label_key":"display_name","limit":100}}]`,
+		},
+		{
+			name:   "clearable on non remote_select is rejected",
+			fields: `[{"key":"display_name","type":"text","clearable":false}]`,
+			want:   `pantalla "p": el campo "display_name" declara clearable pero no es remote_select`,
+		},
+		{
+			name: "options_source with limit 0 is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"path":"/api/v1/units","items_key":"units","value_key":"id","label_key":"display_name","limit":0}}]`,
+			want: `pantalla "p": el campo "u" tiene options_source.limit 0 fuera de 1..100`,
+		},
+		{
+			name: "options_source with limit 101 is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"path":"/api/v1/units","items_key":"units","value_key":"id","label_key":"display_name","limit":101}}]`,
+			want: `pantalla "p": el campo "u" tiene options_source.limit 101 fuera de 1..100`,
+		},
+		{
+			name: "options_source path with {id} is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"path":"/api/v1/units/{id}","items_key":"units","value_key":"id","label_key":"display_name","limit":50}}]`,
+			want: `pantalla "p": el campo "u" tiene options_source.path "/api/v1/units/{id}" con {id}`,
+		},
+		{
+			name: "options_source missing value_key is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"path":"/api/v1/units","items_key":"units","label_key":"display_name","limit":50}}]`,
+			want: `pantalla "p": el campo "u" tiene options_source sin value_key`,
+		},
+		{
+			name: "options_source missing label_key is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"path":"/api/v1/units","items_key":"units","value_key":"id","limit":50}}]`,
+			want: `pantalla "p": el campo "u" tiene options_source sin label_key`,
+		},
+		{
+			name: "options_source missing items_key is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":50}}]`,
+			want: `pantalla "p": el campo "u" tiene options_source sin items_key`,
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			err := validateSlotData("p", json.RawMessage(head+tc.fields+`}`))
+			switch {
+			case tc.want == "" && err != nil:
+				t.Fatalf("validateSlotData() = %v, want nil", err)
+			case tc.want != "" && err == nil:
+				t.Fatalf("validateSlotData() = nil, want %q", tc.want)
+			case tc.want != "" && !strings.Contains(err.Error(), tc.want):
+				t.Fatalf("validateSlotData() = %q, want it to contain %q", err, tc.want)
+			}
+		})
+	}
+}
+
+func TestValidateWriteMode(t *testing.T) {
+	cases := []struct {
+		name string
+		raw  string
+		want string
+	}{
+		{name: "queue", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"queue"}`},
+		{name: "direct", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"direct"}`},
+		{name: "absent", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x"}`},
+		{
+			name: "queued is rejected",
+			raw:  `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"queued"}`,
+			want: `pantalla "p": write_mode "queued" no es válido (queue o direct)`,
+		},
+		{
+			name: "non-string is rejected",
+			raw:  `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":true}`,
+			want: `pantalla "p": write_mode no es un texto`,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateSlotData("p", json.RawMessage(tc.raw))
 			switch {
 			case tc.want == "" && err != nil:
 				t.Fatalf("validateSlotData() = %v, want nil", err)

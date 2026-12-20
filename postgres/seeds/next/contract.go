@@ -49,6 +49,10 @@ const (
 	PermDashboardView             = "dashboard.view"
 	PermReportsStatsSchool        = "reports.stats.school"
 	PermContextBrowseUnits        = "context.browse_units"
+	PermUnitsRead                 = "academic.units.read"
+	PermUnitsCreate               = "academic.units.create"
+	PermUnitsUpdate               = "academic.units.update"
+	PermUnitsDelete               = "academic.units.delete"
 
 	// GrantAll es el comodín del super_admin.
 	GrantAll = "*"
@@ -67,6 +71,7 @@ const (
 	ResourceDashboardKey          = "dashboard"
 	ResourceReportsKey            = "reports"
 	ResourceContextKey            = "context"
+	ResourceUnitsKey              = "units"
 )
 
 // Contract es el contrato de la línea nueva como datos en Go: las filas de iam,
@@ -120,6 +125,10 @@ func roleGrants() map[string][]string {
 			PermAnnouncementsDelete,
 			PermReportsStatsSchool,
 			PermContextBrowseUnits,
+			PermUnitsRead,
+			PermUnitsCreate,
+			PermUnitsUpdate,
+			PermUnitsDelete,
 		},
 	}
 }
@@ -291,6 +300,7 @@ func BuildContract() Contract {
 	appendGuardianDashboardContract(&c)
 	appendGuardianDetailContract(&c)
 	appendSchoolAdminContract(&c)
+	appendSchoolAdminUnitsContract(&c)
 	return c
 }
 
