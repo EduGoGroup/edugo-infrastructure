@@ -23,13 +23,19 @@ var knownFieldTypes = map[string]bool{
 }
 
 // optionsSource es lo que el validador mira de `options_source` en un campo
-// `remote_select` (HU-04.2, propuesta 11 de la AR-04.2b).
+// `remote_select` (HU-04.2, propuesta 11 de la AR-04.2b). `items_key` no se
+// mira: es opcional, sin ella la respuesta es la lista.
 type optionsSource struct {
-	Path     string `json:"path"`
-	ItemsKey string `json:"items_key"`
-	ValueKey string `json:"value_key"`
-	LabelKey string `json:"label_key"`
-	Limit    *int   `json:"limit"`
+	APIPrefix string `json:"api_prefix"`
+	Path      string `json:"path"`
+	ValueKey  string `json:"value_key"`
+	LabelKey  string `json:"label_key"`
+	Limit     *int   `json:"limit"`
+}
+
+// knownAPIPrefixes son las APIs que el cliente sabe llamar.
+var knownAPIPrefixes = map[string]bool{
+	"identity": true, "academic": true, "learning": true, "platform": true,
 }
 
 // formField es lo que el validador mira de cada campo del `fields` de un
@@ -45,9 +51,9 @@ type formField struct {
 
 // validateFormFields valida `write_mode` (a nivel de pantalla) y el array
 // `fields` del slot_data, si lo lleva: cada campo tiene `key`, es de un tipo
-// que la línea conoce, `clearable` solo aparece en `remote_select`, su
-// `options_source` lleva las claves pedidas sin `{id}` y con `limit` en 1..100,
-// y si es un número su `min` no supera su `max`.
+// que la línea conoce, `clearable` y `options_source` solo aparecen en
+// `remote_select`, que lleva siempre su `options_source` (con las reglas del
+// cliente: ver validateOptionsSource), y si es un número su `min` no supera su `max`.
 func validateFormFields(screenKey string, slot map[string]json.RawMessage) error {
 	if err := validateWriteMode(screenKey, slot); err != nil {
 		return err
@@ -69,6 +75,9 @@ func validateFormFields(screenKey string, slot map[string]json.RawMessage) error
 		}
 		if f.Clearable != nil && f.Type != "remote_select" {
 			return fmt.Errorf("pantalla %q: el campo %q declara clearable pero no es remote_select", screenKey, f.Key)
+		}
+		if (f.OptionsSource != nil) != (f.Type == "remote_select") {
+			return fmt.Errorf("pantalla %q: el campo %q es de tipo %q: options_source va en remote_select, y solo ahí", screenKey, f.Key, f.Type)
 		}
 		if f.OptionsSource != nil {
 			if err := validateOptionsSource(screenKey, f.Key, f.OptionsSource); err != nil {
@@ -98,15 +107,18 @@ func validateWriteMode(screenKey string, slot map[string]json.RawMessage) error 
 	return nil
 }
 
+// validateOptionsSource aplica lo que el cliente exige al leerlo: una API que
+// conoce, un `path` bajo `/api/` sin llaves ni query, `value_key`, `label_key` y,
+// si viene, `limit` en 1..100.
 func validateOptionsSource(screenKey, fieldKey string, src *optionsSource) error {
+	if !knownAPIPrefixes[src.APIPrefix] {
+		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.api_prefix %q, que el cliente no conoce", screenKey, fieldKey, src.APIPrefix)
+	}
 	if src.Path == "" {
 		return fmt.Errorf("pantalla %q: el campo %q tiene options_source sin path", screenKey, fieldKey)
 	}
-	if strings.Contains(src.Path, "{id}") {
-		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.path %q con {id}", screenKey, fieldKey, src.Path)
-	}
-	if src.ItemsKey == "" {
-		return fmt.Errorf("pantalla %q: el campo %q tiene options_source sin items_key", screenKey, fieldKey)
+	if !strings.HasPrefix(src.Path, "/api/") || strings.ContainsAny(src.Path, "{}?") {
+		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.path %q: va bajo /api/, sin llaves ni query", screenKey, fieldKey, src.Path)
 	}
 	if src.ValueKey == "" {
 		return fmt.Errorf("pantalla %q: el campo %q tiene options_source sin value_key", screenKey, fieldKey)

@@ -55,7 +55,16 @@ func TestValidateFormFields(t *testing.T) {
 			{"key":"d","type":"toggle"},{"key":"e","type":"datetime"},
 			{"key":"f","type":"number","integer":true,"min":1900,"max":2100},
 			{"key":"g","type":"date"}]`},
-		{name: "remote_select is a type of the line", fields: `[{"key":"a","type":"remote_select"}]`},
+		{
+			name:   "remote_select without options_source is rejected",
+			fields: `[{"key":"a","type":"remote_select"}]`,
+			want:   `pantalla "p": el campo "a" es de tipo "remote_select": options_source va en remote_select, y solo ahí`,
+		},
+		{
+			name:   "options_source on another type is rejected",
+			fields: `[{"key":"a","type":"select","options_source":{"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name"}}]`,
+			want:   `pantalla "p": el campo "a" es de tipo "select": options_source va en remote_select, y solo ahí`,
+		},
 		{name: "number without range", fields: `[{"key":"a","type":"number"}]`},
 		{name: "number with min equal to max", fields: `[{"key":"a","type":"number","min":5,"max":5}]`},
 		{name: "number with only min", fields: `[{"key":"a","type":"number","min":5}]`},
@@ -93,7 +102,7 @@ func TestValidateFormFields(t *testing.T) {
 		{
 			name: "valid remote_select with options_source and clearable",
 			fields: `[{"key":"parent_unit_id","type":"remote_select","clearable":false,"options_source":{
-				"path":"/api/v1/units","items_key":"units","value_key":"id","label_key":"display_name","limit":100}}]`,
+				"api_prefix":"academic","path":"/api/v1/units","items_key":"units","value_key":"id","label_key":"display_name","limit":100}}]`,
 		},
 		{
 			name:   "clearable on non remote_select is rejected",
@@ -103,38 +112,55 @@ func TestValidateFormFields(t *testing.T) {
 		{
 			name: "options_source with limit 0 is rejected",
 			fields: `[{"key":"u","type":"remote_select","options_source":{
-				"path":"/api/v1/units","items_key":"units","value_key":"id","label_key":"display_name","limit":0}}]`,
+				"api_prefix":"academic","path":"/api/v1/units","items_key":"units","value_key":"id","label_key":"display_name","limit":0}}]`,
 			want: `pantalla "p": el campo "u" tiene options_source.limit 0 fuera de 1..100`,
 		},
 		{
 			name: "options_source with limit 101 is rejected",
 			fields: `[{"key":"u","type":"remote_select","options_source":{
-				"path":"/api/v1/units","items_key":"units","value_key":"id","label_key":"display_name","limit":101}}]`,
+				"api_prefix":"academic","path":"/api/v1/units","items_key":"units","value_key":"id","label_key":"display_name","limit":101}}]`,
 			want: `pantalla "p": el campo "u" tiene options_source.limit 101 fuera de 1..100`,
 		},
 		{
 			name: "options_source path with {id} is rejected",
 			fields: `[{"key":"u","type":"remote_select","options_source":{
-				"path":"/api/v1/units/{id}","items_key":"units","value_key":"id","label_key":"display_name","limit":50}}]`,
-			want: `pantalla "p": el campo "u" tiene options_source.path "/api/v1/units/{id}" con {id}`,
+				"api_prefix":"academic","path":"/api/v1/units/{id}","items_key":"units","value_key":"id","label_key":"display_name","limit":50}}]`,
+			want: `pantalla "p": el campo "u" tiene options_source.path "/api/v1/units/{id}": va bajo /api/, sin llaves ni query`,
 		},
 		{
 			name: "options_source missing value_key is rejected",
 			fields: `[{"key":"u","type":"remote_select","options_source":{
-				"path":"/api/v1/units","items_key":"units","label_key":"display_name","limit":50}}]`,
+				"api_prefix":"academic","path":"/api/v1/units","items_key":"units","label_key":"display_name","limit":50}}]`,
 			want: `pantalla "p": el campo "u" tiene options_source sin value_key`,
 		},
 		{
 			name: "options_source missing label_key is rejected",
 			fields: `[{"key":"u","type":"remote_select","options_source":{
-				"path":"/api/v1/units","items_key":"units","value_key":"id","limit":50}}]`,
+				"api_prefix":"academic","path":"/api/v1/units","items_key":"units","value_key":"id","limit":50}}]`,
 			want: `pantalla "p": el campo "u" tiene options_source sin label_key`,
 		},
 		{
-			name: "options_source missing items_key is rejected",
+			name: "options_source without items_key or limit passes",
 			fields: `[{"key":"u","type":"remote_select","options_source":{
-				"path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":50}}]`,
-			want: `pantalla "p": el campo "u" tiene options_source sin items_key`,
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name"}}]`,
+		},
+		{
+			name: "options_source without api_prefix is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"path":"/api/v1/units","value_key":"id","label_key":"display_name"}}]`,
+			want: `pantalla "p": el campo "u" tiene options_source.api_prefix "", que el cliente no conoce`,
+		},
+		{
+			name: "options_source path with a query is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units?limit=5","value_key":"id","label_key":"display_name"}}]`,
+			want: `options_source.path "/api/v1/units?limit=5": va bajo /api/, sin llaves ni query`,
+		},
+		{
+			name: "options_source path outside /api/ is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/units","value_key":"id","label_key":"display_name"}}]`,
+			want: `options_source.path "/units": va bajo /api/, sin llaves ni query`,
 		},
 	}
 	for _, tc := range cases {
