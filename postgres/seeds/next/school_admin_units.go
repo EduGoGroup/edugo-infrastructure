@@ -35,7 +35,8 @@ const unitsListSlotData = `{
 // unitsFormSlotData declara el formulario de unidades con escritura directa
 // (`write_mode: "direct"`), `parent_unit_id` en `always_send` con
 // `clearable: false` y los seis códigos de error que academic emite hoy
-// (HU-04.2; D2: sin UNIT_PARENT_DIFFERENT_SCHOOL).
+// (HU-04.2; sin UNIT_PARENT_DIFFERENT_SCHOOL, que academic dejó de emitir con
+// la AR-04.4b: un padre de otra escuela es un 404).
 const unitsFormSlotData = `{
   "rendering": "sdui",
   "title": "Nueva unidad",

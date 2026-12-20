@@ -16,7 +16,7 @@ HU-04.2 (MVP-04, fase 3): las unidades académicas del directivo en la línea nu
 
 - `seeds/next/school_admin_units.go`: recurso `units` (bajo `academic`, `sort_order: -1`, delante de `announcements`), cuatro permisos `academic.units.{read,create,update,delete}` (`scope: school`), grants solo al directivo (ordinales 26 a 29), pantallas `units-list` y `units-form` (`write_mode: "direct"`, `always_send: ["parent_unit_id"]`, `clearable: false`, 6 códigos en `errors`, sin `UNIT_PARENT_DIFFERENT_SCHOOL` tras la AR-04.4b) y sus `resource_screens`.
 - `dashboard-schooladmin`: atajo `open-units` («Unidades» → `units-list`, `academic.units.read`).
-- `seeds/next/form_fields.go`: `Validate` comprueba `write_mode` (`queue` o `direct`), `clearable` solo en `remote_select`, y `options_source` (`path` sin `{id}`, `items_key`, `value_key`, `label_key` presentes, `limit` en `1..100`).
+- `seeds/next/form_fields.go`: `Validate` comprueba `write_mode` (`queue` o `direct`), `clearable` solo en `remote_select`, y `options_source` (`path` sin `{id}`, `items_key`, `value_key`, `label_key` presentes y `limit`, si viene, en `1..100`).
 
 ## [0.900.51] - 2026-12-18
 

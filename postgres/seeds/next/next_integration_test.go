@@ -308,6 +308,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 10, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'reports' AND parent_id IS NULL AND display_name = 'Inicio' AND is_menu_visible AND scope = 'school'`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'context' AND parent_id IS NULL AND NOT is_menu_visible`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources u JOIN iam.resources a ON a.id = u.parent_id AND a.key = 'academic' WHERE u.key = 'units' AND u.is_menu_visible AND u.scope = 'school' AND u.sort_order < (SELECT sort_order FROM iam.resources WHERE key = 'announcements')`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'reports' AND screen_type = 'dashboard' AND screen_key = 'dashboard-schooladmin' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.memberships m
 		JOIN academic.invitation_types it ON it.id = m.invitation_type_id

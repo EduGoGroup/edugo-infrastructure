@@ -3,6 +3,7 @@ package next
 import (
 	"encoding/json"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
@@ -74,7 +75,7 @@ func TestSchoolAdminUnitsContract(t *testing.T) {
 	}
 	var adminUnitGrants []string
 	for _, g := range c.Grants {
-		if !slices.Contains(schoolAdminUnitPermissionKeys, g.Pattern) {
+		if !strings.HasPrefix(g.Pattern, "academic.units.") {
 			continue
 		}
 		if roleByID[g.RoleID.String()] != RoleSchoolAdmin {
@@ -210,17 +211,30 @@ func TestSchoolAdminUnitsContract(t *testing.T) {
 		t.Errorf("units-form texts = %v, want 4", formSlot.Texts)
 	}
 	if len(formSlot.Errors) != 6 {
-		t.Errorf("units-form errors len = %d, want 6 (D2: without UNIT_PARENT_DIFFERENT_SCHOOL)", len(formSlot.Errors))
+		t.Errorf("units-form errors len = %d, want 6 (academic no longer emits UNIT_PARENT_DIFFERENT_SCHOOL)", len(formSlot.Errors))
 	}
+	// The two 409 of delete are shown above the form: they carry no field.
+	aboveForm := map[string]bool{"UNIT_HAS_ACTIVE_CHILDREN": false, "UNIT_HAS_ACTIVE_MEMBERSHIPS": false}
 	for _, e := range formSlot.Errors {
 		if e.Code == "UNIT_PARENT_DIFFERENT_SCHOOL" {
-			t.Errorf("units-form must not declare UNIT_PARENT_DIFFERENT_SCHOOL (D2)")
+			t.Errorf("units-form must not declare UNIT_PARENT_DIFFERENT_SCHOOL: academic no longer emits it")
+		}
+		if _, ok := aboveForm[e.Code]; ok {
+			aboveForm[e.Code] = true
+			if e.Field != "" {
+				t.Errorf("error %q must not point to a field, got %q", e.Code, e.Field)
+			}
 		}
 		if e.Message == "" {
 			t.Errorf("error %q has empty message", e.Code)
 		}
 		if e.Field != "" && !fieldKeys[e.Field] {
 			t.Errorf("error %q points to unknown field %q", e.Code, e.Field)
+		}
+	}
+	for code, found := range aboveForm {
+		if !found {
+			t.Errorf("units-form does not declare %q", code)
 		}
 	}
 	if len(formSlot.ActionsAdded) != 2 ||
