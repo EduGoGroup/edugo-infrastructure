@@ -6,6 +6,18 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-04.2 (MVP-04, fase 3): las unidades académicas del directivo en la línea nueva (`seeds/next/`), con escritura directa, `clearable: false` en «Pertenece a» y el validador ampliado. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.15.0 → **0.16.0**.
+
+> **Nota de despliegue:** la versión `0.16.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
+### Added
+
+- `seeds/next/school_admin_units.go`: recurso `units` (bajo `academic`, `sort_order: -1`, delante de `announcements`), cuatro permisos `academic.units.{read,create,update,delete}` (`scope: school`), grants solo al directivo (ordinales 26 a 29), pantallas `units-list` y `units-form` (`write_mode: "direct"`, `always_send: ["parent_unit_id"]`, `clearable: false`, 6 códigos en `errors`, sin `UNIT_PARENT_DIFFERENT_SCHOOL` tras la AR-04.4b) y sus `resource_screens`.
+- `dashboard-schooladmin`: atajo `open-units` («Unidades» → `units-list`, `academic.units.read`).
+- `seeds/next/form_fields.go`: `Validate` comprueba `write_mode` (`queue` o `direct`), `clearable` solo en `remote_select`, y `options_source` con las reglas del cliente: siempre en `remote_select` y solo ahí, `api_prefix` conocido, `path` bajo `/api/` sin llaves ni query, `value_key` y `label_key` presentes y `limit`, si viene, en `1..100`; `items_key` es opcional.
+
 ## [0.900.51] - 2026-12-18
 
 AR-04.2 (MVP-04, fase 2): el formulario del anuncio de la línea nueva (`seeds/next/`) declara sus textos, y `Validate` conoce los tipos de campo. Sin DDL, sin filas nuevas, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.14.0 → **0.15.0**.

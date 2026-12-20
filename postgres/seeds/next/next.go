@@ -101,7 +101,12 @@ import (
 // (`texts`: cargando, sin permiso, ya no existe y confirmar el borrado), que
 // salen del cliente. Sin filas nuevas. Validate conoce los tipos de campo de
 // un formulario (form_fields.go).
-const seedVersion = "0.15.0"
+// 0.16.0 (2026-12-19, HU-04.2): recurso `units` (bajo `academic`, delante de
+// `announcements`), sus cuatro permisos `academic.units.*` para el directivo,
+// pantallas `units-list` y `units-form` (escritura directa, `clearable: false`,
+// 6 códigos en `errors`) y atajo `open-units` del panel. Validate comprueba
+// `write_mode`, `options_source` y `clearable`.
+const seedVersion = "0.16.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
