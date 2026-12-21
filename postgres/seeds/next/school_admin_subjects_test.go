@@ -149,7 +149,7 @@ func TestSchoolAdminSubjectsContract(t *testing.T) {
 	}
 	for _, forbidden := range []string{
 		"academic.subjects.delete", "academic.subject_offerings.delete", "academic.memberships.delete",
-		"academic.memberships.revoke",
+		"academic.memberships.revoke", "academic.memberships.activate", "academic.memberships.assign",
 	} {
 		if _, exists := permsByName[forbidden]; exists {
 			t.Errorf("contract must not seed %q", forbidden)

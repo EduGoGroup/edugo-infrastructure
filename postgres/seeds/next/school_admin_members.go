@@ -7,9 +7,9 @@ import (
 )
 
 // Claves y rutas de los miembros del directivo (HU-04.5). El recurso
-// `memberships` y su permiso `.read` nacen en school_admin_subjects.go. La baja
-// pide `academic.memberships.revoke`, que esta línea no concede a nadie (R-182):
-// entra con la ficha que ofrezca dar de baja.
+// `memberships` y su permiso `.read` nacen en school_admin_subjects.go. Dar de
+// baja, reactivar y cambiar el rol piden `.revoke`, `.activate` y `.assign`, que
+// esta línea no concede a nadie (R-182, R-183): entran con la ficha que los use.
 const (
 	PermMembershipsUpdate = "academic.memberships.update"
 
