@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.54] - 2026-12-21
+
 HU-04.3 (MVP-04, fase 3): los períodos académicos del directivo en la línea nueva (`seeds/next/`), con escritura directa, `number`, `date`, `remote_select` con `create_only` y `preselect`, acción con nombre `activate` y `actions_removed` en `Validate`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.17.0 → **0.18.0**.
 
 > **Nota de despliegue:** la versión `0.18.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
