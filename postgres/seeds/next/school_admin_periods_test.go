@@ -10,8 +10,8 @@ import (
 )
 
 // schoolAdminPeriodPermissionKeys lista los cuatro permisos de períodos del
-// directivo (HU-04.3). Se comparte con TestContractPermissionKeys (next_test.go)
-// para mantener ese fichero bajo las 600 líneas.
+// directivo (HU-04.3). Se comparte con TestContractPermissionKeys
+// (next_contract_test.go).
 var schoolAdminPeriodPermissionKeys = []string{
 	"academic.periods.activate",
 	"academic.periods.create",

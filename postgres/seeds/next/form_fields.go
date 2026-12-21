@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/google/uuid"
 )
 
 // knownFieldTypes son los tipos de campo de un formulario de la línea
@@ -70,6 +72,9 @@ func validateFormFields(screenKey, templateName string, slot map[string]json.Raw
 		return err
 	}
 	if err := validateAlwaysSend(screenKey, templateName, slot); err != nil {
+		return err
+	}
+	if err := validateParentBodySyntax(screenKey, templateName, slot); err != nil {
 		return err
 	}
 	fieldKeys := map[string]bool{}
@@ -221,4 +226,99 @@ func validateFormErrors(screenKey string, slot map[string]json.RawMessage, field
 func hasJSONValue(raw json.RawMessage) bool {
 	trimmed := bytes.TrimSpace(raw)
 	return len(trimmed) > 0 && !bytes.Equal(trimmed, []byte("null"))
+}
+
+// validateParentBodySyntax exige que `parent_body`, si viene, vaya solo en un
+// formulario y sea un mapa no vacío de clave del cuerpo → parámetro de la hija.
+func validateParentBodySyntax(screenKey, templateName string, slot map[string]json.RawMessage) error {
+	raw, ok := slot["parent_body"]
+	if !ok || !hasJSONValue(raw) {
+		return nil
+	}
+	if templateName != "" && templateName != TemplateFormBasicName {
+		return fmt.Errorf("pantalla %q: parent_body solo va en un formulario (%s)", screenKey, TemplateFormBasicName)
+	}
+	var pb map[string]string
+	if err := json.Unmarshal(raw, &pb); err != nil {
+		return fmt.Errorf("pantalla %q: parent_body no es un mapa de clave de cuerpo a parámetro: %w", screenKey, err)
+	}
+	if len(pb) == 0 {
+		return fmt.Errorf("pantalla %q: parent_body no puede ir vacío", screenKey)
+	}
+	for bodyKey, param := range pb {
+		if strings.TrimSpace(bodyKey) == "" {
+			return fmt.Errorf("pantalla %q: parent_body lleva una clave de cuerpo vacía", screenKey)
+		}
+		if strings.TrimSpace(param) == "" {
+			return fmt.Errorf("pantalla %q: parent_body[%q] no nombra el parámetro de la hija", screenKey, bodyKey)
+		}
+	}
+	return nil
+}
+
+// validateParentBodies cruza `form`, `parent_param` y `parent_body` en todas
+// las pantallas del contrato (HU-04.4): una lista que declara `form` apunta a
+// un formulario que existe, y cada parámetro que nombra un `parent_body` es el
+// `parent_param` de alguna hija que abre ese formulario.
+func validateParentBodies(c Contract) error {
+	templateNames := make(map[uuid.UUID]string, len(c.Templates))
+	for _, tpl := range c.Templates {
+		templateNames[tpl.ID] = tpl.Name
+	}
+	type screenMeta struct {
+		templateName string
+		form         string
+		parentParam  string
+		parentBody   map[string]string
+	}
+	metas := make(map[string]screenMeta, len(c.Screens))
+	for _, s := range c.Screens {
+		var slot struct {
+			Form        string            `json:"form"`
+			ParentParam string            `json:"parent_param"`
+			ParentBody  map[string]string `json:"parent_body"`
+		}
+		if err := json.Unmarshal(s.SlotData, &slot); err != nil {
+			return fmt.Errorf("pantalla %q: form, parent_param o parent_body no tienen la forma esperada: %w", s.ScreenKey, err)
+		}
+		metas[s.ScreenKey] = screenMeta{
+			templateName: templateNames[s.TemplateID],
+			form:         slot.Form,
+			parentParam:  slot.ParentParam,
+			parentBody:   slot.ParentBody,
+		}
+	}
+	childParamsByForm := map[string]map[string]bool{}
+	for _, s := range c.Screens {
+		m := metas[s.ScreenKey]
+		if m.form == "" {
+			continue
+		}
+		target, ok := metas[m.form]
+		if !ok {
+			return fmt.Errorf("pantalla %q: su form %q no está en el contrato", s.ScreenKey, m.form)
+		}
+		if target.templateName != TemplateFormBasicName {
+			return fmt.Errorf("pantalla %q: su form %q no es un formulario (%s)", s.ScreenKey, m.form, TemplateFormBasicName)
+		}
+		if strings.TrimSpace(m.parentParam) != "" {
+			if childParamsByForm[m.form] == nil {
+				childParamsByForm[m.form] = map[string]bool{}
+			}
+			childParamsByForm[m.form][m.parentParam] = true
+		}
+	}
+	for _, s := range c.Screens {
+		m := metas[s.ScreenKey]
+		if len(m.parentBody) == 0 {
+			continue
+		}
+		allowed := childParamsByForm[s.ScreenKey]
+		for bodyKey, param := range m.parentBody {
+			if !allowed[param] {
+				return fmt.Errorf("pantalla %q: parent_body[%q] pide %q, que no es el parent_param de ninguna hija que la abra", s.ScreenKey, bodyKey, param)
+			}
+		}
+	}
+	return nil
 }

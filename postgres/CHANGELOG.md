@@ -6,6 +6,20 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.56] - 2026-12-21
+
+HU-04.4 (MVP-04, fase 3): las materias y sus sesiones del directivo en la línea nueva (`seeds/next/`), estrenando crear desde una lista hija (`form` en la lista, `parent_body` en el formulario) y el primer uso de `unit_filter`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.18.1 → **0.19.0**.
+
+> **Nota de despliegue:** la versión `0.19.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
+### Added
+
+- `seeds/next/school_admin_subjects.go`: recurso `subjects` («Materias», bajo `academic`, `sort_order: -2`, icono `book`) y recursos fuera del menú `subject_offerings` y `memberships`; siete permisos `academic.subjects.{read,create,update}`, `academic.subject_offerings.{read,create,update}` y `academic.memberships.read` (`scope: school`, sin `.delete`); grants solo al directivo (ordinales 34 a 40); cuatro pantallas `subjects-list` (paginada, acción de fila `open-offerings` «Sesiones»), `subject-form` (`write_mode: "direct"`, `always_send: []`, unidad opcional `create_only`), `subject-offerings-list` (lista hija con `form`, `parent_param: "subject_id"`, `api_base_path` con `?subject_id={subject_id}`, `unit_filter` y `create` relabelado «Nueva sesión») y `subject-offering-form` (`write_mode: "direct"`, `always_send: []`, `parent_body: {"subject_id": "subject_id"}`, período dependiente de la unidad con `include_ancestors`, docentes de la escuela y `SUBJECT_OFFERING_INVALID_INPUT` sin campo); y tres `resource_screens` de `subjects` (`list`, `form`, `child-list`).
+- `dashboard-schooladmin`: atajo `open-subjects` («Materias» → `subjects-list`, `academic.subjects.read`).
+- `seeds/next/form_fields.go` y `seeds/next/next.go`: `Validate` comprueba `parent_body` (solo en formularios, mapa no vacío de clave a parámetro, y cada parámetro debe ser el `parent_param` de una hija que nombra el formulario) y que el `form` de una lista apunte a un formulario del contrato.
+
 ## [0.900.55] - 2026-12-21
 
 HU-04.3 (MVP-04, fase 3), arreglo: `period-form` salió en 0.900.54 sin `always_send`, que el cliente exige (AR-02.6), y el formulario no abría. Sin DDL ni filas nuevas; `SchemaVersion` no cambia. `next.SeedVersion()` 0.18.0 → **0.18.1** (pide recrear `edugo_next`).

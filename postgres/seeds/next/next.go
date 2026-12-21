@@ -116,7 +116,13 @@ import (
 // `open-periods`. Validate respeta `actions_removed` y valida `preselect`/`errors`.
 // 0.18.1 (2026-12-21, HU-04.3): `period-form` declara `always_send: []`, que
 // el cliente exige; Validate lo exige en toda instancia de `form-basic-v1`.
-const seedVersion = "0.18.1"
+// 0.19.0 (2026-12-21, HU-04.4): recursos `subjects` (en el menú tras
+// `periods`), `subject_offerings` y `memberships` (fuera del menú), siete
+// permisos y grants 34..40 del directivo, cuatro pantallas (`subjects-list`,
+// `subject-form`, `subject-offerings-list` con `form` y `unit_filter`, y
+// `subject-offering-form` con `parent_body`), atajo `open-subjects` y
+// validación de `parent_body` en `form_fields.go`.
+const seedVersion = "0.19.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -304,6 +310,10 @@ func Validate(c Contract, w World) error {
 		if err := validateSlotDataForTemplate(s.ScreenKey, templateNames[s.TemplateID], s.SlotData); err != nil {
 			return err
 		}
+	}
+
+	if err := validateParentBodies(c); err != nil {
+		return err
 	}
 
 	for _, r := range c.Roles {
