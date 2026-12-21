@@ -37,7 +37,8 @@ const schoolAdminDashboardSlotData = `{
     { "id": "open-announcements", "scope": "shortcut", "label": "Anuncios", "opens": "` + ScreenAnnouncementsListKey + `", "permission": "` + PermAnnouncementsRead + `" },
     { "id": "open-units", "scope": "shortcut", "label": "Unidades", "opens": "` + ScreenUnitsListKey + `", "permission": "` + PermUnitsRead + `" },
     { "id": "open-periods", "scope": "shortcut", "label": "Períodos", "opens": "` + ScreenPeriodsListKey + `", "permission": "` + PermPeriodsRead + `" },
-    { "id": "open-subjects", "scope": "shortcut", "label": "Materias", "opens": "` + ScreenSubjectsListKey + `", "permission": "` + PermSubjectsRead + `" }
+    { "id": "open-subjects", "scope": "shortcut", "label": "Materias", "opens": "` + ScreenSubjectsListKey + `", "permission": "` + PermSubjectsRead + `" },
+    { "id": "open-memberships", "scope": "shortcut", "label": "Miembros", "opens": "` + ScreenMembershipsListKey + `", "permission": "` + PermMembershipsRead + `" }
   ],
   "error_title": "No se pudo cargar el resumen",
   "retry_label": "Reintentar"
@@ -89,6 +90,7 @@ func appendSchoolAdminContract(c *Contract) {
 	})
 	appendPeriodsContract(c)
 	appendSubjectsContract(c)
+	appendMembersContract(c)
 }
 
 // buildSchoolAdminWorld suma al mundo la cuenta `admin.sanignacio@edugo.test`

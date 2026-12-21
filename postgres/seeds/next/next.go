@@ -122,7 +122,12 @@ import (
 // `subject-form`, `subject-offerings-list` con `form` y `unit_filter`, y
 // `subject-offering-form` con `parent_body`), atajo `open-subjects` y
 // validación de `parent_body` en `form_fields.go`.
-const seedVersion = "0.19.0"
+// 0.20.0 (2026-12-21, HU-04.5): `memberships` entra en el menú («Miembros»,
+// tras `subjects`), permiso `academic.memberships.update` y grant 41 del
+// directivo, pantallas `memberships-list` (con `unit_filter`) y
+// `memberships-form` (nombre y rol `read_only`), atajo `open-memberships` y
+// validación de `read_only` en `form_fields.go`.
+const seedVersion = "0.20.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

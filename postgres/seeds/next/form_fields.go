@@ -50,7 +50,9 @@ type formField struct {
 	Min           *float64        `json:"min"`
 	Max           *float64        `json:"max"`
 	Clearable     *bool           `json:"clearable"`
+	Required      *bool           `json:"required"`
 	CreateOnly    *bool           `json:"create_only"`
+	ReadOnly      *bool           `json:"read_only"`
 	Preselect     json.RawMessage `json:"preselect"`
 	OptionsSource *optionsSource  `json:"options_source"`
 }
@@ -65,8 +67,9 @@ type formErrorRule struct {
 // `form-basic-v1`) y el array `fields` del slot_data, si lo lleva: cada campo
 // tiene `key`, es de un tipo que la línea conoce, `clearable` y `options_source`
 // solo aparecen en `remote_select`, que lleva siempre su `options_source` (con
-// las reglas del cliente: ver validateOptionsSource), y si es un número su `min`
-// no supera su `max`.
+// las reglas del cliente: ver validateOptionsSource), `read_only` no se combina
+// con `required` ni con `create_only` (HU-04.5), y si es un número su `min` no
+// supera su `max`.
 func validateFormFields(screenKey, templateName string, slot map[string]json.RawMessage) error {
 	if err := validateWriteMode(screenKey, templateName, slot); err != nil {
 		return err
@@ -93,6 +96,9 @@ func validateFormFields(screenKey, templateName string, slot map[string]json.Raw
 			}
 			if f.Clearable != nil && f.Type != "remote_select" {
 				return fmt.Errorf("pantalla %q: el campo %q declara clearable pero no es remote_select", screenKey, f.Key)
+			}
+			if isTrue(f.ReadOnly) && (isTrue(f.Required) || isTrue(f.CreateOnly)) {
+				return fmt.Errorf("pantalla %q: el campo %q es read_only: no puede ser required ni create_only", screenKey, f.Key)
 			}
 			if hasJSONValue(f.Preselect) {
 				return fmt.Errorf("pantalla %q: el campo %q declara preselect fuera de options_source (solo va en options_source de un remote_select)", screenKey, f.Key)
@@ -222,6 +228,8 @@ func validateFormErrors(screenKey string, slot map[string]json.RawMessage, field
 	}
 	return nil
 }
+
+func isTrue(b *bool) bool { return b != nil && *b }
 
 func hasJSONValue(raw json.RawMessage) bool {
 	trimmed := bytes.TrimSpace(raw)

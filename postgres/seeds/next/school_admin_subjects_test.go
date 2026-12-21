@@ -85,7 +85,7 @@ type subjectListSlotView struct {
 
 // TestSchoolAdminSubjectsContract afirma los siete permisos y sus grants (solo
 // al directivo, sin .delete), los tres recursos (`subjects` en el menú tras
-// los períodos; `subject_offerings` y `memberships` fuera), las cuatro
+// los períodos; `subject_offerings` fuera; `memberships`, en school_admin_members_test.go), las cuatro
 // pantallas con su slot_data, los tres resource_screens (sin
 // `subject-offering-form`) y el atajo `open-subjects` del panel (HU-04.4).
 func TestSchoolAdminSubjectsContract(t *testing.T) {
@@ -121,7 +121,7 @@ func TestSchoolAdminSubjectsContract(t *testing.T) {
 	}
 	membershipsRes, ok := resourcesByKey[ResourceMembershipsKey]
 	if !ok || membershipsRes.ID.String() != ResourceMembershipsID ||
-		membershipsRes.IsMenuVisible || membershipsRes.Scope != "school" || !membershipsRes.IsActive {
+		membershipsRes.Scope != "school" || !membershipsRes.IsActive {
 		t.Errorf("memberships resource = %+v (ok=%v)", membershipsRes, ok)
 	}
 
@@ -188,7 +188,7 @@ func TestSchoolAdminSubjectsContract(t *testing.T) {
 		if rs.ScreenKey == ScreenSubjectOfferingFormKey {
 			t.Errorf("subject-offering-form must not be in resource_screens: %+v", rs)
 		}
-		if rs.ResourceKey == ResourceSubjectOfferingsKey || rs.ResourceKey == ResourceMembershipsKey {
+		if rs.ResourceKey == ResourceSubjectOfferingsKey {
 			t.Errorf("hidden resource %q must not have resource_screen %+v", rs.ResourceKey, rs)
 		}
 		if rs.ResourceKey == ResourceSubjectsKey {
