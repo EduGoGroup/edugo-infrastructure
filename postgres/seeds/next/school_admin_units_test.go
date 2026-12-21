@@ -106,7 +106,7 @@ func TestSchoolAdminUnitsContract(t *testing.T) {
 		listScreen.RequiredPermission == nil || *listScreen.RequiredPermission != PermUnitsRead {
 		t.Errorf("units-list = %+v", listScreen)
 	}
-	if err := validateSlotData(listScreen.ScreenKey, listScreen.SlotData); err != nil {
+	if err := validateSlotDataForTemplate(listScreen.ScreenKey, "", listScreen.SlotData); err != nil {
 		t.Errorf("units-list slot_data invalid: %v", err)
 	}
 	var listSlot struct {
@@ -150,7 +150,7 @@ func TestSchoolAdminUnitsContract(t *testing.T) {
 		formScreen.RequiredPermission == nil || *formScreen.RequiredPermission != PermUnitsRead {
 		t.Errorf("units-form = %+v", formScreen)
 	}
-	if err := validateSlotData(formScreen.ScreenKey, formScreen.SlotData); err != nil {
+	if err := validateSlotDataForTemplate(formScreen.ScreenKey, TemplateFormBasicName, formScreen.SlotData); err != nil {
 		t.Errorf("units-form slot_data invalid: %v", err)
 	}
 	var formSlot struct {
