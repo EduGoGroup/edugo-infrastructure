@@ -21,16 +21,16 @@ import (
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
 // la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1 y las
-// HU-04.2 a HU-04.4, ni una más.
+// HU-04.2 a HU-04.5, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             34,
-	"iam.role_grants":             40,
+	"iam.permissions":             35,
+	"iam.role_grants":             41,
 	"iam.resources":               18,
 	"academic.invitation_types":   3,
 	"ui_config.screen_templates":  9,
-	"ui_config.screen_instances":  27,
-	"ui_config.resource_screens":  26,
+	"ui_config.screen_instances":  29,
+	"ui_config.resource_screens":  28,
 	"academic.schools":            2,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
@@ -302,26 +302,29 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = ?`,
 		next.UserRoleGuardianCastroAcademyID, "school:"+next.SchoolAcademyID)
 
-	// El directivo (AR-04.1, HU-04.2, HU-04.3, HU-04.4): rol, sus veintiún grants,
+	// El directivo (AR-04.1, HU-04.2 a HU-04.5): rol, sus veintidós grants,
 	// recursos `reports`, `context`, `units`, `periods`, `subjects`, `subject_offerings`
 	// y `memberships`, panel `dashboard-schooladmin`, membresía sin unidad y
 	// `user_role` en San Ignacio.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'school_admin' AND scope = 'school' AND landing_screen_key = 'dashboard-schooladmin'`, next.RoleSchoolAdminID)
-	expectInt(t, gdb, 21, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
+	expectInt(t, gdb, 22, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'reports' AND parent_id IS NULL AND display_name = 'Inicio' AND is_menu_visible AND scope = 'school'`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'context' AND parent_id IS NULL AND NOT is_menu_visible`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources u JOIN iam.resources a ON a.id = u.parent_id AND a.key = 'academic' WHERE u.key = 'units' AND u.is_menu_visible AND u.scope = 'school' AND u.sort_order < (SELECT sort_order FROM iam.resources WHERE key = 'announcements')`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources p JOIN iam.resources a ON a.id = p.parent_id AND a.key = 'academic' WHERE p.key = 'periods' AND p.display_name = 'Períodos' AND p.is_menu_visible AND p.scope = 'school' AND p.sort_order > (SELECT sort_order FROM iam.resources WHERE key = 'units') AND p.sort_order < (SELECT sort_order FROM iam.resources WHERE key = 'announcements')`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources s JOIN iam.resources a ON a.id = s.parent_id AND a.key = 'academic' WHERE s.key = 'subjects' AND s.display_name = 'Materias' AND s.is_menu_visible AND s.scope = 'school' AND s.sort_order > (SELECT sort_order FROM iam.resources WHERE key = 'periods') AND s.sort_order < (SELECT sort_order FROM iam.resources WHERE key = 'announcements')`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'subject_offerings' AND NOT is_menu_visible AND scope = 'school'`)
-	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'memberships' AND NOT is_menu_visible AND scope = 'school'`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources m JOIN iam.resources a ON a.id = m.parent_id AND a.key = 'academic' WHERE m.key = 'memberships' AND m.display_name = 'Miembros' AND m.is_menu_visible AND m.scope = 'school' AND m.sort_order > (SELECT sort_order FROM iam.resources WHERE key = 'subjects') AND m.sort_order < (SELECT sort_order FROM iam.resources WHERE key = 'announcements')`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE pattern = 'academic.memberships.update'`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'memberships' AND screen_type = 'list' AND screen_key = 'memberships-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'memberships' AND screen_type = 'form' AND screen_key = 'memberships-form' AND NOT is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'periods' AND screen_type = 'list' AND screen_key = 'periods-list' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'periods' AND screen_type = 'form' AND screen_key = 'period-form' AND NOT is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'subjects' AND screen_type = 'list' AND screen_key = 'subjects-list' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'subjects' AND screen_type = 'form' AND screen_key = 'subject-form' AND NOT is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'subjects' AND screen_type = 'child-list' AND screen_key = 'subject-offerings-list' AND NOT is_default`)
 	expectInt(t, gdb, 0, `SELECT count(*) FROM ui_config.resource_screens WHERE screen_key = 'subject-offering-form'`)
-	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.permissions WHERE name IN ('academic.periods.delete', 'academic.subjects.delete', 'academic.subject_offerings.delete', 'academic.memberships.delete')`)
+	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.permissions WHERE name IN ('academic.periods.delete', 'academic.subjects.delete', 'academic.subject_offerings.delete', 'academic.memberships.delete', 'academic.memberships.revoke', 'academic.memberships.activate', 'academic.memberships.assign')`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'reports' AND screen_type = 'dashboard' AND screen_key = 'dashboard-schooladmin' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.memberships m
 		JOIN academic.invitation_types it ON it.id = m.invitation_type_id

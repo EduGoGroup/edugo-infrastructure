@@ -209,7 +209,8 @@ const subjectOfferingFormSlotData = `{
 
 // appendSubjectsContract suma los recursos `subjects` (bajo `academic`, con
 // SortOrder -2, tras `periods` -3 y delante de `announcements` 0),
-// `subject_offerings` y `memberships` (fuera del menú, propuesta 9), los siete
+// `subject_offerings` (fuera del menú, propuesta 9) y `memberships` («Miembros»,
+// en el menú con SortOrder -1 desde la HU-04.5, que pone sus pantallas), los siete
 // permisos, sus siete grants al directivo (ordinales 34 a 40), las cuatro
 // pantallas y los tres `resource_screens` de `subjects` (HU-04.4).
 func appendSubjectsContract(c *Contract) {
@@ -228,7 +229,8 @@ func appendSubjectsContract(c *Contract) {
 		entities.Resource{
 			ID: id(ResourceMembershipsID), Key: ResourceMembershipsKey, DisplayName: "Miembros",
 			Description: ptr("Miembros y docentes de la escuela"), Icon: ptr(iconMemberships),
-			SortOrder: 99, IsMenuVisible: false, Scope: "school", IsActive: true,
+			ParentID:  ptr(id(ResourceAcademicID)),
+			SortOrder: -1, IsMenuVisible: true, Scope: "school", IsActive: true,
 		},
 	)
 	c.Permissions = append(c.Permissions,

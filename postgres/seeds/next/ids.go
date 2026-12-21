@@ -70,6 +70,7 @@ const (
 	PermSubjectOfferingsCreateID    = "5eed0003-0000-0000-0000-000000000032"
 	PermSubjectOfferingsUpdateID    = "5eed0003-0000-0000-0000-000000000033"
 	PermMembershipsReadID           = "5eed0003-0000-0000-0000-000000000034"
+	PermMembershipsUpdateID         = "5eed0003-0000-0000-0000-000000000035"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -113,6 +114,8 @@ const (
 	ScreenSubjectFormID               = "5eed0006-0000-0000-0000-000000000025"
 	ScreenSubjectOfferingsListID      = "5eed0006-0000-0000-0000-000000000026"
 	ScreenSubjectOfferingFormID       = "5eed0006-0000-0000-0000-000000000027"
+	ScreenMembershipsListID           = "5eed0006-0000-0000-0000-000000000028"
+	ScreenMembershipsFormID           = "5eed0006-0000-0000-0000-000000000029"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -141,6 +144,8 @@ const (
 	ResourceScreenSubjectsListID              = "5eed0007-0000-0000-0000-000000000024"
 	ResourceScreenSubjectsFormID              = "5eed0007-0000-0000-0000-000000000025"
 	ResourceScreenSubjectsOfferingsListID     = "5eed0007-0000-0000-0000-000000000026"
+	ResourceScreenMembershipsListID           = "5eed0007-0000-0000-0000-000000000027"
+	ResourceScreenMembershipsFormID           = "5eed0007-0000-0000-0000-000000000028"
 
 	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"

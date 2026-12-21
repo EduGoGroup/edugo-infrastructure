@@ -12,7 +12,7 @@ import (
 // TestSchoolAdminContractRoleAndGrants fija el rol `school_admin` de la AR-04.1:
 // «Administrador de Escuela», alcance `school`, landing `dashboard-schooladmin`,
 // al final de c.Roles para no mover los 19 grants existentes, y con exactamente
-// sus veintiún grants (ordinales 20 a 40), sin comodines ni permisos excluidos, y sin
+// sus veintidós grants (ordinales 20 a 41), sin comodines ni permisos excluidos, y sin
 // que los cuatro roles previos ganen ningún permiso nuevo.
 func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 	c := BuildContract()
@@ -61,8 +61,8 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 		"guardian dashboard.view",
 		"guardian academic.my_wards_materials.download",
 	}
-	if len(c.Grants) != len(wantFirst)+21 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+21)
+	if len(c.Grants) != len(wantFirst)+22 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+22)
 	}
 
 	var adminGrants []entities.RoleGrant
@@ -108,6 +108,7 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 		{"5eed0004-0000-0000-0000-000000000038", PermSubjectOfferingsCreate},
 		{"5eed0004-0000-0000-0000-000000000039", PermSubjectOfferingsUpdate},
 		{"5eed0004-0000-0000-0000-000000000040", PermMembershipsRead},
+		{"5eed0004-0000-0000-0000-000000000041", PermMembershipsUpdate},
 	}
 	if len(adminGrants) != len(wantAdminGrants) {
 		t.Fatalf("school_admin grants = %d, want %d", len(adminGrants), len(wantAdminGrants))
@@ -115,6 +116,7 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 
 	forbidden := []string{
 		"reports.stats.global", "academic.memberships.create", "academic.memberships.delete",
+		"academic.memberships.revoke", "academic.memberships.activate", "academic.memberships.assign",
 		"academic.periods.delete", "academic.subjects.delete", "academic.subject_offerings.delete",
 		"context.browse_schools", "dashboard.view",
 	}
@@ -148,7 +150,7 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 
 // TestSchoolAdminDashboardAndResources fija los recursos `reports` («Inicio») y
 // `context` (fuera del menú), la pantalla `dashboard-schooladmin` con sus cinco
-// métricas y sus cuatro atajos (`open-announcements`, `open-units`, `open-periods` y `open-subjects`), y su resource_screen por defecto.
+// métricas y sus cinco atajos (el quinto, `open-memberships`, en school_admin_members_test.go), y su resource_screen por defecto.
 func TestSchoolAdminDashboardAndResources(t *testing.T) {
 	c := BuildContract()
 
@@ -214,7 +216,7 @@ func TestSchoolAdminDashboardAndResources(t *testing.T) {
 			t.Errorf("metric[%d] = %+v, want key=%s format=integer", i, slot.Metrics[i], key)
 		}
 	}
-	if len(slot.ActionsAdded) != 4 || slot.ActionsAdded[0].ID != "open-announcements" ||
+	if len(slot.ActionsAdded) != 5 || slot.ActionsAdded[0].ID != "open-announcements" ||
 		slot.ActionsAdded[0].Label != "Anuncios" || slot.ActionsAdded[0].Opens != ScreenAnnouncementsListKey ||
 		slot.ActionsAdded[0].Permission != PermAnnouncementsRead ||
 		slot.ActionsAdded[1].ID != "open-units" || slot.ActionsAdded[1].Label != "Unidades" ||
