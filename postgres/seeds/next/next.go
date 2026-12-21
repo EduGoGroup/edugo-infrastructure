@@ -106,7 +106,10 @@ import (
 // pantallas `units-list` y `units-form` (escritura directa, `clearable: false`,
 // 6 códigos en `errors`) y atajo `open-units` del panel. Validate comprueba
 // `write_mode`, `options_source` y `clearable`.
-const seedVersion = "0.16.0"
+// 0.17.0 (2026-12-21, AR-04.7b): `announcement-form` declara
+// `write_mode: "queue"`. Validate exige `write_mode` en toda instancia de
+// `form-basic-v1`. Sin filas nuevas.
+const seedVersion = "0.17.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -216,12 +219,14 @@ func Validate(c Contract, w World) error {
 		roleNames[r.ID] = r.Name
 	}
 	templates := map[uuid.UUID][]string{}
+	templateNames := map[uuid.UUID]string{}
 	for _, t := range c.Templates {
 		actions, err := templateActionPermissions(t.Definition)
 		if err != nil {
 			return fmt.Errorf("plantilla %q: %w", t.Name, err)
 		}
 		templates[t.ID] = actions
+		templateNames[t.ID] = t.Name
 	}
 	screens := map[string]bool{}
 	for _, s := range c.Screens {
@@ -271,7 +276,7 @@ func Validate(c Contract, w World) error {
 				return fmt.Errorf("pantalla %q: el permiso %q de una acción (slot.permission) no es un permiso del contrato", s.ScreenKey, permission)
 			}
 		}
-		if err := validateSlotData(s.ScreenKey, s.SlotData); err != nil {
+		if err := validateSlotDataForTemplate(s.ScreenKey, templateNames[s.TemplateID], s.SlotData); err != nil {
 			return err
 		}
 	}
@@ -374,10 +379,11 @@ func addedActionPermissions(screenKey string, raw json.RawMessage) ([]string, er
 	return out, nil
 }
 
-// validateSlotData exige al slot_data de una pantalla su vía y las claves que
-// esa vía pide (requiredSlotKeys). Una vía combinada declara además al menos
-// una ruta explícita: sin ella, el cliente no sabría a qué llamar.
-func validateSlotData(screenKey string, raw json.RawMessage) error {
+// validateSlotDataForTemplate exige al slot_data de una pantalla su vía, las
+// claves que esa vía pide (requiredSlotKeys) y las reglas de formulario de su
+// plantilla. Una vía combinada declara además al menos una ruta explícita: sin
+// ella, el cliente no sabría a qué llamar.
+func validateSlotDataForTemplate(screenKey, templateName string, raw json.RawMessage) error {
 	var slot map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &slot); err != nil {
 		return fmt.Errorf("pantalla %q: slot_data no es un objeto JSON: %w", screenKey, err)
@@ -399,7 +405,7 @@ func validateSlotData(screenKey string, raw json.RawMessage) error {
 			return fmt.Errorf("pantalla %q: a su slot_data le falta %q", screenKey, key)
 		}
 	}
-	if err := validateFormFields(screenKey, slot); err != nil {
+	if err := validateFormFields(screenKey, templateName, slot); err != nil {
 		return err
 	}
 	if rendering == RenderingCombined {

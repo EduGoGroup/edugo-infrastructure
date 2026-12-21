@@ -49,13 +49,14 @@ type formField struct {
 	OptionsSource *optionsSource `json:"options_source"`
 }
 
-// validateFormFields valida `write_mode` (a nivel de pantalla) y el array
-// `fields` del slot_data, si lo lleva: cada campo tiene `key`, es de un tipo
-// que la línea conoce, `clearable` y `options_source` solo aparecen en
-// `remote_select`, que lleva siempre su `options_source` (con las reglas del
-// cliente: ver validateOptionsSource), y si es un número su `min` no supera su `max`.
-func validateFormFields(screenKey string, slot map[string]json.RawMessage) error {
-	if err := validateWriteMode(screenKey, slot); err != nil {
+// validateFormFields valida `write_mode` (a nivel de pantalla; obligatorio en
+// `form-basic-v1`) y el array `fields` del slot_data, si lo lleva: cada campo
+// tiene `key`, es de un tipo que la línea conoce, `clearable` y `options_source`
+// solo aparecen en `remote_select`, que lleva siempre su `options_source` (con
+// las reglas del cliente: ver validateOptionsSource), y si es un número su `min`
+// no supera su `max`.
+func validateFormFields(screenKey, templateName string, slot map[string]json.RawMessage) error {
+	if err := validateWriteMode(screenKey, templateName, slot); err != nil {
 		return err
 	}
 	raw, ok := slot["fields"]
@@ -92,9 +93,12 @@ func validateFormFields(screenKey string, slot map[string]json.RawMessage) error
 	return nil
 }
 
-func validateWriteMode(screenKey string, slot map[string]json.RawMessage) error {
+func validateWriteMode(screenKey, templateName string, slot map[string]json.RawMessage) error {
 	raw, ok := slot["write_mode"]
 	if !ok {
+		if templateName == TemplateFormBasicName {
+			return fmt.Errorf("pantalla %q: un formulario (%s) debe declarar write_mode (queue o direct)", screenKey, templateName)
+		}
 		return nil
 	}
 	var mode string
