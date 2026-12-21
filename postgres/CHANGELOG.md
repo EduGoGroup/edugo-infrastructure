@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.56] - 2026-12-21
+
 HU-04.4 (MVP-04, fase 3): las materias y sus sesiones del directivo en la línea nueva (`seeds/next/`), estrenando crear desde una lista hija (`form` en la lista, `parent_body` en el formulario) y el primer uso de `unit_filter`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.18.1 → **0.19.0**.
 
 > **Nota de despliegue:** la versión `0.19.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
