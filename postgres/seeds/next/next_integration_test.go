@@ -302,7 +302,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = ?`,
 		next.UserRoleGuardianCastroAcademyID, "school:"+next.SchoolAcademyID)
 
-	// El directivo (AR-04.1, HU-04.2 a HU-04.5): rol, sus veintidós grants,
+	// El directivo (AR-04.1, HU-04.2 a HU-04.6): rol, sus veintitrés grants,
 	// recursos `reports`, `context`, `units`, `periods`, `subjects`, `subject_offerings`
 	// y `memberships`, panel `dashboard-schooladmin`, membresía sin unidad y
 	// `user_role` en San Ignacio.

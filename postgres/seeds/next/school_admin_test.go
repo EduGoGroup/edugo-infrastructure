@@ -12,7 +12,7 @@ import (
 // TestSchoolAdminContractRoleAndGrants fija el rol `school_admin` de la AR-04.1:
 // «Administrador de Escuela», alcance `school`, landing `dashboard-schooladmin`,
 // al final de c.Roles para no mover los 19 grants existentes, y con exactamente
-// sus veintidós grants (ordinales 20 a 41), sin comodines ni permisos excluidos, y sin
+// sus veintitrés grants (ordinales 20 a 42), sin comodines ni permisos excluidos, y sin
 // que los cuatro roles previos ganen ningún permiso nuevo.
 func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 	c := BuildContract()
