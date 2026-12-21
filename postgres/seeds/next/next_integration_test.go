@@ -324,7 +324,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'subjects' AND screen_type = 'form' AND screen_key = 'subject-form' AND NOT is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'subjects' AND screen_type = 'child-list' AND screen_key = 'subject-offerings-list' AND NOT is_default`)
 	expectInt(t, gdb, 0, `SELECT count(*) FROM ui_config.resource_screens WHERE screen_key = 'subject-offering-form'`)
-	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.permissions WHERE name IN ('academic.periods.delete', 'academic.subjects.delete', 'academic.subject_offerings.delete', 'academic.memberships.delete')`)
+	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.permissions WHERE name IN ('academic.periods.delete', 'academic.subjects.delete', 'academic.subject_offerings.delete', 'academic.memberships.delete', 'academic.memberships.revoke')`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'reports' AND screen_type = 'dashboard' AND screen_key = 'dashboard-schooladmin' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.memberships m
 		JOIN academic.invitation_types it ON it.id = m.invitation_type_id

@@ -116,6 +116,7 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 
 	forbidden := []string{
 		"reports.stats.global", "academic.memberships.create", "academic.memberships.delete",
+		"academic.memberships.revoke",
 		"academic.periods.delete", "academic.subjects.delete", "academic.subject_offerings.delete",
 		"context.browse_schools", "dashboard.view",
 	}

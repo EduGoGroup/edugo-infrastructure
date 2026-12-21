@@ -15,6 +15,7 @@ HU-04.5 (MVP-04, fase 3): los miembros del directivo en la línea nueva (`seeds/
 ### Added
 
 - `seeds/next/school_admin_members.go`: permiso `academic.memberships.update` con su grant solo al directivo (ordinal 41); pantallas `memberships-list` (paginada, columnas Nombre, Rol y Unidad, `unit_filter`, sin alta ni borrado) y `memberships-form` (`write_mode: "direct"`, nombre y rol `read_only`, unidad obligatoria, `UNIT_NOT_FOUND` y `MEMBERSHIP_IS_YOURS` bajo la unidad); y sus dos `resource_screens`.
+- `academic.memberships.revoke` (dar de baja, R-182) **no** se siembra: ningún rol de la línea nueva lo tiene, y las pruebas lo afirman.
 - `dashboard-schooladmin`: atajo `open-memberships` («Miembros» → `memberships-list`, `academic.memberships.read`).
 - `seeds/next/form_fields.go`: `Validate` admite `read_only` (booleano) en un campo y lo rechaza junto a `required: true` o `create_only: true`.
 
