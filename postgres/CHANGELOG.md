@@ -6,6 +6,25 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.57] - 2026-12-21
+
+HU-04.5 (MVP-04, fase 3): los miembros del directivo en la línea nueva (`seeds/next/`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.19.0 → **0.20.0**.
+
+> **Nota de despliegue:** la versión `0.20.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
+### Added
+
+- `seeds/next/school_admin_members.go`: permiso `academic.memberships.update` con su grant solo al directivo (ordinal 41); pantallas `memberships-list` (paginada, columnas Nombre, Rol y Unidad, `unit_filter`, sin alta ni borrado) y `memberships-form` (`write_mode: "direct"`, nombre y rol `read_only`, unidad obligatoria, `UNIT_NOT_FOUND` y `MEMBERSHIP_IS_YOURS` bajo la unidad); y sus dos `resource_screens`.
+- `academic.memberships.revoke`, `.activate` y `.assign` (dar de baja, reactivar y cambiar el rol; R-182 y R-183) **no** se siembran: ningún rol de la línea nueva los tiene, y las pruebas lo afirman.
+- `dashboard-schooladmin`: atajo `open-memberships` («Miembros» → `memberships-list`, `academic.memberships.read`).
+- `seeds/next/form_fields.go`: `Validate` admite `read_only` (booleano) en un campo y lo rechaza junto a `required: true` o `create_only: true`.
+
+### Changed
+
+- El recurso `memberships` («Miembros») entra en el menú, bajo `academic` y tras `subjects` (`sort_order: -1`).
+
 ## [0.900.56] - 2026-12-21
 
 HU-04.4 (MVP-04, fase 3): las materias y sus sesiones del directivo en la línea nueva (`seeds/next/`), estrenando crear desde una lista hija (`form` en la lista, `parent_body` en el formulario) y el primer uso de `unit_filter`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.18.1 → **0.19.0**.
