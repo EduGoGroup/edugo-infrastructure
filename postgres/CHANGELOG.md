@@ -6,6 +6,13 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-04.3 (MVP-04, fase 3), arreglo: `period-form` salió en 0.900.54 sin `always_send`, que el cliente exige (AR-02.6), y el formulario no abría. Sin DDL ni filas nuevas; `SchemaVersion` no cambia. `next.SeedVersion()` 0.18.0 → **0.18.1** (pide recrear `edugo_next`).
+
+### Fixed
+
+- `seeds/next/school_admin_periods.go`: `period-form` declara `"always_send": []`.
+- `seeds/next/form_fields.go`: `Validate` exige `always_send` (lista de textos no vacíos; puede ir vacía) en toda instancia de `form-basic-v1`, como `write_mode`.
+
 ## [0.900.54] - 2026-12-21
 
 HU-04.3 (MVP-04, fase 3): los períodos académicos del directivo en la línea nueva (`seeds/next/`), con escritura directa, `number`, `date`, `remote_select` con `create_only` y `preselect`, acción con nombre `activate` y `actions_removed` en `Validate`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.17.0 → **0.18.0**.
