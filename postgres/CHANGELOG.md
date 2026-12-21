@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.53] - 2026-12-21
+
 AR-04.7b (MVP-04, fase 3): `write_mode` obligatorio en todo formulario de la línea nueva (`seeds/next/`). Sin DDL, sin filas nuevas, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.16.0 → **0.17.0**.
 
 > **Nota de despliegue:** la versión `0.17.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
