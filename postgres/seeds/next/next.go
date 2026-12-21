@@ -379,13 +379,6 @@ func addedActionPermissions(screenKey string, raw json.RawMessage) ([]string, er
 	return out, nil
 }
 
-// validateSlotData valida un slot_data sin nombre de plantilla (sin exigir
-// write_mode por plantilla). Se mantiene para pruebas existentes que no
-// resuelven la plantilla.
-func validateSlotData(screenKey string, raw json.RawMessage) error {
-	return validateSlotDataForTemplate(screenKey, "", raw)
-}
-
 // validateSlotDataForTemplate exige al slot_data de una pantalla su vía, las
 // claves que esa vía pide (requiredSlotKeys) y las reglas de formulario de su
 // plantilla. Una vía combinada declara además al menos una ruta explícita: sin

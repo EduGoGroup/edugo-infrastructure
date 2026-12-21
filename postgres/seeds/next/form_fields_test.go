@@ -214,14 +214,14 @@ func TestValidateFormFields(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			err := validateSlotData("p", json.RawMessage(head+tc.fields+`}`))
+			err := validateSlotDataForTemplate("p", "", json.RawMessage(head+tc.fields+`}`))
 			switch {
 			case tc.want == "" && err != nil:
-				t.Fatalf("validateSlotData() = %v, want nil", err)
+				t.Fatalf("validateSlotDataForTemplate() = %v, want nil", err)
 			case tc.want != "" && err == nil:
-				t.Fatalf("validateSlotData() = nil, want %q", tc.want)
+				t.Fatalf("validateSlotDataForTemplate() = nil, want %q", tc.want)
 			case tc.want != "" && !strings.Contains(err.Error(), tc.want):
-				t.Fatalf("validateSlotData() = %q, want it to contain %q", err, tc.want)
+				t.Fatalf("validateSlotDataForTemplate() = %q, want it to contain %q", err, tc.want)
 			}
 		})
 	}
@@ -332,7 +332,7 @@ func TestValidateRejectsFormWithoutWriteMode(t *testing.T) {
 // `fields` y el validador no le pide nada.
 func TestSlotDataWithoutFieldsPasses(t *testing.T) {
 	raw := json.RawMessage(`{"rendering":"sdui","api_base_path":"/api/v1/x"}`)
-	if err := validateSlotData("p", raw); err != nil {
-		t.Fatalf("validateSlotData() = %v", err)
+	if err := validateSlotDataForTemplate("p", "", raw); err != nil {
+		t.Fatalf("validateSlotDataForTemplate() = %v", err)
 	}
 }
