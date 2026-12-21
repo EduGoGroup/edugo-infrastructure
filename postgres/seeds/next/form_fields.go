@@ -228,8 +228,8 @@ func hasJSONValue(raw json.RawMessage) bool {
 	return len(trimmed) > 0 && !bytes.Equal(trimmed, []byte("null"))
 }
 
-// validateParentBodySyntax checks that `parent_body`, when present, lives only
-// on a form and is a non-empty map of body key -> child parameter name.
+// validateParentBodySyntax exige que `parent_body`, si viene, vaya solo en un
+// formulario y sea un mapa no vacío de clave del cuerpo → parámetro de la hija.
 func validateParentBodySyntax(screenKey, templateName string, slot map[string]json.RawMessage) error {
 	raw, ok := slot["parent_body"]
 	if !ok || !hasJSONValue(raw) {
@@ -256,10 +256,10 @@ func validateParentBodySyntax(screenKey, templateName string, slot map[string]js
 	return nil
 }
 
-// validateParentBodies cross-checks `form`, `parent_param` and `parent_body`
-// across all screens of the contract (HU-04.4): a list declaring `form` must
-// point to an existing form screen, and every parameter named in `parent_body`
-// must match the `parent_param` of a child list that opens that form.
+// validateParentBodies cruza `form`, `parent_param` y `parent_body` en todas
+// las pantallas del contrato (HU-04.4): una lista que declara `form` apunta a
+// un formulario que existe, y cada parámetro que nombra un `parent_body` es el
+// `parent_param` de alguna hija que abre ese formulario.
 func validateParentBodies(c Contract) error {
 	templateNames := make(map[uuid.UUID]string, len(c.Templates))
 	for _, tpl := range c.Templates {
@@ -279,7 +279,7 @@ func validateParentBodies(c Contract) error {
 			ParentBody  map[string]string `json:"parent_body"`
 		}
 		if err := json.Unmarshal(s.SlotData, &slot); err != nil {
-			return fmt.Errorf("pantalla %q: slot_data no es un objeto JSON: %w", s.ScreenKey, err)
+			return fmt.Errorf("pantalla %q: form, parent_param o parent_body no tienen la forma esperada: %w", s.ScreenKey, err)
 		}
 		metas[s.ScreenKey] = screenMeta{
 			templateName: templateNames[s.TemplateID],

@@ -9,9 +9,9 @@ import (
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
 )
 
-// schoolAdminSubjectPermissionKeys lists the seven permissions added for
-// subjects, subject offerings and teacher lookup (HU-04.4). Shared with
-// TestContractPermissionKeys in next_contract_test.go.
+// schoolAdminSubjectPermissionKeys lista los siete permisos del directivo para
+// materias, sesiones y la lista de docentes (HU-04.4). Se comparte con
+// TestContractPermissionKeys (next_contract_test.go).
 var schoolAdminSubjectPermissionKeys = []string{
 	"academic.memberships.read",
 	"academic.subject_offerings.create",
@@ -83,11 +83,11 @@ type subjectListSlotView struct {
 	} `json:"actions_added"`
 }
 
-// TestSchoolAdminSubjectsContract verifies the seven permissions and grants
-// (only for school_admin, without .delete), the three resources (subjects in
-// the menu after periods; subject_offerings and memberships hidden), the four
-// screens with their slot_data, the three resource_screens (without
-// subject-offering-form), and the open-subjects dashboard shortcut (HU-04.4).
+// TestSchoolAdminSubjectsContract afirma los siete permisos y sus grants (solo
+// al directivo, sin .delete), los tres recursos (`subjects` en el menú tras
+// los períodos; `subject_offerings` y `memberships` fuera), las cuatro
+// pantallas con su slot_data, los tres resource_screens (sin
+// `subject-offering-form`) y el atajo `open-subjects` del panel (HU-04.4).
 func TestSchoolAdminSubjectsContract(t *testing.T) {
 	c := BuildContract()
 	if err := Validate(c, BuildWorld()); err != nil {
@@ -389,6 +389,13 @@ func assertSubjectOfferingFormScreen(t *testing.T, s entities.ScreenInstance) {
 			t.Errorf("subject-offering-form field[%d] = %+v, want %+v", i, f, wf)
 		}
 	}
+	unitSrc := slot.Fields[0].OptionsSource
+	unitParams, _ := unitSrc["params"].(map[string]any)
+	if unitSrc["path"] != UnitsAPIBasePath || unitSrc["items_key"] != "units" ||
+		unitSrc["label_key"] != "display_name" || unitParams["is_active"] != "true" ||
+		unitSrc["limit"] != float64(100) || unitSrc["total_key"] != "total" {
+		t.Errorf("academic_unit_id options_source = %+v", unitSrc)
+	}
 	periodSrc := slot.Fields[1].OptionsSource
 	periodParams, _ := periodSrc["params"].(map[string]any)
 	periodDeps, _ := periodSrc["depends_on"].(map[string]any)
@@ -414,6 +421,12 @@ func assertSubjectOfferingFormScreen(t *testing.T, s entities.ScreenInstance) {
 		"UNIT_NOT_FOUND":                  "academic_unit_id",
 		"SUBJECT_OFFERING_INVALID_INPUT":  "",
 	}
+	// Los textos que la ficha escribe literales (§2).
+	wantMessages := map[string]string{
+		"PERIOD_UNIT_MISMATCH":            "Ese período no es de esta unidad ni de una superior",
+		"SUBJECT_OFFERING_ALREADY_EXISTS": "Ya hay una sesión de esta materia con esa unidad, período y sección",
+		"SUBJECT_OFFERING_INVALID_INPUT":  "La materia, el período o el docente no son de esta escuela",
+	}
 	if len(slot.Errors) != len(wantErrors) {
 		t.Fatalf("subject-offering-form errors len = %d, want %d", len(slot.Errors), len(wantErrors))
 	}
@@ -422,12 +435,15 @@ func assertSubjectOfferingFormScreen(t *testing.T, s entities.ScreenInstance) {
 		if !ok || e.Field != wantField || e.Message == "" || (e.Field != "" && !fieldKeys[e.Field]) {
 			t.Errorf("subject-offering-form error = %+v, want field %q", e, wantField)
 		}
+		if want, fixed := wantMessages[e.Code]; fixed && e.Message != want {
+			t.Errorf("subject-offering-form error %q message = %q, want %q", e.Code, e.Message, want)
+		}
 	}
 }
 
-// TestValidateParentBody verifies the parent_body contract validator in
-// form_fields.go: accepted when every referenced parameter is the parent_param
-// of a child list naming the form, rejected otherwise (HU-04.4, §3).
+// TestValidateParentBody afirma el validador de `parent_body` de
+// form_fields.go: vale si cada parámetro que nombra es el `parent_param` de
+// una hija que abre ese formulario; si no, se rechaza (HU-04.4, §3).
 func TestValidateParentBody(t *testing.T) {
 	mutate := func(c *Contract, key string, fn func(map[string]any)) {
 		t.Helper()

@@ -10,8 +10,8 @@ import (
 )
 
 // schoolAdminUnitPermissionKeys lista los cuatro permisos de unidades del
-// directivo (HU-04.2). Se comparte con TestContractPermissionKeys (next_test.go)
-// para mantener ese fichero bajo las 600 líneas.
+// directivo (HU-04.2). Se comparte con TestContractPermissionKeys
+// (next_contract_test.go).
 var schoolAdminUnitPermissionKeys = []string{
 	"academic.units.create",
 	"academic.units.delete",
