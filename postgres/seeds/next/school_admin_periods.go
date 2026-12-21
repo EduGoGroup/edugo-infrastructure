@@ -59,6 +59,7 @@ const periodFormSlotData = `{
   "page_title": "Período",
   "edit_title": "Editar período",
   "write_mode": "direct",
+  "always_send": [],
   "api_prefix": "academic",
   "api_base_path": "` + PeriodsAPIBasePath + `",
   "item_path": "/{id}",

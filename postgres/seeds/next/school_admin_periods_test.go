@@ -453,7 +453,7 @@ func TestValidateCreateOnlyPreselectAndErrors(t *testing.T) {
 	}{
 		{
 			name: "valid create_only and preselect inside remote_select options_source",
-			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","fields":[` +
+			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","always_send":[],"fields":[` +
 				`{"key":"academic_unit_id","type":"remote_select","create_only":true,"options_source":{` +
 				`"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name",` +
 				`"preselect":{"missing":"parent_unit_id"}}},` +
@@ -462,21 +462,21 @@ func TestValidateCreateOnlyPreselectAndErrors(t *testing.T) {
 		},
 		{
 			name: "preselect without missing is rejected",
-			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","fields":[` +
+			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","always_send":[],"fields":[` +
 				`{"key":"academic_unit_id","type":"remote_select","options_source":{` +
 				`"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","preselect":{}}}]}`,
 			want: `pantalla "p": el campo "academic_unit_id" tiene options_source.preselect sin missing`,
 		},
 		{
 			name: "preselect with blank missing is rejected",
-			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","fields":[` +
+			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","always_send":[],"fields":[` +
 				`{"key":"academic_unit_id","type":"remote_select","options_source":{` +
 				`"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","preselect":{"missing":"   "}}}]}`,
 			want: `pantalla "p": el campo "academic_unit_id" tiene options_source.preselect sin missing`,
 		},
 		{
 			name: "preselect with unknown key is rejected",
-			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","fields":[` +
+			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","always_send":[],"fields":[` +
 				`{"key":"academic_unit_id","type":"remote_select","options_source":{` +
 				`"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name",` +
 				`"preselect":{"missing":"parent_unit_id","extra":"x"}}}]}`,
@@ -484,33 +484,33 @@ func TestValidateCreateOnlyPreselectAndErrors(t *testing.T) {
 		},
 		{
 			name: "preselect outside remote_select on text field is rejected",
-			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","fields":[` +
+			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","always_send":[],"fields":[` +
 				`{"key":"name","type":"text","preselect":{"missing":"parent_unit_id"}}]}`,
 			want: `pantalla "p": el campo "name" declara preselect`,
 		},
 		{
 			name: "preselect at top level of remote_select outside options_source is rejected",
-			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","fields":[` +
+			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","always_send":[],"fields":[` +
 				`{"key":"academic_unit_id","type":"remote_select","preselect":{"missing":"parent_unit_id"},` +
 				`"options_source":{"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name"}}]}`,
 			want: `pantalla "p": el campo "academic_unit_id" declara preselect`,
 		},
 		{
 			name: "non-boolean create_only is rejected",
-			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","fields":[` +
+			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","always_send":[],"fields":[` +
 				`{"key":"name","type":"text","create_only":"yes"}]}`,
 			want: `pantalla "p": fields no es una lista de campos`,
 		},
 		{
 			name: "errors with unknown field is rejected (red case e)",
-			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","fields":[` +
+			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","always_send":[],"fields":[` +
 				`{"key":"name","type":"text"}],` +
 				`"errors":[{"code":"INVALID_DATE_RANGE","field":"ghost_field","message":"Mal"}]}`,
 			want: `pantalla "p": el error "INVALID_DATE_RANGE" apunta al campo "ghost_field", que no está en fields`,
 		},
 		{
 			name: "errors without field (above form) passes",
-			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","fields":[` +
+			raw: `{"rendering":"sdui","api_base_path":"/api/v1/periods","write_mode":"direct","always_send":[],"fields":[` +
 				`{"key":"name","type":"text"}],` +
 				`"errors":[{"code":"PERIOD_LOCKED","message":"No se puede modificar"}]}`,
 		},
