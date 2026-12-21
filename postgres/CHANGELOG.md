@@ -6,6 +6,23 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-04.3 (MVP-04, fase 3): los períodos académicos del directivo en la línea nueva (`seeds/next/`), con escritura directa, `number`, `date`, `remote_select` con `create_only` y `preselect`, acción con nombre `activate` y `actions_removed` en `Validate`. Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.17.0 → **0.18.0**.
+
+> **Nota de despliegue:** la versión `0.18.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas.
+
+### Added
+
+- `seeds/next/school_admin_periods.go`: recurso `periods` («Períodos», bajo `academic`, `sort_order: -3`, icono `calendar-range`), cuatro permisos `academic.periods.{read,create,update,activate}` (`scope: school`, sin `.delete`), grants solo al directivo (ordinales 30 a 33), pantallas `periods-list` (`pagination: "none"`, `items_key: "periods"`, `actions_removed: ["delete"]`, 7 columnas incluyendo `academic_unit_name` e `is_active`) y `period-form` (`write_mode: "direct"`, `actions_removed: ["delete"]`, 6 campos con `create_only` y `preselect` en `academic_unit_id`, 3 `texts`, 4 `errors` y acción `activate` con `request`, `visible_when`, `confirm`, `done_notice` y `PERIOD_ALREADY_ACTIVE`) y sus `resource_screens`.
+- `dashboard-schooladmin`: atajo `open-periods` («Períodos» → `periods-list`, `academic.periods.read`).
+- `seeds/next/next.go`: `Validate` respeta `actions_removed` (omite las acciones retiradas de la plantilla y rechaza retirar un `id` inexistente en su plantilla).
+- `seeds/next/form_fields.go`: `Validate` acepta `create_only`, exige `missing` no vacío y sin claves extra en `options_source.preselect` (y rechaza `preselect` fuera de `options_source` de un `remote_select`), y comprueba que todo `errors[].field` no vacío exista en `fields`.
+
+### Changed
+
+- `seeds/next/school_admin_units.go`: `units.SortOrder` pasa de `-1` a `-4` para mantener el orden del menú `Unidades (-4) → Períodos (-3) → … → Anuncios (0)` sin mover `announcements`.
+
 ## [0.900.53] - 2026-12-21
 
 AR-04.7b (MVP-04, fase 3): `write_mode` obligatorio en todo formulario de la línea nueva (`seeds/next/`). Sin DDL, sin filas nuevas, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.16.0 → **0.17.0**.

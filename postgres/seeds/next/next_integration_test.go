@@ -20,17 +20,17 @@ import (
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
-// la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1 y la
-// HU-04.2, ni una más.
+// la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1, la
+// HU-04.2 y la HU-04.3, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             23,
-	"iam.role_grants":             29,
-	"iam.resources":               14,
+	"iam.permissions":             27,
+	"iam.role_grants":             33,
+	"iam.resources":               15,
 	"academic.invitation_types":   3,
 	"ui_config.screen_templates":  9,
-	"ui_config.screen_instances":  21,
-	"ui_config.resource_screens":  21,
+	"ui_config.screen_instances":  23,
+	"ui_config.resource_screens":  23,
 	"academic.schools":            2,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
@@ -302,14 +302,18 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = ?`,
 		next.UserRoleGuardianCastroAcademyID, "school:"+next.SchoolAcademyID)
 
-	// El directivo (AR-04.1, HU-04.2): rol, sus diez grants, recursos `reports`,
-	// `context` y `units`, panel `dashboard-schooladmin`, membresía sin unidad y
-	// `user_role` en San Ignacio.
+	// El directivo (AR-04.1, HU-04.2, HU-04.3): rol, sus catorce grants, recursos
+	// `reports`, `context`, `units` y `periods`, panel `dashboard-schooladmin`,
+	// membresía sin unidad y `user_role` en San Ignacio.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'school_admin' AND scope = 'school' AND landing_screen_key = 'dashboard-schooladmin'`, next.RoleSchoolAdminID)
-	expectInt(t, gdb, 10, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
+	expectInt(t, gdb, 14, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'reports' AND parent_id IS NULL AND display_name = 'Inicio' AND is_menu_visible AND scope = 'school'`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'context' AND parent_id IS NULL AND NOT is_menu_visible`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources u JOIN iam.resources a ON a.id = u.parent_id AND a.key = 'academic' WHERE u.key = 'units' AND u.is_menu_visible AND u.scope = 'school' AND u.sort_order < (SELECT sort_order FROM iam.resources WHERE key = 'announcements')`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources p JOIN iam.resources a ON a.id = p.parent_id AND a.key = 'academic' WHERE p.key = 'periods' AND p.display_name = 'Períodos' AND p.is_menu_visible AND p.scope = 'school' AND p.sort_order > (SELECT sort_order FROM iam.resources WHERE key = 'units') AND p.sort_order < (SELECT sort_order FROM iam.resources WHERE key = 'announcements')`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'periods' AND screen_type = 'list' AND screen_key = 'periods-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'periods' AND screen_type = 'form' AND screen_key = 'period-form' AND NOT is_default`)
+	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.permissions WHERE name = 'academic.periods.delete'`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'reports' AND screen_type = 'dashboard' AND screen_key = 'dashboard-schooladmin' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.memberships m
 		JOIN academic.invitation_types it ON it.id = m.invitation_type_id
