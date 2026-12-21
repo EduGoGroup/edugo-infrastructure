@@ -35,7 +35,8 @@ const schoolAdminDashboardSlotData = `{
   "shortcuts_label": "Ver",
   "actions_added": [
     { "id": "open-announcements", "scope": "shortcut", "label": "Anuncios", "opens": "` + ScreenAnnouncementsListKey + `", "permission": "` + PermAnnouncementsRead + `" },
-    { "id": "open-units", "scope": "shortcut", "label": "Unidades", "opens": "` + ScreenUnitsListKey + `", "permission": "` + PermUnitsRead + `" }
+    { "id": "open-units", "scope": "shortcut", "label": "Unidades", "opens": "` + ScreenUnitsListKey + `", "permission": "` + PermUnitsRead + `" },
+    { "id": "open-periods", "scope": "shortcut", "label": "Períodos", "opens": "` + ScreenPeriodsListKey + `", "permission": "` + PermPeriodsRead + `" }
   ],
   "error_title": "No se pudo cargar el resumen",
   "retry_label": "Reintentar"
@@ -85,6 +86,7 @@ func appendSchoolAdminContract(c *Contract) {
 		ResourceKey: ResourceReportsKey, ScreenKey: ScreenSchoolAdminDashboardKey,
 		ScreenType: "dashboard", IsDefault: true, SortOrder: 0, IsActive: true,
 	})
+	appendPeriodsContract(c)
 }
 
 // buildSchoolAdminWorld suma al mundo la cuenta `admin.sanignacio@edugo.test`

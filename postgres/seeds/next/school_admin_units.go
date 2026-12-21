@@ -85,15 +85,15 @@ const unitsFormSlotData = `{
 }`
 
 // appendSchoolAdminUnitsContract suma el recurso `units` bajo `academic`
-// (delante de `announcements`, SortOrder -1), los cuatro permisos
-// `academic.units.*` (scope `school`), las pantallas `units-list` y
+// (delante de `periods` -3 y `announcements` 0, con SortOrder -4), los cuatro
+// permisos `academic.units.*` (scope `school`), las pantallas `units-list` y
 // `units-form` y sus `resource_screens` (HU-04.2).
 func appendSchoolAdminUnitsContract(c *Contract) {
 	c.Resources = append(c.Resources, entities.Resource{
 		ID: id(ResourceUnitsID), Key: ResourceUnitsKey, DisplayName: "Unidades",
 		Description: ptr("Grados, aulas y secciones de la escuela"), Icon: ptr(iconUnits),
 		ParentID:  ptr(id(ResourceAcademicID)),
-		SortOrder: -1, IsMenuVisible: true, Scope: "school", IsActive: true,
+		SortOrder: -4, IsMenuVisible: true, Scope: "school", IsActive: true,
 	})
 	c.Permissions = append(c.Permissions,
 		entities.Permission{

@@ -1,6 +1,7 @@
 package next
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -26,11 +27,12 @@ var knownFieldTypes = map[string]bool{
 // `remote_select` (HU-04.2, propuesta 11 de la AR-04.2b). `items_key` no se
 // mira: es opcional, sin ella la respuesta es la lista.
 type optionsSource struct {
-	APIPrefix string `json:"api_prefix"`
-	Path      string `json:"path"`
-	ValueKey  string `json:"value_key"`
-	LabelKey  string `json:"label_key"`
-	Limit     *int   `json:"limit"`
+	APIPrefix string          `json:"api_prefix"`
+	Path      string          `json:"path"`
+	ValueKey  string          `json:"value_key"`
+	LabelKey  string          `json:"label_key"`
+	Limit     *int            `json:"limit"`
+	Preselect json.RawMessage `json:"preselect"`
 }
 
 // knownAPIPrefixes son las APIs que el cliente sabe llamar.
@@ -41,12 +43,20 @@ var knownAPIPrefixes = map[string]bool{
 // formField es lo que el validador mira de cada campo del `fields` de un
 // slot_data. Lo demás (rótulo, opciones, valor por defecto) es del cliente.
 type formField struct {
-	Key           string         `json:"key"`
-	Type          string         `json:"type"`
-	Min           *float64       `json:"min"`
-	Max           *float64       `json:"max"`
-	Clearable     *bool          `json:"clearable"`
-	OptionsSource *optionsSource `json:"options_source"`
+	Key           string          `json:"key"`
+	Type          string          `json:"type"`
+	Min           *float64        `json:"min"`
+	Max           *float64        `json:"max"`
+	Clearable     *bool           `json:"clearable"`
+	CreateOnly    *bool           `json:"create_only"`
+	Preselect     json.RawMessage `json:"preselect"`
+	OptionsSource *optionsSource  `json:"options_source"`
+}
+
+type formErrorRule struct {
+	Code    string `json:"code"`
+	Field   string `json:"field"`
+	Message string `json:"message"`
 }
 
 // validateFormFields valida `write_mode` (a nivel de pantalla; obligatorio en
@@ -59,38 +69,41 @@ func validateFormFields(screenKey, templateName string, slot map[string]json.Raw
 	if err := validateWriteMode(screenKey, templateName, slot); err != nil {
 		return err
 	}
-	raw, ok := slot["fields"]
-	if !ok {
-		return nil
-	}
-	var fields []formField
-	if err := json.Unmarshal(raw, &fields); err != nil {
-		return fmt.Errorf("pantalla %q: fields no es una lista de campos: %w", screenKey, err)
-	}
-	for i, f := range fields {
-		if f.Key == "" {
-			return fmt.Errorf("pantalla %q: su campo %d no tiene key", screenKey, i+1)
+	fieldKeys := map[string]bool{}
+	if raw, ok := slot["fields"]; ok {
+		var fields []formField
+		if err := json.Unmarshal(raw, &fields); err != nil {
+			return fmt.Errorf("pantalla %q: fields no es una lista de campos: %w", screenKey, err)
 		}
-		if !knownFieldTypes[f.Type] {
-			return fmt.Errorf("pantalla %q: el campo %q es de tipo %q, que la línea no conoce", screenKey, f.Key, f.Type)
-		}
-		if f.Clearable != nil && f.Type != "remote_select" {
-			return fmt.Errorf("pantalla %q: el campo %q declara clearable pero no es remote_select", screenKey, f.Key)
-		}
-		if (f.OptionsSource != nil) != (f.Type == "remote_select") {
-			return fmt.Errorf("pantalla %q: el campo %q es de tipo %q: options_source va en remote_select, y solo ahí", screenKey, f.Key, f.Type)
-		}
-		if f.OptionsSource != nil {
-			if err := validateOptionsSource(screenKey, f.Key, f.OptionsSource); err != nil {
-				return err
+		for i, f := range fields {
+			if f.Key == "" {
+				return fmt.Errorf("pantalla %q: su campo %d no tiene key", screenKey, i+1)
+			}
+			fieldKeys[f.Key] = true
+			if !knownFieldTypes[f.Type] {
+				return fmt.Errorf("pantalla %q: el campo %q es de tipo %q, que la línea no conoce", screenKey, f.Key, f.Type)
+			}
+			if f.Clearable != nil && f.Type != "remote_select" {
+				return fmt.Errorf("pantalla %q: el campo %q declara clearable pero no es remote_select", screenKey, f.Key)
+			}
+			if hasJSONValue(f.Preselect) {
+				return fmt.Errorf("pantalla %q: el campo %q declara preselect fuera de options_source (solo va en options_source de un remote_select)", screenKey, f.Key)
+			}
+			if (f.OptionsSource != nil) != (f.Type == "remote_select") {
+				return fmt.Errorf("pantalla %q: el campo %q es de tipo %q: options_source va en remote_select, y solo ahí", screenKey, f.Key, f.Type)
+			}
+			if f.OptionsSource != nil {
+				if err := validateOptionsSource(screenKey, f.Key, f.OptionsSource); err != nil {
+					return err
+				}
+			}
+			if f.Type == "number" && f.Min != nil && f.Max != nil && *f.Min > *f.Max {
+				return fmt.Errorf("pantalla %q: el campo %q tiene min %s mayor que max %s", screenKey, f.Key,
+					strconv.FormatFloat(*f.Min, 'f', -1, 64), strconv.FormatFloat(*f.Max, 'f', -1, 64))
 			}
 		}
-		if f.Type == "number" && f.Min != nil && f.Max != nil && *f.Min > *f.Max {
-			return fmt.Errorf("pantalla %q: el campo %q tiene min %s mayor que max %s", screenKey, f.Key,
-				strconv.FormatFloat(*f.Min, 'f', -1, 64), strconv.FormatFloat(*f.Max, 'f', -1, 64))
-		}
 	}
-	return nil
+	return validateFormErrors(screenKey, slot, fieldKeys)
 }
 
 func validateWriteMode(screenKey, templateName string, slot map[string]json.RawMessage) error {
@@ -133,5 +146,53 @@ func validateOptionsSource(screenKey, fieldKey string, src *optionsSource) error
 	if src.Limit != nil && (*src.Limit < 1 || *src.Limit > 100) {
 		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.limit %d fuera de 1..100", screenKey, fieldKey, *src.Limit)
 	}
+	if hasJSONValue(src.Preselect) {
+		if err := validatePreselect(screenKey, fieldKey, src.Preselect); err != nil {
+			return err
+		}
+	}
 	return nil
+}
+
+func validatePreselect(screenKey, fieldKey string, raw json.RawMessage) error {
+	var rule struct {
+		Missing string `json:"missing"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&rule); err != nil {
+		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.preselect inválido: %w", screenKey, fieldKey, err)
+	}
+	if strings.TrimSpace(rule.Missing) == "" {
+		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.preselect sin missing", screenKey, fieldKey)
+	}
+	return nil
+}
+
+func validateFormErrors(screenKey string, slot map[string]json.RawMessage, fieldKeys map[string]bool) error {
+	raw, ok := slot["errors"]
+	if !ok {
+		return nil
+	}
+	var rules []formErrorRule
+	if err := json.Unmarshal(raw, &rules); err != nil {
+		return fmt.Errorf("pantalla %q: errors no es una lista de reglas: %w", screenKey, err)
+	}
+	for i, e := range rules {
+		if strings.TrimSpace(e.Code) == "" {
+			return fmt.Errorf("pantalla %q: la regla %d de errors no tiene code", screenKey, i+1)
+		}
+		if strings.TrimSpace(e.Message) == "" {
+			return fmt.Errorf("pantalla %q: el error %q no tiene message", screenKey, e.Code)
+		}
+		if e.Field != "" && !fieldKeys[e.Field] {
+			return fmt.Errorf("pantalla %q: el error %q apunta al campo %q, que no está en fields", screenKey, e.Code, e.Field)
+		}
+	}
+	return nil
+}
+
+func hasJSONValue(raw json.RawMessage) bool {
+	trimmed := bytes.TrimSpace(raw)
+	return len(trimmed) > 0 && !bytes.Equal(trimmed, []byte("null"))
 }
