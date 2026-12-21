@@ -71,6 +71,7 @@ const (
 	PermSubjectOfferingsUpdateID    = "5eed0003-0000-0000-0000-000000000033"
 	PermMembershipsReadID           = "5eed0003-0000-0000-0000-000000000034"
 	PermMembershipsUpdateID         = "5eed0003-0000-0000-0000-000000000035"
+	PermSubjectOfferingsEnrollID    = "5eed0003-0000-0000-0000-000000000036"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -116,6 +117,8 @@ const (
 	ScreenSubjectOfferingFormID       = "5eed0006-0000-0000-0000-000000000027"
 	ScreenMembershipsListID           = "5eed0006-0000-0000-0000-000000000028"
 	ScreenMembershipsFormID           = "5eed0006-0000-0000-0000-000000000029"
+	ScreenOfferingRosterListID        = "5eed0006-0000-0000-0000-000000000030"
+	ScreenOfferingEnrollFormID        = "5eed0006-0000-0000-0000-000000000031"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
