@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 // TestAnnouncementFormDeclaresItsTexts fija los cuatro textos que la AR-04.2
@@ -33,11 +35,58 @@ func TestAnnouncementFormDeclaresItsTexts(t *testing.T) {
 }
 
 // TestFormFieldsOfTheLineAreKnown recorre cada pantalla de la línea: todo
-// campo declarado es de un tipo que la línea conoce.
+// campo declarado es de un tipo que la línea conoce y todo formulario cumple
+// las reglas de su plantilla.
 func TestFormFieldsOfTheLineAreKnown(t *testing.T) {
-	for _, s := range BuildContract().Screens {
-		if err := validateSlotData(s.ScreenKey, s.SlotData); err != nil {
-			t.Errorf("validateSlotData(%q) = %v", s.ScreenKey, err)
+	c := BuildContract()
+	templateNames := map[uuid.UUID]string{}
+	for _, tpl := range c.Templates {
+		templateNames[tpl.ID] = tpl.Name
+	}
+	for _, s := range c.Screens {
+		if err := validateSlotDataForTemplate(s.ScreenKey, templateNames[s.TemplateID], s.SlotData); err != nil {
+			t.Errorf("validateSlotDataForTemplate(%q, %q) = %v", s.ScreenKey, templateNames[s.TemplateID], err)
+		}
+	}
+}
+
+// TestFormsOfTheLineDeclareWriteMode fija el write_mode de los formularios
+// sembrados: anuncios va por cola, unidades en directo y ninguna instancia de
+// form-basic-v1 queda sin modo.
+func TestFormsOfTheLineDeclareWriteMode(t *testing.T) {
+	c := BuildContract()
+	templateNames := map[uuid.UUID]string{}
+	for _, tpl := range c.Templates {
+		templateNames[tpl.ID] = tpl.Name
+	}
+	wantByScreen := map[string]string{
+		ScreenAnnouncementFormKey: "queue",
+		ScreenUnitsFormKey:        "direct",
+	}
+	found := map[string]string{}
+	formCount := 0
+	for _, s := range c.Screens {
+		if templateNames[s.TemplateID] != TemplateFormBasicName {
+			continue
+		}
+		formCount++
+		var slot struct {
+			WriteMode string `json:"write_mode"`
+		}
+		if err := json.Unmarshal(s.SlotData, &slot); err != nil {
+			t.Fatalf("screen %q slot_data: %v", s.ScreenKey, err)
+		}
+		if slot.WriteMode != "queue" && slot.WriteMode != "direct" {
+			t.Errorf("form screen %q has write_mode = %q, want queue or direct", s.ScreenKey, slot.WriteMode)
+		}
+		found[s.ScreenKey] = slot.WriteMode
+	}
+	if formCount < 2 {
+		t.Fatalf("formCount = %d, want at least 2", formCount)
+	}
+	for key, want := range wantByScreen {
+		if got := found[key]; got != want {
+			t.Errorf("screen %q write_mode = %q, want %q", key, got, want)
 		}
 	}
 }
@@ -180,34 +229,100 @@ func TestValidateFormFields(t *testing.T) {
 
 func TestValidateWriteMode(t *testing.T) {
 	cases := []struct {
-		name string
-		raw  string
-		want string
+		name     string
+		template string
+		raw      string
+		want     string
 	}{
-		{name: "queue", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"queue"}`},
-		{name: "direct", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"direct"}`},
-		{name: "absent", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x"}`},
+		{name: "form with queue", template: TemplateFormBasicName, raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"queue"}`},
+		{name: "form with direct", template: TemplateFormBasicName, raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"direct"}`},
 		{
-			name: "queued is rejected",
-			raw:  `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"queued"}`,
-			want: `pantalla "p": write_mode "queued" no es válido (queue o direct)`,
+			name:     "form without write_mode is rejected",
+			template: TemplateFormBasicName,
+			raw:      `{"rendering":"sdui","api_base_path":"/api/v1/x"}`,
+			want:     `pantalla "p": un formulario (form-basic-v1) debe declarar write_mode`,
 		},
 		{
-			name: "non-string is rejected",
-			raw:  `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":true}`,
-			want: `pantalla "p": write_mode no es un texto`,
+			name:     "form with empty write_mode is rejected",
+			template: TemplateFormBasicName,
+			raw:      `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":""}`,
+			want:     `pantalla "p": write_mode "" no es válido (queue o direct)`,
+		},
+		{
+			name:     "form with queued is rejected",
+			template: TemplateFormBasicName,
+			raw:      `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"queued"}`,
+			want:     `pantalla "p": write_mode "queued" no es válido (queue o direct)`,
+		},
+		{
+			name:     "form with non-string is rejected",
+			template: TemplateFormBasicName,
+			raw:      `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":true}`,
+			want:     `pantalla "p": write_mode no es un texto`,
+		},
+		{name: "list without write_mode passes", template: "list-basic-v1", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x"}`},
+		{name: "take without write_mode passes", template: "take-v1", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x"}`},
+		{name: "review without write_mode passes", template: "review-v1", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x"}`},
+		{name: "detail without write_mode passes", template: "detail-read-v1", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x"}`},
+		{
+			name:     "list with invalid write_mode is still rejected",
+			template: "list-basic-v1",
+			raw:      `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"queued"}`,
+			want:     `pantalla "p": write_mode "queued" no es válido (queue o direct)`,
 		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			err := validateSlotData("p", json.RawMessage(tc.raw))
+			err := validateSlotDataForTemplate("p", tc.template, json.RawMessage(tc.raw))
 			switch {
 			case tc.want == "" && err != nil:
-				t.Fatalf("validateSlotData() = %v, want nil", err)
+				t.Fatalf("validateSlotDataForTemplate() = %v, want nil", err)
 			case tc.want != "" && err == nil:
-				t.Fatalf("validateSlotData() = nil, want %q", tc.want)
+				t.Fatalf("validateSlotDataForTemplate() = nil, want %q", tc.want)
 			case tc.want != "" && !strings.Contains(err.Error(), tc.want):
-				t.Fatalf("validateSlotData() = %q, want it to contain %q", err, tc.want)
+				t.Fatalf("validateSlotDataForTemplate() = %q, want it to contain %q", err, tc.want)
+			}
+		})
+	}
+}
+
+func TestValidateRejectsFormWithoutWriteMode(t *testing.T) {
+	cases := []struct {
+		name      string
+		screenKey string
+		slotData  string
+	}{
+		{
+			name:      "announcement-form without write_mode",
+			screenKey: ScreenAnnouncementFormKey,
+			slotData:  `{"rendering":"sdui","api_base_path":"/api/v1/announcements"}`,
+		},
+		{
+			name:      "units-form without write_mode",
+			screenKey: ScreenUnitsFormKey,
+			slotData:  `{"rendering":"sdui","api_base_path":"/api/v1/units"}`,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c, w := BuildContract(), BuildWorld()
+			var mutated bool
+			for i := range c.Screens {
+				if c.Screens[i].ScreenKey == tc.screenKey {
+					c.Screens[i].SlotData = json.RawMessage(tc.slotData)
+					mutated = true
+					break
+				}
+			}
+			if !mutated {
+				t.Fatalf("screen %q not found in contract", tc.screenKey)
+			}
+			err := Validate(c, w)
+			if err == nil {
+				t.Fatalf("Validate() = nil, want error naming %q and write_mode", tc.screenKey)
+			}
+			if !strings.Contains(err.Error(), tc.screenKey) || !strings.Contains(err.Error(), "write_mode") {
+				t.Fatalf("Validate() = %q, want it to contain %q and %q", err, tc.screenKey, "write_mode")
 			}
 		})
 	}

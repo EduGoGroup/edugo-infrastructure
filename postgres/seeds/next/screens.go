@@ -51,6 +51,10 @@ const (
 	// RenderingCombined es la vía combinada: la instancia trae los textos y las
 	// rutas, y la pantalla la pinta el cliente con su propia conducta.
 	RenderingCombined = "combined"
+
+	// TemplateFormBasicName es el nombre de la plantilla de formulario base;
+	// toda instancia que la usa declara `write_mode` (AR-04.7b).
+	TemplateFormBasicName = "form-basic-v1"
 )
 
 // Iconos del menú, en kebab-case: los que guarda hoy el seed de sistema para
@@ -146,11 +150,13 @@ const announcementsListSlotData = `{
 // `actions_added` sustituye la `save_new` de la plantilla para decir
 // «Publicar», con su permiso ya resuelto (slot.permission, ADR 0003). Desde la
 // AR-04.2 declara en `texts` los cuatro textos que el cliente llevaba fijos.
+// Desde la AR-04.7b declara `write_mode: "queue"`.
 const announcementFormSlotData = `{
   "rendering": "sdui",
   "title": "Nuevo anuncio",
   "page_title": "Anuncio",
   "edit_title": "Editar anuncio",
+  "write_mode": "queue",
   "actions_added": [
     {"id": "save_new", "scope": "form-submit", "label": "Publicar", "icon": "save", "permission": "academic.announcements.create", "condition": "create-only", "event_id": "submit-form", "style": "filled", "order": 10}
   ],
@@ -360,7 +366,7 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 			Definition: json.RawMessage(listBasicV1Definition), IsActive: true,
 		},
 		{
-			ID: id(TemplateFormBasicID), Pattern: "form", Name: "form-basic-v1", Version: 1,
+			ID: id(TemplateFormBasicID), Pattern: "form", Name: TemplateFormBasicName, Version: 1,
 			Definition: json.RawMessage(formBasicV1Definition), IsActive: true,
 		},
 		{
