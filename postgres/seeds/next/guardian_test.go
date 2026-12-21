@@ -65,8 +65,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		"student content.assessments_student.read",
 		"student content.assessments_student.attempt",
 	}
-	if len(c.Grants) != len(wantFirst)+7+10 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+7+10)
+	if len(c.Grants) != len(wantFirst)+7+14 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+7+14)
 	}
 
 	var guardianGrants []entities.RoleGrant

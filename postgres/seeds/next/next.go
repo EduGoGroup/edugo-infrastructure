@@ -109,7 +109,12 @@ import (
 // 0.17.0 (2026-12-21, AR-04.7b): `announcement-form` declara
 // `write_mode: "queue"`. Validate exige `write_mode` en toda instancia de
 // `form-basic-v1`. Sin filas nuevas.
-const seedVersion = "0.17.0"
+// 0.18.0 (2026-12-21, HU-04.3): recurso `periods` (bajo `academic`, entre
+// `units` -4 y `announcements` 0), cuatro permisos `academic.periods.*` sin
+// `.delete`, grants 30..33 del directivo, `periods-list` y `period-form`
+// (`actions_removed`, `create_only`, `preselect`, acción `activate`) y atajo
+// `open-periods`. Validate respeta `actions_removed` y valida `preselect`/`errors`.
+const seedVersion = "0.18.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -218,10 +223,10 @@ func Validate(c Contract, w World) error {
 	for _, r := range c.Roles {
 		roleNames[r.ID] = r.Name
 	}
-	templates := map[uuid.UUID][]string{}
+	templates := map[uuid.UUID][]templateAction{}
 	templateNames := map[uuid.UUID]string{}
 	for _, t := range c.Templates {
-		actions, err := templateActionPermissions(t.Definition)
+		actions, err := templateDefaultActions(t.Definition)
 		if err != nil {
 			return fmt.Errorf("plantilla %q: %w", t.Name, err)
 		}
@@ -260,17 +265,35 @@ func Validate(c Contract, w World) error {
 		if !ok {
 			return fmt.Errorf("pantalla %q: su plantilla %s no está en el contrato", s.ScreenKey, s.TemplateID)
 		}
-		// slot.permission (ADR 0003): el permiso de cada acción, ya con
-		// `$resource$` expandido como lo hace la plataforma.
+		// slot.permission (ADR 0003): el permiso de cada acción heredada (salvo
+		// las quitadas en `actions_removed`) y añadida, con `$resource$` expandido.
 		resource := *s.RequiredPermission
 		if i := strings.LastIndex(resource, "."); i > 0 {
 			resource = resource[:i]
 		}
-		added, err := addedActionPermissions(s.ScreenKey, s.SlotData)
+		added, removed, err := slotActionSpec(s.ScreenKey, s.SlotData)
 		if err != nil {
 			return err
 		}
-		for _, action := range append(actions, added...) {
+		knownIDs := make(map[string]bool, len(actions))
+		for _, a := range actions {
+			knownIDs[a.ID] = true
+		}
+		removedSet := make(map[string]bool, len(removed))
+		for _, rem := range removed {
+			if rem == "" || !knownIDs[rem] {
+				return fmt.Errorf("pantalla %q: actions_removed quita %q, que no existe en su plantilla", s.ScreenKey, rem)
+			}
+			removedSet[rem] = true
+		}
+		effective := make([]string, 0, len(actions)+len(added))
+		for _, a := range actions {
+			if !removedSet[a.ID] {
+				effective = append(effective, a.Permission)
+			}
+		}
+		effective = append(effective, added...)
+		for _, action := range effective {
 			permission := strings.ReplaceAll(action, "$resource$", resource)
 			if !permissions[permission] {
 				return fmt.Errorf("pantalla %q: el permiso %q de una acción (slot.permission) no es un permiso del contrato", s.ScreenKey, permission)
@@ -356,27 +379,27 @@ func Validate(c Contract, w World) error {
 	return validateWardRecords(w)
 }
 
-// addedActionPermissions lee el permiso de cada acción de `actions_added` del
-// slot_data de una instancia: la plataforma las suma a las de la plantilla con
-// el permiso tal cual (sin `$resource$`), así que cada una lleva el suyo.
-func addedActionPermissions(screenKey string, raw json.RawMessage) ([]string, error) {
+// slotActionSpec lee `actions_added` (permisos explícitos sin `$resource$`) y
+// `actions_removed` (ids de `default_actions` que la instancia retira).
+func slotActionSpec(screenKey string, raw json.RawMessage) ([]string, []string, error) {
 	var slot struct {
 		ActionsAdded []struct {
 			ID         string `json:"id"`
 			Permission string `json:"permission"`
 		} `json:"actions_added"`
+		ActionsRemoved []string `json:"actions_removed"`
 	}
 	if err := json.Unmarshal(raw, &slot); err != nil {
-		return nil, fmt.Errorf("pantalla %q: slot_data no es un objeto JSON: %w", screenKey, err)
+		return nil, nil, fmt.Errorf("pantalla %q: slot_data no es un objeto JSON: %w", screenKey, err)
 	}
 	out := make([]string, 0, len(slot.ActionsAdded))
 	for _, a := range slot.ActionsAdded {
 		if a.Permission == "" {
-			return nil, fmt.Errorf("pantalla %q: la acción añadida %q no tiene permiso (slot.permission)", screenKey, a.ID)
+			return nil, nil, fmt.Errorf("pantalla %q: la acción añadida %q no tiene permiso (slot.permission)", screenKey, a.ID)
 		}
 		out = append(out, a.Permission)
 	}
-	return out, nil
+	return out, slot.ActionsRemoved, nil
 }
 
 // validateSlotDataForTemplate exige al slot_data de una pantalla su vía, las
@@ -515,23 +538,37 @@ func duplicateID(c Contract, w World) error {
 	return nil
 }
 
-// templateActionPermissions devuelve el permiso de cada default_action de una
-// plantilla, con el marcador `$resource$` sin expandir.
-func templateActionPermissions(definition json.RawMessage) ([]string, error) {
+type templateAction struct {
+	ID         string `json:"id"`
+	Permission string `json:"permission"`
+}
+
+// templateDefaultActions devuelve las acciones por defecto de una plantilla
+// con su id y permiso sin expandir.
+func templateDefaultActions(definition json.RawMessage) ([]templateAction, error) {
 	var parsed struct {
-		DefaultActions []struct {
-			ID         string `json:"id"`
-			Permission string `json:"permission"`
-		} `json:"default_actions"`
+		DefaultActions []templateAction `json:"default_actions"`
 	}
 	if err := json.Unmarshal(definition, &parsed); err != nil {
 		return nil, fmt.Errorf("definition no es un objeto JSON: %w", err)
 	}
-	out := make([]string, 0, len(parsed.DefaultActions))
 	for _, a := range parsed.DefaultActions {
 		if a.Permission == "" {
 			return nil, fmt.Errorf("la acción %q no declara permiso", a.ID)
 		}
+	}
+	return parsed.DefaultActions, nil
+}
+
+// templateActionPermissions devuelve el permiso de cada default_action de una
+// plantilla, con el marcador `$resource$` sin expandir.
+func templateActionPermissions(definition json.RawMessage) ([]string, error) {
+	actions, err := templateDefaultActions(definition)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(actions))
+	for _, a := range actions {
 		out = append(out, a.Permission)
 	}
 	return out, nil

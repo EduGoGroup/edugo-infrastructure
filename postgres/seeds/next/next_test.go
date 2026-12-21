@@ -36,6 +36,7 @@ func TestContractPermissionKeys(t *testing.T) {
 		"reports.stats.school",
 	}
 	want = append(want, schoolAdminUnitPermissionKeys...)
+	want = append(want, schoolAdminPeriodPermissionKeys...)
 	sort.Strings(want)
 	var got []string
 	for _, p := range BuildContract().Permissions {
@@ -118,6 +119,8 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenSchoolAdminDashboardKey:      "",
 		ScreenUnitsListKey:                 UnitsAPIBasePath,
 		ScreenUnitsFormKey:                 UnitsAPIBasePath,
+		ScreenPeriodsListKey:               PeriodsAPIBasePath,
+		ScreenPeriodFormKey:                PeriodsAPIBasePath,
 	}
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
@@ -141,6 +144,8 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenSchoolAdminDashboardKey:      PermReportsStatsSchool,
 		ScreenUnitsListKey:                 PermUnitsRead,
 		ScreenUnitsFormKey:                 PermUnitsRead,
+		ScreenPeriodsListKey:               PermPeriodsRead,
+		ScreenPeriodFormKey:                PermPeriodsRead,
 	}
 	rendering := map[string]string{
 		ScreenAssessmentTakeKey:       RenderingCombined,
