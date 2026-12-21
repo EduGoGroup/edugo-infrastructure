@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.55] - 2026-12-21
+
 HU-04.3 (MVP-04, fase 3), arreglo: `period-form` salió en 0.900.54 sin `always_send`, que el cliente exige (AR-02.6), y el formulario no abría. Sin DDL ni filas nuevas; `SchemaVersion` no cambia. `next.SeedVersion()` 0.18.0 → **0.18.1** (pide recrear `edugo_next`).
 
 ### Fixed
