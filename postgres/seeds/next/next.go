@@ -114,7 +114,9 @@ import (
 // `.delete`, grants 30..33 del directivo, `periods-list` y `period-form`
 // (`actions_removed`, `create_only`, `preselect`, acción `activate`) y atajo
 // `open-periods`. Validate respeta `actions_removed` y valida `preselect`/`errors`.
-const seedVersion = "0.18.0"
+// 0.18.1 (2026-12-21, HU-04.3): `period-form` declara `always_send: []`, que
+// el cliente exige; Validate lo exige en toda instancia de `form-basic-v1`.
+const seedVersion = "0.18.1"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

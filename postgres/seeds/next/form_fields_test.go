@@ -234,8 +234,8 @@ func TestValidateWriteMode(t *testing.T) {
 		raw      string
 		want     string
 	}{
-		{name: "form with queue", template: TemplateFormBasicName, raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"queue"}`},
-		{name: "form with direct", template: TemplateFormBasicName, raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"direct"}`},
+		{name: "form with queue", template: TemplateFormBasicName, raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"queue","always_send":[]}`},
+		{name: "form with direct", template: TemplateFormBasicName, raw: `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"direct","always_send":[]}`},
 		{
 			name:     "form without write_mode is rejected",
 			template: TemplateFormBasicName,
@@ -334,5 +334,38 @@ func TestSlotDataWithoutFieldsPasses(t *testing.T) {
 	raw := json.RawMessage(`{"rendering":"sdui","api_base_path":"/api/v1/x"}`)
 	if err := validateSlotDataForTemplate("p", "", raw); err != nil {
 		t.Fatalf("validateSlotDataForTemplate() = %v", err)
+	}
+}
+
+// TestValidateAlwaysSend fija que todo formulario declara `always_send`: el
+// cliente lo exige y no le pone valor por defecto (AR-02.6). Lo descubrió la
+// entrega 2 de la HU-04.3: `period-form` salió sin él en v0.900.54.
+func TestValidateAlwaysSend(t *testing.T) {
+	const head = `{"rendering":"sdui","api_base_path":"/api/v1/x","write_mode":"direct"`
+	cases := []struct {
+		name, template, raw, want string
+	}{
+		{name: "empty list passes", template: TemplateFormBasicName, raw: head + `,"always_send":[]}`},
+		{name: "list of keys passes", template: TemplateFormBasicName, raw: head + `,"always_send":["parent_unit_id"]}`},
+		{name: "missing is rejected", template: TemplateFormBasicName, raw: head + `}`,
+			want: `pantalla "p": un formulario (form-basic-v1) debe declarar always_send`},
+		{name: "not a list is rejected", template: TemplateFormBasicName, raw: head + `,"always_send":"x"}`,
+			want: `pantalla "p": always_send no es una lista de textos`},
+		{name: "blank key is rejected", template: TemplateFormBasicName, raw: head + `,"always_send":[" "]}`,
+			want: `pantalla "p": always_send lleva una clave vacía`},
+		{name: "list without always_send passes", template: "list-basic-v1", raw: `{"rendering":"sdui","api_base_path":"/api/v1/x"}`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateSlotDataForTemplate("p", tc.template, json.RawMessage(tc.raw))
+			switch {
+			case tc.want == "" && err != nil:
+				t.Fatalf("validateSlotDataForTemplate() = %v, want nil", err)
+			case tc.want != "" && err == nil:
+				t.Fatalf("validateSlotDataForTemplate() = nil, want %q", tc.want)
+			case tc.want != "" && !strings.Contains(err.Error(), tc.want):
+				t.Fatalf("validateSlotDataForTemplate() = %q, want it to contain %q", err, tc.want)
+			}
+		})
 	}
 }

@@ -69,6 +69,9 @@ func validateFormFields(screenKey, templateName string, slot map[string]json.Raw
 	if err := validateWriteMode(screenKey, templateName, slot); err != nil {
 		return err
 	}
+	if err := validateAlwaysSend(screenKey, templateName, slot); err != nil {
+		return err
+	}
 	fieldKeys := map[string]bool{}
 	if raw, ok := slot["fields"]; ok {
 		var fields []formField
@@ -120,6 +123,29 @@ func validateWriteMode(screenKey, templateName string, slot map[string]json.RawM
 	}
 	if mode != "queue" && mode != "direct" {
 		return fmt.Errorf("pantalla %q: write_mode %q no es válido (queue o direct)", screenKey, mode)
+	}
+	return nil
+}
+
+// validateAlwaysSend exige `always_send` (lista de textos no vacíos, puede ir
+// vacía) en todo formulario: el cliente lo pide y no le pone valor por defecto
+// (AR-02.6, R-091). Una clave que falta se añade al seed, nunca al cliente.
+func validateAlwaysSend(screenKey, templateName string, slot map[string]json.RawMessage) error {
+	raw, ok := slot["always_send"]
+	if !ok {
+		if templateName == TemplateFormBasicName {
+			return fmt.Errorf("pantalla %q: un formulario (%s) debe declarar always_send (puede ser [])", screenKey, templateName)
+		}
+		return nil
+	}
+	var keys []string
+	if err := json.Unmarshal(raw, &keys); err != nil || keys == nil {
+		return fmt.Errorf("pantalla %q: always_send no es una lista de textos", screenKey)
+	}
+	for _, k := range keys {
+		if strings.TrimSpace(k) == "" {
+			return fmt.Errorf("pantalla %q: always_send lleva una clave vacía", screenKey)
+		}
 	}
 	return nil
 }
