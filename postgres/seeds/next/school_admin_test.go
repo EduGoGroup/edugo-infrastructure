@@ -12,7 +12,7 @@ import (
 // TestSchoolAdminContractRoleAndGrants fija el rol `school_admin` de la AR-04.1:
 // «Administrador de Escuela», alcance `school`, landing `dashboard-schooladmin`,
 // al final de c.Roles para no mover los 19 grants existentes, y con exactamente
-// sus veintidós grants (ordinales 20 a 41), sin comodines ni permisos excluidos, y sin
+// sus veintitrés grants (ordinales 20 a 42), sin comodines ni permisos excluidos, y sin
 // que los cuatro roles previos ganen ningún permiso nuevo.
 func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 	c := BuildContract()
@@ -61,8 +61,8 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 		"guardian dashboard.view",
 		"guardian academic.my_wards_materials.download",
 	}
-	if len(c.Grants) != len(wantFirst)+22 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+22)
+	if len(c.Grants) != len(wantFirst)+23 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+23)
 	}
 
 	var adminGrants []entities.RoleGrant
@@ -109,6 +109,7 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 		{"5eed0004-0000-0000-0000-000000000039", PermSubjectOfferingsUpdate},
 		{"5eed0004-0000-0000-0000-000000000040", PermMembershipsRead},
 		{"5eed0004-0000-0000-0000-000000000041", PermMembershipsUpdate},
+		{"5eed0004-0000-0000-0000-000000000042", PermSubjectOfferingsEnroll},
 	}
 	if len(adminGrants) != len(wantAdminGrants) {
 		t.Fatalf("school_admin grants = %d, want %d", len(adminGrants), len(wantAdminGrants))

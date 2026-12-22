@@ -109,7 +109,8 @@ const subjectFormSlotData = `{
 // subjectOfferingsListSlotData declara la lista hija de sesiones de una materia
 // (HU-04.4): estrena `form` para abrir `subject-offering-form` desde la hija,
 // filtra por query `?subject_id={subject_id}` (propuesta 8), lleva el filtro
-// de unidad de la AR-04.6 y relabela `create` como «Nueva sesión» (menor 11).
+// de unidad de la AR-04.6 y relabela `create` como «Nueva sesión» (menor 11). La
+// acción de fila «Alumnos» abre `offering-roster-list` (HU-04.6).
 const subjectOfferingsListSlotData = `{
   "rendering": "sdui",
   "title": "Sesiones",
@@ -156,6 +157,19 @@ const subjectOfferingsListSlotData = `{
       "event_id": "create",
       "style": "icon",
       "order": 10
+    },
+    {
+      "id": "roster",
+      "scope": "row",
+      "label": "Alumnos",
+      "icon": "` + iconMemberships + `",
+      "permission": "` + PermMembershipsRead + `",
+      "condition": "always",
+      "event_id": "roster",
+      "style": "text",
+      "order": 20,
+      "opens": "` + ScreenOfferingRosterListKey + `",
+      "params": { "offering_id": "id", "academic_unit_id": "academic_unit_id" }
     }
   ]
 }`
