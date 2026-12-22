@@ -344,7 +344,7 @@ func assertSubjectOfferingsListScreen(t *testing.T, s entities.ScreenInstance) {
 		uf.OptionsSource["limit"] != float64(100) || uf.OptionsSource["total_key"] != "total" {
 		t.Errorf("subject-offerings-list unit_filter = %+v", uf)
 	}
-	if len(slot.ActionsAdded) != 1 || slot.ActionsAdded[0].ID != "create" ||
+	if len(slot.ActionsAdded) != 2 || slot.ActionsAdded[0].ID != "create" ||
 		slot.ActionsAdded[0].Scope != "header" || slot.ActionsAdded[0].Label != "Nueva sesión" ||
 		slot.ActionsAdded[0].Permission != PermSubjectOfferingsCreate {
 		t.Errorf("subject-offerings-list actions_added = %+v", slot.ActionsAdded)

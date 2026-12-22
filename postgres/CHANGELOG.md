@@ -6,6 +6,21 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-04.6 (MVP-04, fase 3): inscribir a un alumno desde su sesión, en la línea nueva (`seeds/next/`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.20.0 → **0.21.0**.
+
+> **Nota de despliegue:** la versión `0.21.0` pide **recrear la base** (`make -C migrator docker-recreate-next` /
+> `MigrateOptions{Force: true, SeedLine: "next"}`), porque `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza
+> filas ya sembradas. El cliente necesita la versión de la HU-04.6: una anterior no conoce `as_list`, `params_from` ni
+> `create_outcome`.
+
+### Added
+
+- `seeds/next/school_admin_enroll.go`: permiso `academic.subject_offerings.enroll` con su grant solo al directivo (ordinal 42); pantallas `offering-roster-list` (los alumnos de una sesión, sin paginar, con «Nuevo» por `.enroll`) y `offering-enroll-form` (solo alta, `write_mode: "direct"`, la sesión en la ruta, el alumno en un arreglo con `as_list`, la lista acotada a la unidad de la sesión con `params_from`, y `create_outcome` para leer el `200` con rechazos). Sin `resource_screens`: se llega por `opens` y `form`.
+
+### Changed
+
+- `subject-offerings-list`: acción de fila «Alumnos» (`roster`, permiso `academic.memberships.read`) que abre `offering-roster-list`.
+
 ## [0.900.57] - 2026-12-21
 
 HU-04.5 (MVP-04, fase 3): los miembros del directivo en la línea nueva (`seeds/next/`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.19.0 → **0.20.0**.
