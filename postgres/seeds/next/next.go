@@ -132,7 +132,13 @@ import (
 // pantallas `offering-roster-list` y `offering-enroll-form`.
 // 0.21.1 (2026-12-23, R-190): `subject-offering-form` declara
 // `SUBJECT_UNIT_MISMATCH` bajo «Unidad». Sin filas nuevas.
-const seedVersion = "0.21.1"
+// 0.22.0 (2026-12-23, R-190, el pulido): «Matemáticas» con tilde (deuda 377);
+// `my-materials-list` sin `file_count` (deuda 377); la fecha de un anuncio es la
+// de publicación en la lista y en la lectura, con `fallback_key` `created_at`
+// para el que no la trae (bug 0223); la fila de una sesión empieza por su
+// unidad, el alta de una unidad dice «Guardar» y un período sin activar,
+// «Inactivo» (deuda 387). Sin filas nuevas.
+const seedVersion = "0.22.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

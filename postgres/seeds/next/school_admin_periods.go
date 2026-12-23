@@ -45,7 +45,7 @@ const periodsListSlotData = `{
     { "key": "start_date", "label": "Inicio" },
     { "key": "end_date", "label": "Fin" },
     { "key": "academic_unit_name", "label": "Unidad" },
-    { "key": "is_active", "label": "Estado", "labels": { "true": "Activo", "false": "—" } }
+    { "key": "is_active", "label": "Estado", "labels": { "true": "Activo", "false": "Inactivo" } }
   ]
 }`
 

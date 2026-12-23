@@ -138,7 +138,7 @@ func BuildWorld() World {
 	}
 
 	w.Subjects = []entities.Subject{
-		{ID: id(SubjectMathID), SchoolID: sanIgnacio, Name: "Matematicas", Code: ptr("MAT-5A"), IsActive: true},
+		{ID: id(SubjectMathID), SchoolID: sanIgnacio, Name: "Matemáticas", Code: ptr("MAT-5A"), IsActive: true},
 	}
 
 	// Sin credencial: auth.users es la proyección local y el login lo hace
@@ -193,8 +193,8 @@ func BuildWorld() World {
 	w.Announcements = []entities.Announcement{
 		{
 			ID: id(AnnouncementMathTestID), SchoolID: sanIgnacio, AcademicUnitID: &fifthA, AuthorID: teacher,
-			Title: "Prueba de Matematicas - 5to A",
-			Body:  "La prueba de Matematicas del primer semestre se realizara el lunes 31 de marzo. Estudiar capitulos 1 al 4.",
+			Title: "Prueba de Matemáticas - 5to A",
+			Body:  "La prueba de Matemáticas del primer semestre se realizará el lunes 31 de marzo. Estudiar capítulos 1 al 4.",
 			Scope: "unit", TargetRoles: pq.StringArray{"student", "guardian"},
 			PublishedAt: ptr(utc(2026, time.March, 21, 14)),
 		},
