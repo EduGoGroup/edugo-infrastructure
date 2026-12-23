@@ -237,11 +237,11 @@ func TestSchoolAdminUnitsContract(t *testing.T) {
 			t.Errorf("units-form does not declare %q", code)
 		}
 	}
-	if len(formSlot.ActionsAdded) != 2 ||
-		formSlot.ActionsAdded[0].ID != "save_new" || formSlot.ActionsAdded[0].Label != "Crear" ||
-		formSlot.ActionsAdded[0].Permission != PermUnitsCreate ||
-		formSlot.ActionsAdded[1].ID != "delete" || formSlot.ActionsAdded[1].Label != "Retirar" ||
-		formSlot.ActionsAdded[1].Permission != PermUnitsDelete {
+	// El alta no lleva rótulo propio: dice «Guardar», el de la plantilla, como
+	// períodos, materias y sesiones (deuda 387).
+	if len(formSlot.ActionsAdded) != 1 ||
+		formSlot.ActionsAdded[0].ID != "delete" || formSlot.ActionsAdded[0].Label != "Retirar" ||
+		formSlot.ActionsAdded[0].Permission != PermUnitsDelete {
 		t.Errorf("units-form actions_added = %+v", formSlot.ActionsAdded)
 	}
 

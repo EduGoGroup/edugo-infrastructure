@@ -6,6 +6,24 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.60] - 2026-12-23
+
+Cambio suelto de pulido (R-190, P10 del informe del MVP-04), solo en la línea nueva (`seeds/next/`). Sin DDL, sin filas nuevas, sin tocar el seed de hoy ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.21.1 → **0.22.0**.
+
+> **Nota de despliegue:** la versión `0.22.0` pide **recrear la base** (`make -C migrator docker-recreate-next`), porque
+> `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza filas ya sembradas. La columna «Unidad» de las sesiones necesita
+> la versión de `edugo-api-academic` que devuelve `academic_unit_name`, y `fallback_key`, la del cliente que lo lee: con
+> versiones anteriores, la columna sale vacía y un anuncio sin fecha de publicación, sin fecha.
+
+### Changed
+
+- «Matemáticas», con tilde, en la materia y en el anuncio que la nombra (deuda 377).
+- `my-materials-list`: sin la columna `file_count`, que la fila pintaba como un número sin rótulo (deuda 377).
+- `announcements-list` y `announcement-detail`: la fecha de un anuncio es la de publicación en los dos, con `"fallback_key": "created_at"` para el que no la trae, que platform da por publicado (bug 0223).
+- `subject-offerings-list`: la fila empieza por su unidad (`academic_unit_name`) (deuda 387).
+- `units-form`: el alta deja de llevar rótulo propio y dice «Guardar», el de la plantilla, como períodos, materias y sesiones (deuda 387).
+- `periods-list`: un período sin activar dice «Inactivo», no «—» (deuda 387).
+
 ## [0.900.59] - 2026-12-23
 
 Cambio suelto (R-190, P2 del informe del MVP-04), solo en la línea nueva (`seeds/next/`). Sin DDL, sin tocar el seed de hoy ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.21.0 → **0.21.1**.

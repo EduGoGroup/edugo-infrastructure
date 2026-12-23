@@ -135,7 +135,7 @@ const announcementsListSlotData = `{
   "filter_processing_label": "No fijados",
   "columns": [
     { "key": "title", "label": "Título" },
-    { "key": "created_at", "label": "Fecha" }
+    { "key": "published_at", "label": "Fecha", "fallback_key": "created_at" }
   ],
   "api_prefix": "platform",
   "api_base_path": "/api/v1/announcements",
@@ -222,8 +222,7 @@ const myMaterialsListSlotData = `{
   "page_title": "Mis materiales",
   "columns": [
     { "key": "title", "label": "Título" },
-    { "key": "subject_name", "label": "Materia" },
-    { "key": "file_count", "label": "Archivos" }
+    { "key": "subject_name", "label": "Materia" }
   ],
   "empty_state_title": "Sin materiales",
   "empty_state_description": "Todavía no tienes materiales asignados.",

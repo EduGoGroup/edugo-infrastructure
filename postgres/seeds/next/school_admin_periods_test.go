@@ -201,7 +201,7 @@ func assertPeriodsListScreen(t *testing.T, s entities.ScreenInstance) {
 	if len(slot.Columns[1].Labels) != 4 || slot.Columns[1].Labels["quarter"] != "Cuatrimestre" {
 		t.Errorf("periods-list type labels = %v", slot.Columns[1].Labels)
 	}
-	if slot.Columns[6].Labels["true"] != "Activo" || slot.Columns[6].Labels["false"] != "—" {
+	if slot.Columns[6].Labels["true"] != "Activo" || slot.Columns[6].Labels["false"] != "Inactivo" {
 		t.Errorf("periods-list is_active labels = %v", slot.Columns[6].Labels)
 	}
 }

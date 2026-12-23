@@ -79,7 +79,6 @@ const unitsFormSlotData = `{
     { "code": "UNIT_HAS_ACTIVE_MEMBERSHIPS", "message": "Tiene personas dentro: muévelas o dales de baja antes" }
   ],
   "actions_added": [
-    { "id": "save_new", "scope": "form-submit", "label": "Crear", "permission": "` + PermUnitsCreate + `", "condition": "create-only", "event_id": "submit-form", "style": "filled", "order": 10 },
     { "id": "delete", "scope": "form-submit", "label": "Retirar", "permission": "` + PermUnitsDelete + `", "condition": "edit-only", "event_id": "delete", "style": "destructive", "order": 20 }
   ]
 }`
