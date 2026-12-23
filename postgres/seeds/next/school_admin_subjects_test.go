@@ -416,14 +416,16 @@ func assertSubjectOfferingFormScreen(t *testing.T, s entities.ScreenInstance) {
 		t.Errorf("subject-offering-form texts = %v", slot.Texts)
 	}
 	wantErrors := map[string]string{
+		"SUBJECT_UNIT_MISMATCH":           "academic_unit_id",
 		"PERIOD_UNIT_MISMATCH":            "period_id",
 		"SUBJECT_OFFERING_ALREADY_EXISTS": "section_label",
 		"ACADEMIC_UNIT_REQUIRED":          "academic_unit_id",
 		"UNIT_NOT_FOUND":                  "academic_unit_id",
 		"SUBJECT_OFFERING_INVALID_INPUT":  "",
 	}
-	// Los textos que la ficha escribe literales (§2).
+	// Los textos que la ficha escribe literales (§2) y el de la R-190.
 	wantMessages := map[string]string{
+		"SUBJECT_UNIT_MISMATCH":           "Esta materia no se da en esa unidad: solo en la suya y en las que cuelgan de ella",
 		"PERIOD_UNIT_MISMATCH":            "Ese período no es de esta unidad ni de una superior",
 		"SUBJECT_OFFERING_ALREADY_EXISTS": "Ya hay una sesión de esta materia con esa unidad, período y sección",
 		"SUBJECT_OFFERING_INVALID_INPUT":  "La materia, el período o el docente no son de esta escuela",

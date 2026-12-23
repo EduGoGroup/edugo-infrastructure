@@ -213,6 +213,7 @@ const subjectOfferingFormSlotData = `{
     "not_found": "La sesión ya no existe"
   },
   "errors": [
+    { "code": "SUBJECT_UNIT_MISMATCH", "field": "academic_unit_id", "message": "Esta materia no se da en esa unidad: solo en la suya y en las que cuelgan de ella" },
     { "code": "PERIOD_UNIT_MISMATCH", "field": "period_id", "message": "Ese período no es de esta unidad ni de una superior" },
     { "code": "SUBJECT_OFFERING_ALREADY_EXISTS", "field": "section_label", "message": "Ya hay una sesión de esta materia con esa unidad, período y sección" },
     { "code": "ACADEMIC_UNIT_REQUIRED", "field": "academic_unit_id", "message": "Elige la unidad de la sesión" },
