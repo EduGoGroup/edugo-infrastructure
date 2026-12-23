@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.60] - 2026-12-23
+
 Cambio suelto de pulido (R-190, P10 del informe del MVP-04), solo en la línea nueva (`seeds/next/`). Sin DDL, sin filas nuevas, sin tocar el seed de hoy ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.21.1 → **0.22.0**.
 
 > **Nota de despliegue:** la versión `0.22.0` pide **recrear la base** (`make -C migrator docker-recreate-next`), porque
