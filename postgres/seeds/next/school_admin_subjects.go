@@ -126,6 +126,7 @@ const subjectOfferingsListSlotData = `{
   "empty_state_description": "Todavía no hay sesiones registradas para esta materia.",
   "actions_removed": ["delete"],
   "columns": [
+    { "key": "academic_unit_name", "label": "Unidad" },
     { "key": "section_label", "label": "Sección" },
     { "key": "period_name", "label": "Período" },
     { "key": "teacher_name", "label": "Docente" }

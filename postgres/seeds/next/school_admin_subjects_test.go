@@ -329,7 +329,7 @@ func assertSubjectOfferingsListScreen(t *testing.T, s entities.ScreenInstance) {
 		!slices.Equal(slot.ActionsRemoved, []string{"delete"}) {
 		t.Errorf("subject-offerings-list slot = %+v", slot)
 	}
-	wantCols := []string{"section_label", "period_name", "teacher_name"}
+	wantCols := []string{"academic_unit_name", "section_label", "period_name", "teacher_name"}
 	if len(slot.Columns) != len(wantCols) {
 		t.Fatalf("subject-offerings-list columns = %+v", slot.Columns)
 	}

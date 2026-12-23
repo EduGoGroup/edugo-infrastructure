@@ -141,7 +141,7 @@ const announcementDetailSlotData = `{
   "title_key": "title",
   "sections": [
     { "key": "body", "label": "Mensaje" },
-    { "key": "published_at", "label": "Publicado" },
+    { "key": "published_at", "label": "Publicado", "fallback_key": "created_at" },
     { "key": "expires_at", "label": "Vigente hasta" }
   ]
 }`
