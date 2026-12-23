@@ -130,7 +130,9 @@ import (
 // 0.21.0 (2026-12-21, HU-04.6): permiso `academic.subject_offerings.enroll` y
 // grant 42 del directivo, acción «Alumnos» en `subject-offerings-list` y las
 // pantallas `offering-roster-list` y `offering-enroll-form`.
-const seedVersion = "0.21.0"
+// 0.21.1 (2026-12-23, R-190): `subject-offering-form` declara
+// `SUBJECT_UNIT_MISMATCH` bajo «Unidad». Sin filas nuevas.
+const seedVersion = "0.21.1"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

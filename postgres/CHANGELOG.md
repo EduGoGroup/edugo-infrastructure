@@ -6,6 +6,17 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.59] - 2026-12-23
+
+Cambio suelto (R-190, P2 del informe del MVP-04), solo en la línea nueva (`seeds/next/`). Sin DDL, sin tocar el seed de hoy ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.21.0 → **0.21.1**.
+
+> **Nota de despliegue:** la versión `0.21.1` pide **recrear la base** (`make -C migrator docker-recreate-next`), porque
+> `next.Apply` usa `ON CONFLICT DO NOTHING` y no actualiza filas ya sembradas.
+
+### Changed
+
+- `subject-offering-form` declara `SUBJECT_UNIT_MISMATCH` en sus `errors`, bajo «Unidad», con su texto: antes salía el código crudo.
+
 ## [0.900.58] - 2026-12-21
 
 HU-04.6 (MVP-04, fase 3): inscribir a un alumno desde su sesión, en la línea nueva (`seeds/next/`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.20.0 → **0.21.0**.
