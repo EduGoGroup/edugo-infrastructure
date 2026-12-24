@@ -6,7 +6,7 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
-AR-05.10 (MVP-05, fase 2): las 26 claves foráneas que las entidades declaraban y la base no tenía. `SchemaVersion` 3.116.0 → **3.117.0**; `ComputeFilesHash()` cambia. Sin tablas, columnas, índices ni `CHECK`, y sin tocar ningún seed.
+AR-05.10 (MVP-05, fase 2): las 26 claves foráneas que las entidades declaraban y la base no tenía. `SchemaVersion` 3.116.0 → **3.117.0**; `ComputeFilesHash()` cambia. Sin tablas, columnas, índices ni `CHECK`, y sin tocar los datos de ningún seed.
 
 > **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`). No se aplica sobre una base con
 > datos. Con las claves, borrar una membresía, una materia o un período con notas o asistencias lo rechaza la base (`23503`).
