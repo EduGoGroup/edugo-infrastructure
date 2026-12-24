@@ -1227,7 +1227,9 @@ import (
 //     que las entidades declaraban y la base no tenía, en post_gorm.sql →
 //     ComputeFilesHash() cambia. Las cinco de academic.grades y
 //     academic.attendance hacia su membresía, su materia y su período son
-//     RESTRICT, no CASCADE (R-198), y la etiqueta de la entidad lo dice. Sin
+//     RESTRICT, no CASCADE (R-198), y la etiqueta de la entidad lo dice.
+//     Además, una que ya existía, memberships_invitation_type_fkey, pasa de
+//     CASCADE a RESTRICT: un tipo de invitación en uso no se borra (R-199). Sin
 //     tablas, columnas, índices ni CHECK. Llega al recrear la base: no se
 //     aplica sobre una que ya tiene datos.
 const SchemaVersion = "3.117.0"

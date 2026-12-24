@@ -19,6 +19,7 @@ AR-05.10 (MVP-05, fase 2): las 26 claves foráneas que las entidades declaraban 
 ### Changed
 
 - `entities/grade.go` y `entities/attendance.go`: `OnDelete:RESTRICT` en las cinco claves hacia la membresía, la materia y el período (antes declaraban `CASCADE`).
+- `memberships_invitation_type_fkey`, que ya existía, pasa de `CASCADE` a `RESTRICT`: un tipo de invitación con miembros no se borra (R-199). Las de `school_invitations`, `school_join_requests` y `school_invitation_roles` siguen en `CASCADE`.
 
 ## [0.900.61] - 2026-12-24
 

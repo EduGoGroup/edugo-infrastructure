@@ -117,14 +117,15 @@ END $$;
 -- tablas de membresía/invitación. El CHECK inline de rol se eliminó de las
 -- entities; la validez del tipo la garantiza ahora esta FK por id, same-schema
 -- (academic -> academic). GORM no materializa la FK porque invitation_type_id es
--- una columna plana sin campo de relación. CASCADE: borrar un tipo de invitación
--- limpia las filas que lo referencian. Idempotente.
+-- una columna plana sin campo de relación. La de memberships es RESTRICT: un tipo
+-- con miembros no se borra (R-199). Las de school_invitations, school_join_requests
+-- y school_invitation_roles son CASCADE: se van con el tipo. Idempotente.
 -- ============================================================
 
 DO $$ BEGIN
     ALTER TABLE academic.memberships
         ADD CONSTRAINT memberships_invitation_type_fkey
-            FOREIGN KEY (invitation_type_id) REFERENCES academic.invitation_types(id) ON DELETE CASCADE;
+            FOREIGN KEY (invitation_type_id) REFERENCES academic.invitation_types(id) ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 

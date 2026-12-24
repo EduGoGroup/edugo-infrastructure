@@ -19,7 +19,8 @@ import (
 )
 
 // GORM no crea la clave desde la etiqueta `constraint:` si la entidad no declara el campo de relación:
-// cada una se escribe a mano en post_gorm.sql, y olvidarla no da ningún error. Estas pruebas lo dan.
+// cada una se escribe a mano en post_gorm.sql, y olvidarla no da ningún error. Estas pruebas lo dan para las
+// que se llaman `_fkey`. Las declaradas con el prefijo `fk_` no se miran: casi ninguna existe aún en la base.
 
 // foreignKey es una clave foránea vista desde la etiqueta de la entidad o desde pg_constraint.
 type foreignKey struct{ Name, Table, Column, Target, OnDelete string }
@@ -180,30 +181,36 @@ func TestHistoryBlocksDelete(t *testing.T) {
 	}
 	school := insert(`INSERT INTO academic.schools (name, code, subscription_tier, created_at, updated_at) VALUES ('Escuela', 'FK', 'free', now(), now())`)
 	unit := insert(`INSERT INTO academic.academic_units (school_id, name, code, type, created_at, updated_at) VALUES ($1, 'Unidad', 'FK', 'grade', now(), now())`, school)
-	kind := insert(`INSERT INTO academic.invitation_types (key, label, created_at, updated_at) VALUES ('student', 'Estudiante', now(), now())`)
 	for _, tc := range []struct{ constraint, parent, history string }{
 		{"grades_membership_fkey", "memberships", "grades"},
 		{"grades_subject_fkey", "subjects", "grades"},
 		{"grades_period_fkey", "academic_periods", "grades"},
 		{"attendance_membership_fkey", "memberships", "attendance"},
 		{"attendance_subject_fkey", "subjects", "attendance"},
+		{"memberships_invitation_type_fkey", "invitation_types", "memberships"}, // un tipo en uso no se borra (R-199)
 	} {
 		t.Run(tc.constraint, func(t *testing.T) {
 			user := insert(`INSERT INTO auth.users (email, first_name, last_name, created_at, updated_at) VALUES ($1, 'Ana', 'Paz', now(), now())`, tc.constraint+"@edugo.test")
+			kind := insert(`INSERT INTO academic.invitation_types (key, label, created_at, updated_at) VALUES ($1, 'Estudiante', now(), now())`, tc.constraint)
 			parents := map[string]string{
+				"invitation_types": kind,
 				"memberships":      insert(`INSERT INTO academic.memberships (user_id, school_id, academic_unit_id, invitation_type_id, enrolled_at, created_at, updated_at) VALUES ($1, $2, $3, $4, now(), now(), now())`, user, school, unit, kind),
 				"subjects":         insert(`INSERT INTO academic.subjects (school_id, name, created_at, updated_at) VALUES ($1, $2, now(), now())`, school, tc.constraint),
 				"academic_periods": insert(`INSERT INTO academic.academic_periods (school_id, academic_unit_id, name, type, start_date, end_date, academic_year, created_at, updated_at) VALUES ($1, $2, 'P1', 'semester', now(), now(), 2026, now(), now())`, school, unit),
 			}
-			var history string
-			if tc.history == "grades" {
+			history := parents["memberships"]
+			switch tc.history {
+			case "grades":
 				history = insert(`INSERT INTO academic.grades (membership_id, subject_id, period_id, created_at, updated_at) VALUES ($1, $2, $3, now(), now())`, parents["memberships"], parents["subjects"], parents["academic_periods"])
-			} else {
+			case "attendance":
 				history = insert(`INSERT INTO academic.attendance (membership_id, subject_id, date, status, recorded_by, created_at) VALUES ($1, $2, now(), 'present', $3, now())`, parents["memberships"], parents["subjects"], user)
 			}
 			_, err := db.Exec(`DELETE FROM academic.`+tc.parent+` WHERE id = $1`, parents[tc.parent])
 			if err == nil || !strings.Contains(err.Error(), `violates foreign key constraint "`+tc.constraint+`"`) {
 				t.Errorf("borrar en %s = %v, se esperaba el rechazo de %s", tc.parent, err, tc.constraint)
+			}
+			if rule := databaseForeignKeys(t, db)[tc.constraint].OnDelete; rule != "RESTRICT" {
+				t.Errorf("%s: su regla de borrado es %q, se esperaba RESTRICT", tc.constraint, rule)
 			}
 			var rows int
 			if err := db.QueryRow(`SELECT count(*) FROM academic.`+tc.history+` WHERE id = $1`, history).Scan(&rows); err != nil || rows != 1 {
