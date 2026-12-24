@@ -12,7 +12,7 @@ import (
 // TestSchoolAdminContractRoleAndGrants fija el rol `school_admin` de la AR-04.1:
 // «Administrador de Escuela», alcance `school`, landing `dashboard-schooladmin`,
 // al final de c.Roles para no mover los 19 grants existentes, y con exactamente
-// sus veintitrés grants (ordinales 20 a 42), sin comodines ni permisos excluidos, y sin
+// sus treinta y dos grants (ordinales 20 a 51), sin comodines ni permisos excluidos, y sin
 // que los cuatro roles previos ganen ningún permiso nuevo.
 func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 	c := BuildContract()
@@ -61,8 +61,8 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 		"guardian dashboard.view",
 		"guardian academic.my_wards_materials.download",
 	}
-	if len(c.Grants) != len(wantFirst)+23 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+23)
+	if len(c.Grants) != len(wantFirst)+32 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+32)
 	}
 
 	var adminGrants []entities.RoleGrant
@@ -110,6 +110,15 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 		{"5eed0004-0000-0000-0000-000000000040", PermMembershipsRead},
 		{"5eed0004-0000-0000-0000-000000000041", PermMembershipsUpdate},
 		{"5eed0004-0000-0000-0000-000000000042", PermSubjectOfferingsEnroll},
+		{"5eed0004-0000-0000-0000-000000000043", PermInvitationsCreate},
+		{"5eed0004-0000-0000-0000-000000000044", PermInvitationsRead},
+		{"5eed0004-0000-0000-0000-000000000045", PermInvitationsRevoke},
+		{"5eed0004-0000-0000-0000-000000000046", PermJoinRequestsRead},
+		{"5eed0004-0000-0000-0000-000000000047", PermJoinRequestsReject},
+		{"5eed0004-0000-0000-0000-000000000048", PermApproveSchoolTeacher},
+		{"5eed0004-0000-0000-0000-000000000049", PermApproveSchoolStudent},
+		{"5eed0004-0000-0000-0000-000000000050", PermApproveUnitTeacher},
+		{"5eed0004-0000-0000-0000-000000000051", PermApproveUnitStudent},
 	}
 	if len(adminGrants) != len(wantAdminGrants) {
 		t.Fatalf("school_admin grants = %d, want %d", len(adminGrants), len(wantAdminGrants))

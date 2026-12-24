@@ -34,6 +34,8 @@ const (
 	ResourceSubjectsID           = "5eed0002-0000-0000-0000-000000000016"
 	ResourceSubjectOfferingsID   = "5eed0002-0000-0000-0000-000000000017"
 	ResourceMembershipsID        = "5eed0002-0000-0000-0000-000000000018"
+	ResourceInvitationsID        = "5eed0002-0000-0000-0000-000000000019"
+	ResourceJoinRequestsID       = "5eed0002-0000-0000-0000-000000000020"
 
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
@@ -72,6 +74,15 @@ const (
 	PermMembershipsReadID           = "5eed0003-0000-0000-0000-000000000034"
 	PermMembershipsUpdateID         = "5eed0003-0000-0000-0000-000000000035"
 	PermSubjectOfferingsEnrollID    = "5eed0003-0000-0000-0000-000000000036"
+	PermInvitationsCreateID         = "5eed0003-0000-0000-0000-000000000037"
+	PermInvitationsReadID           = "5eed0003-0000-0000-0000-000000000038"
+	PermInvitationsRevokeID         = "5eed0003-0000-0000-0000-000000000039"
+	PermJoinRequestsReadID          = "5eed0003-0000-0000-0000-000000000040"
+	PermJoinRequestsRejectID        = "5eed0003-0000-0000-0000-000000000041"
+	PermApproveSchoolTeacherID      = "5eed0003-0000-0000-0000-000000000042"
+	PermApproveSchoolStudentID      = "5eed0003-0000-0000-0000-000000000043"
+	PermApproveUnitTeacherID        = "5eed0003-0000-0000-0000-000000000044"
+	PermApproveUnitStudentID        = "5eed0003-0000-0000-0000-000000000045"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -150,13 +161,18 @@ const (
 	ResourceScreenMembershipsListID           = "5eed0007-0000-0000-0000-000000000027"
 	ResourceScreenMembershipsFormID           = "5eed0007-0000-0000-0000-000000000028"
 
-	InvitationTypeTeacherID = "5eed0008-0000-0000-0000-000000000001"
-	InvitationTypeStudentID = "5eed0008-0000-0000-0000-000000000002"
-	InvitationTypeAdminID   = "5eed0008-0000-0000-0000-000000000003"
+	InvitationTypeTeacherID  = "5eed0008-0000-0000-0000-000000000001"
+	InvitationTypeStudentID  = "5eed0008-0000-0000-0000-000000000002"
+	InvitationTypeAdminID    = "5eed0008-0000-0000-0000-000000000003"
+	InvitationTypeGuardianID = "5eed0008-0000-0000-0000-000000000004"
 )
 
-// Dominio de los ids derivados (los de iam.role_grants).
-const domRoleGrant = 0x0004
+// Dominios de los ids derivados: los de iam.role_grants y los de
+// academic.school_invitation_roles.
+const (
+	domRoleGrant      = 0x0004
+	domInvitationRole = 0x0009
+)
 
 // Ids de las cuentas: son el `sub` de identity-core. El canje busca al
 // usuario por ese id (FindByID(identity.Subject)), así que sembrar otro deja la
@@ -172,6 +188,11 @@ const (
 	GuardianMendozaUserID = "00000000-0000-0000-0000-000000000011"
 	GuardianCastroUserID  = "00000000-0000-0000-0000-000000000012"
 
+	// Las tres cuentas sin escuela (AR-05.1): quien pide entrar con un código.
+	ApplicantTeacherUserID  = "00000000-0000-0000-0000-000000000022"
+	ApplicantStudentUserID  = "00000000-0000-0000-0000-000000000023"
+	ApplicantGuardianUserID = "00000000-0000-0000-0000-000000000024"
+
 	SuperEmail           = "super@edugo.test"
 	SchoolAdminEmail     = "admin.sanignacio@edugo.test"
 	TeacherEmail         = "prof.martinez@edugo.test"
@@ -181,6 +202,10 @@ const (
 	StudentDiegoEmail    = "est.diego@edugo.test"
 	GuardianMendozaEmail = "tutor.mendoza@edugo.test"
 	GuardianCastroEmail  = "tutor.castro@edugo.test"
+
+	ApplicantTeacherEmail  = "prof.ibarra@edugo.test"
+	ApplicantStudentEmail  = "est.lucas@edugo.test"
+	ApplicantGuardianEmail = "tutor.silva@edugo.test"
 )
 
 // Ids del mundo: los de playground_v2/base, a propósito. Los fixtures del

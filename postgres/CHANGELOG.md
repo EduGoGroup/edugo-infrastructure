@@ -6,6 +6,20 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.61] - 2026-12-24
+
+AR-05.1 (MVP-05, fase 2): las admisiones en la línea nueva (`seeds/next/`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.22.0 → **0.23.0**.
+
+> **Nota de despliegue:** la versión `0.23.0` pide **recrear la base** (`make -C migrator docker-recreate-next`), y después
+> `scripts/identity/local-core/local-core.sh accounts` en el raíz, que copia las tres cuentas nuevas al identity-core local.
+
+### Added
+
+- `seeds/next/school_admin_admissions.go`: recursos `invitations` («Invitaciones») y `join_requests` («Solicitudes»), bajo `academic`, sin pantalla todavía (platform los poda del menú); nueve permisos con su grant solo al directivo (ordinales 43 a 51): `academic.invitations.create`, `.read` y `.revoke`, `academic.join_requests.read` y `.reject`, y los sellos `academic.join_request_approvals.{school,unit}.{teacher,student}`.
+- Tipo de invitación `guardian` («Representante», con unidad obligatoria).
+- Ocho equivalencias en `academic.school_invitation_roles`: `teacher`, `student`, `guardian` y `admin`, en las dos escuelas. `Validate` exige que cada una resuelva su escuela, su tipo y su rol, y que no se repitan.
+- Tres cuentas sin escuela: `prof.ibarra@edugo.test`, `est.lucas@edugo.test` y `tutor.silva@edugo.test`, solo en `auth.users`.
+
 ## [0.900.60] - 2026-12-23
 
 Cambio suelto de pulido (R-190, P10 del informe del MVP-04), solo en la línea nueva (`seeds/next/`). Sin DDL, sin filas nuevas, sin tocar el seed de hoy ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.21.1 → **0.22.0**.

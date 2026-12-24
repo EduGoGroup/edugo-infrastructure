@@ -22,6 +22,7 @@ type World struct {
 	Memberships       []entities.Membership
 	UserRoles         []entities.UserRole
 	GuardianRelations []entities.GuardianRelation
+	InvitationRoles   []entities.SchoolInvitationRole
 	Offerings         []entities.SubjectOffering
 	Enrollments       []entities.SubjectOfferingEnrollment
 	Announcements     []entities.Announcement
@@ -242,6 +243,7 @@ func BuildWorld() World {
 	buildGuardianWorld(&w)
 	buildWardRecords(&w)
 	buildSchoolAdminWorld(&w)
+	buildAdmissionsWorld(&w)
 	return w
 }
 
@@ -277,6 +279,9 @@ func (w World) worldIDs() map[string][]uuid.UUID {
 	for _, r := range w.GuardianRelations {
 		out["guardian_relation"] = append(out["guardian_relation"], r.ID)
 	}
+	for _, r := range w.InvitationRoles {
+		out["invitation_role"] = append(out["invitation_role"], r.ID)
+	}
 	for _, r := range w.Offerings {
 		out["offering"] = append(out["offering"], r.ID)
 	}
@@ -309,6 +314,7 @@ func writeWorld(tx *gorm.DB, w World) error {
 		fn   func() error
 	}{
 		{"escuelas", func() error { return insert(tx, w.Schools) }},
+		{"equivalencias de invitación", func() error { return insert(tx, w.InvitationRoles) }},
 		{"unidades", func() error { return insert(tx, w.Units) }},
 		{"períodos", func() error { return insert(tx, w.Periods) }},
 		{"materias", func() error { return insert(tx, w.Subjects) }},
