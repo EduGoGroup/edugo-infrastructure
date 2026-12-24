@@ -21,6 +21,10 @@ AR-05.10 (MVP-05, fase 2): las 26 claves foráneas que las entidades declaraban 
 - `entities/grade.go` y `entities/attendance.go`: `OnDelete:RESTRICT` en las cinco claves hacia la membresía, la materia y el período (antes declaraban `CASCADE`).
 - `memberships_invitation_type_fkey`, que ya existía, pasa de `CASCADE` a `RESTRICT`: un tipo de invitación con miembros no se borra (R-199). Las de `school_invitations`, `school_join_requests` y `school_invitation_roles` siguen en `CASCADE`.
 
+### Removed
+
+- `seeds/playground_v2/playground_v2_integration_test.go` (`TestApplyOnTop_Scenarios`): solo vigilaba la línea de seed de hoy (R-200). Los datos de esa línea no se tocan. **`n0n1_escuelas` no se siembra sobre el esquema 3.117.0**: sus tres períodos apuntan a una unidad que no existe y `academic_periods_unit_fkey` los rechaza.
+
 ## [0.900.61] - 2026-12-24
 
 AR-05.1 (MVP-05, fase 2): las admisiones en la línea nueva (`seeds/next/`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.22.0 → **0.23.0**.
