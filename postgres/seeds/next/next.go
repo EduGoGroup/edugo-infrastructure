@@ -138,7 +138,10 @@ import (
 // para el que no la trae (bug 0223); la fila de una sesión empieza por su
 // unidad, el alta de una unidad dice «Guardar» y un período sin activar,
 // «Inactivo» (deuda 387). Sin filas nuevas.
-const seedVersion = "0.22.0"
+// 0.23.0 (2026-12-24, AR-05.1): las admisiones (school_admin_admissions.go):
+// recursos `invitations` y `join_requests`, nueve permisos y grants 43 a 51 del
+// directivo, tipo `guardian`, ocho equivalencias y tres cuentas sin escuela.
+const seedVersion = "0.23.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -393,6 +396,9 @@ func Validate(c Contract, w World) error {
 		}
 	}
 	if err := duplicateID(c, w); err != nil {
+		return err
+	}
+	if err := validateInvitationRoles(c, w); err != nil {
 		return err
 	}
 	if err := validateGuardians(w); err != nil {

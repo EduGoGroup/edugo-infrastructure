@@ -64,6 +64,7 @@ Una base lleva **una línea o la otra**, nunca las dos:
 | `guardian.go` | El representante (AR-03.1): sus cuentas, los acudidos, sus membresías y `user_roles`, los vínculos de `guardian_relations` y `validateGuardians` |
 | `school_admin.go` | El directivo (AR-04.1): rol `school_admin`, recursos `reports` y `context`, tipo de invitación `admin`, panel `dashboard-schooladmin` y la cuenta `admin.sanignacio@edugo.test`; desde la HU-04.1b, la directora de dos escuelas `directora.rojas@edugo.test` |
 | `school_admin_units.go` | Las unidades del directivo (HU-04.2): recurso `units` (bajo `academic`, delante de `announcements`), cuatro permisos `academic.units.*`, pantallas `units-list` y `units-form` (escritura directa, `clearable: false`, 6 códigos en `errors`) y sus `resource_screens` |
+| `school_admin_admissions.go` | Las admisiones (AR-05.1): recursos `invitations` y `join_requests` (sin pantalla todavía), nueve permisos del directivo, tipo de invitación `guardian`, las ocho equivalencias de tipo a rol (`school_invitation_roles`), las tres cuentas sin escuela y `validateInvitationRoles` |
 
 **Cómo crece**: cada fila entra con la ficha (HU o arranque) que la usa. Nada «por si acaso»: un rol, un
 permiso o una pantalla que ninguna ruta de la tabla de la ficha use no se copia. Al añadir filas:
