@@ -29,8 +29,8 @@ END $$;
 
 -- academic.school_invitations / academic.school_join_requests (onboarding, plan 005)
 -- GORM no materializa FKs desde el tag `constraint:` cuando la entity no
--- declara un campo de relación (mismo caso que academic.guardian_relations,
--- que termina sin FKs). Por eso se declaran aquí explícitamente, espejando
+-- declara un campo de relación (mismo caso que academic.guardian_relations).
+-- Por eso se declaran aquí explícitamente, espejando
 -- los nombres de constraint anotados en las entities. Idempotente.
 
 -- school_invitations → schools / academic_units / users (created_by)
@@ -117,14 +117,15 @@ END $$;
 -- tablas de membresía/invitación. El CHECK inline de rol se eliminó de las
 -- entities; la validez del tipo la garantiza ahora esta FK por id, same-schema
 -- (academic -> academic). GORM no materializa la FK porque invitation_type_id es
--- una columna plana sin campo de relación. CASCADE: borrar un tipo de invitación
--- limpia las filas que lo referencian. Idempotente.
+-- una columna plana sin campo de relación. La de memberships es RESTRICT: un tipo
+-- con miembros no se borra (R-199). Las de school_invitations, school_join_requests
+-- y school_invitation_roles son CASCADE: se van con el tipo. Idempotente.
 -- ============================================================
 
 DO $$ BEGIN
     ALTER TABLE academic.memberships
         ADD CONSTRAINT memberships_invitation_type_fkey
-            FOREIGN KEY (invitation_type_id) REFERENCES academic.invitation_types(id) ON DELETE CASCADE;
+            FOREIGN KEY (invitation_type_id) REFERENCES academic.invitation_types(id) ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
@@ -702,6 +703,188 @@ DO $$ BEGIN
     ALTER TABLE assessment.user_question_stat
         ADD CONSTRAINT user_question_stat_question_fkey
             FOREIGN KEY (question_id) REFERENCES assessment.question(id) ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- Las 26 claves que las entidades declaraban y la base no tenía (AR-05.10, R-197). GORM no las crea desde la
+-- etiqueta `constraint:` sin campo de relación. TestDeclaredForeignKeysExist avisa si vuelve a faltar una.
+
+-- academic.academic_units: sus unidades se van con la escuela; al borrar la superior, la hija queda suelta.
+DO $$ BEGIN
+    ALTER TABLE academic.academic_units
+        ADD CONSTRAINT academic_units_school_fkey
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.academic_units
+        ADD CONSTRAINT academic_units_parent_fkey
+            FOREIGN KEY (parent_unit_id) REFERENCES academic.academic_units(id) ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- academic.memberships: la membresía no existe sin su usuario, su escuela ni su unidad.
+DO $$ BEGIN
+    ALTER TABLE academic.memberships
+        ADD CONSTRAINT memberships_user_fkey
+            FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.memberships
+        ADD CONSTRAINT memberships_school_fkey
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.memberships
+        ADD CONSTRAINT memberships_unit_fkey
+            FOREIGN KEY (academic_unit_id) REFERENCES academic.academic_units(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- academic.academic_periods: el período es de una unidad de una escuela, y se va con ellas.
+DO $$ BEGIN
+    ALTER TABLE academic.academic_periods
+        ADD CONSTRAINT academic_periods_school_fkey
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.academic_periods
+        ADD CONSTRAINT academic_periods_unit_fkey
+            FOREIGN KEY (academic_unit_id) REFERENCES academic.academic_units(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- academic.subjects: la materia es del catálogo de la escuela (ADR 0016); sin su unidad, sigue en él.
+DO $$ BEGIN
+    ALTER TABLE academic.subjects
+        ADD CONSTRAINT subjects_school_fkey
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.subjects
+        ADD CONSTRAINT subjects_unit_fkey
+            FOREIGN KEY (academic_unit_id) REFERENCES academic.academic_units(id) ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- academic.grades: RESTRICT. Quien tiene historial no se borra, se da de baja (R-196 y R-198): borrar una
+-- membresía, una materia o un período con notas lo rechaza la base.
+DO $$ BEGIN
+    ALTER TABLE academic.grades
+        ADD CONSTRAINT grades_membership_fkey
+            FOREIGN KEY (membership_id) REFERENCES academic.memberships(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.grades
+        ADD CONSTRAINT grades_subject_fkey
+            FOREIGN KEY (subject_id) REFERENCES academic.subjects(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.grades
+        ADD CONSTRAINT grades_period_fkey
+            FOREIGN KEY (period_id) REFERENCES academic.academic_periods(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- academic.attendance: RESTRICT, por lo mismo que las notas.
+DO $$ BEGIN
+    ALTER TABLE academic.attendance
+        ADD CONSTRAINT attendance_membership_fkey
+            FOREIGN KEY (membership_id) REFERENCES academic.memberships(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.attendance
+        ADD CONSTRAINT attendance_subject_fkey
+            FOREIGN KEY (subject_id) REFERENCES academic.subjects(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- academic.announcements: el anuncio se va con la escuela o la unidad a la que se dirige.
+DO $$ BEGIN
+    ALTER TABLE academic.announcements
+        ADD CONSTRAINT announcements_school_fkey
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.announcements
+        ADD CONSTRAINT announcements_unit_fkey
+            FOREIGN KEY (academic_unit_id) REFERENCES academic.academic_units(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- academic.guardian_relations: el vínculo no existe sin sus dos personas, su escuela ni su unidad.
+DO $$ BEGIN
+    ALTER TABLE academic.guardian_relations
+        ADD CONSTRAINT guardian_relations_guardian_fkey
+            FOREIGN KEY (guardian_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.guardian_relations
+        ADD CONSTRAINT guardian_relations_student_fkey
+            FOREIGN KEY (student_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.guardian_relations
+        ADD CONSTRAINT guardian_relations_school_fkey
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.guardian_relations
+        ADD CONSTRAINT guardian_relations_unit_fkey
+            FOREIGN KEY (academic_unit_id) REFERENCES academic.academic_units(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.guardian_relations
+        ADD CONSTRAINT guardian_relations_created_by_fkey
+            FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- academic.school_guardian_policy: la política se va con la escuela o la unidad que regula.
+DO $$ BEGIN
+    ALTER TABLE academic.school_guardian_policy
+        ADD CONSTRAINT school_guardian_policy_school_fkey
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.school_guardian_policy
+        ADD CONSTRAINT school_guardian_policy_unit_fkey
+            FOREIGN KEY (academic_unit_id) REFERENCES academic.academic_units(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- content.material_file: el fichero es el detalle de su material.
+DO $$ BEGIN
+    ALTER TABLE content.material_file
+        ADD CONSTRAINT material_file_material_fkey
+            FOREIGN KEY (material_id) REFERENCES content.materials(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- notifications: el dispositivo y el aviso son de un usuario.
+DO $$ BEGIN
+    ALTER TABLE notifications.device_tokens
+        ADD CONSTRAINT device_tokens_user_fkey
+            FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE notifications.notifications
+        ADD CONSTRAINT notifications_user_fkey
+            FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
