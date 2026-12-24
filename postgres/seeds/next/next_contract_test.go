@@ -38,6 +38,7 @@ func TestContractPermissionKeys(t *testing.T) {
 	want = append(want, schoolAdminSubjectPermissionKeys...)
 	want = append(want, schoolAdminMemberPermissionKeys...)
 	want = append(want, PermSubjectOfferingsEnroll)
+	want = append(want, schoolAdminAdmissionPermissionKeys()...)
 	sort.Strings(want)
 	var got []string
 	for _, p := range BuildContract().Permissions {

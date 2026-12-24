@@ -117,6 +117,9 @@ func TestWorldAccounts(t *testing.T) {
 		"est.diego@edugo.test":               StudentDiegoUserID,
 		"tutor.mendoza@edugo.test":           GuardianMendozaUserID,
 		"tutor.castro@edugo.test":            GuardianCastroUserID,
+		"prof.ibarra@edugo.test":             ApplicantTeacherUserID,
+		"est.lucas@edugo.test":               ApplicantStudentUserID,
+		"tutor.silva@edugo.test":             ApplicantGuardianUserID,
 		"mateo.silva.relleno@edugo.test":     FillerStudentMateoUserID,
 		"valentina.perez.relleno@edugo.test": FillerStudentValentinaUserID,
 	}

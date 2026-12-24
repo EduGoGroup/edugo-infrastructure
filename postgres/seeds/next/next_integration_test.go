@@ -20,14 +20,14 @@ import (
 
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
-// la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1 y las
-// HU-04.2 a HU-04.6, ni una más.
+// la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1, las
+// HU-04.2 a HU-04.6 y la AR-05.1, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             36,
-	"iam.role_grants":             42,
-	"iam.resources":               18,
-	"academic.invitation_types":   3,
+	"iam.permissions":             45,
+	"iam.role_grants":             51,
+	"iam.resources":               20,
+	"academic.invitation_types":   4,
 	"ui_config.screen_templates":  9,
 	"ui_config.screen_instances":  31,
 	"ui_config.resource_screens":  28,
@@ -36,7 +36,7 @@ var lineRowCounts = map[string]int64{
 	"academic.academic_periods":   2,
 	"academic.subjects":           2,
 	"academic.subject_offerings":  2,
-	"auth.users":                  12,
+	"auth.users":                  15,
 	"academic.memberships":        12,
 	"iam.user_roles":              16,
 	"academic.announcements":      3,
@@ -44,6 +44,7 @@ var lineRowCounts = map[string]int64{
 	"academic.grades":             4,
 	"academic.attendance":         10,
 
+	"academic.school_invitation_roles":      8,
 	"academic.subject_offering_enrollments": 6,
 	"content.materials":                     2,
 	"content.material_file":                 1,
@@ -60,7 +61,6 @@ var lineRowCounts = map[string]int64{
 
 // systemOnlyTables son tablas que el seed de hoy llena y la línea nueva no toca.
 var systemOnlyTables = []string{
-	"academic.school_invitation_roles",
 	"academic.concept_types",
 	"academic.school_concepts",
 	"academic.school_guardian_policy",
@@ -97,6 +97,10 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		next.StudentDiegoEmail:    next.StudentDiegoUserID,
 		next.GuardianMendozaEmail: next.GuardianMendozaUserID,
 		next.GuardianCastroEmail:  next.GuardianCastroUserID,
+
+		next.ApplicantTeacherEmail:  next.ApplicantTeacherUserID,
+		next.ApplicantStudentEmail:  next.ApplicantStudentUserID,
+		next.ApplicantGuardianEmail: next.ApplicantGuardianUserID,
 	} {
 		expectInt(t, gdb, 1, `SELECT count(*) FROM auth.users WHERE email = ? AND id = ?`, email, id)
 	}
@@ -302,12 +306,12 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.user_roles WHERE id = ? AND scope_pattern = ?`,
 		next.UserRoleGuardianCastroAcademyID, "school:"+next.SchoolAcademyID)
 
-	// El directivo (AR-04.1, HU-04.2 a HU-04.6): rol, sus veintitrés grants,
+	// El directivo (AR-04.1, HU-04.2 a HU-04.6, AR-05.1): rol, sus treinta y dos grants,
 	// recursos `reports`, `context`, `units`, `periods`, `subjects`, `subject_offerings`
 	// y `memberships`, panel `dashboard-schooladmin`, membresía sin unidad y
 	// `user_role` en San Ignacio.
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND name = 'school_admin' AND scope = 'school' AND landing_screen_key = 'dashboard-schooladmin'`, next.RoleSchoolAdminID)
-	expectInt(t, gdb, 23, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
+	expectInt(t, gdb, 32, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?`, next.RoleSchoolAdminID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'reports' AND parent_id IS NULL AND display_name = 'Inicio' AND is_menu_visible AND scope = 'school'`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'context' AND parent_id IS NULL AND NOT is_menu_visible`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources u JOIN iam.resources a ON a.id = u.parent_id AND a.key = 'academic' WHERE u.key = 'units' AND u.is_menu_visible AND u.scope = 'school' AND u.sort_order < (SELECT sort_order FROM iam.resources WHERE key = 'announcements')`)
@@ -346,6 +350,19 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		next.TwoSchoolsAdminUserID, next.RoleSchoolAdminID)
 	expectInt(t, gdb, 2, `SELECT count(*) FROM academic.memberships WHERE user_id = ?`, next.TwoSchoolsAdminUserID)
 	expectInt(t, gdb, 2, `SELECT count(*) FROM iam.user_roles WHERE user_id = ?`, next.TwoSchoolsAdminUserID)
+
+	// Las admisiones (AR-05.1): cada tipo, a su rol, en las dos escuelas; y las
+	// tres cuentas sin escuela, sin membresía, rol ni vínculo.
+	expectInt(t, gdb, 8, `SELECT count(*) FROM academic.school_invitation_roles e
+		JOIN academic.schools s ON s.id = e.school_id
+		JOIN academic.invitation_types it ON it.id = e.invitation_type_id
+		JOIN iam.roles r ON r.id = e.iam_role_id
+		WHERE r.name = CASE it.key WHEN 'admin' THEN 'school_admin' ELSE it.key END`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.invitation_types WHERE key = 'guardian' AND label = 'Representante' AND requires_unit`)
+	applicants := []string{next.ApplicantTeacherUserID, next.ApplicantStudentUserID, next.ApplicantGuardianUserID}
+	expectInt(t, gdb, 0, `SELECT count(*) FROM academic.memberships WHERE user_id IN ?`, applicants)
+	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.user_roles WHERE user_id IN ?`, applicants)
+	expectInt(t, gdb, 0, `SELECT count(*) FROM academic.guardian_relations WHERE guardian_id IN ? OR student_id IN ?`, applicants, applicants)
 }
 
 // TestApplyTwiceDoesNotDuplicate: Apply es re-ejecutable.
