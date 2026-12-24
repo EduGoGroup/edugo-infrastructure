@@ -6,6 +6,20 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+AR-05.10 (MVP-05, fase 2): las 26 claves foráneas que las entidades declaraban y la base no tenía. `SchemaVersion` 3.116.0 → **3.117.0**; `ComputeFilesHash()` cambia. Sin tablas, columnas, índices ni `CHECK`, y sin tocar ningún seed.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`). No se aplica sobre una base con
+> datos. Con las claves, borrar una membresía, una materia o un período con notas o asistencias lo rechaza la base (`23503`).
+
+### Added
+
+- `migrations/sql/post_gorm.sql`: 26 claves en `academic` (23), `content` (1) y `notifications` (2).
+- `migrations/foreign_keys_integration_test.go`: compara las claves `_fkey` que declaran las entidades con las de la base recién migrada, y falla si falta una o si no coinciden su tabla, su columna, su destino o su regla de borrado.
+
+### Changed
+
+- `entities/grade.go` y `entities/attendance.go`: `OnDelete:RESTRICT` en las cinco claves hacia la membresía, la materia y el período (antes declaraban `CASCADE`).
+
 ## [0.900.61] - 2026-12-24
 
 AR-05.1 (MVP-05, fase 2): las admisiones en la línea nueva (`seeds/next/`). Sin DDL, sin tocar el seed de hoy (`system/`, `playground_v2/`) ni las migraciones; `SchemaVersion` no cambia. `next.SeedVersion()` 0.22.0 → **0.23.0**.

@@ -1223,7 +1223,14 @@ import (
 //     la regla 1. Ningún seed cambia. AutoMigrate las agrega al recrear o
 //     migrar la BD local; en uat, demo y Neon llegan por el camino aditivo
 //     antes de desplegar learning.
-const SchemaVersion = "3.116.0"
+//   - 3.117.0 (MVP-05, AR-05.10 — las claves foráneas que faltaban): 26 claves
+//     que las entidades declaraban y la base no tenía, en post_gorm.sql →
+//     ComputeFilesHash() cambia. Las cinco de academic.grades y
+//     academic.attendance hacia su membresía, su materia y su período son
+//     RESTRICT, no CASCADE (R-198), y la etiqueta de la entidad lo dice. Sin
+//     tablas, columnas, índices ni CHECK. Llega al recrear la base: no se
+//     aplica sobre una que ya tiene datos.
+const SchemaVersion = "3.117.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).
