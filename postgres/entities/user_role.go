@@ -12,7 +12,7 @@ import (
 type UserRole struct {
 	ID             uuid.UUID  `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`
 	UserID         uuid.UUID  `db:"user_id" gorm:"type:uuid;index;not null;constraint:fk_user_roles_user,OnDelete:CASCADE;uniqueIndex:uq_user_role_context;index:idx_user_roles_context;index:idx_user_roles_user_active" validate:"required,uuid"`
-	RoleID         uuid.UUID  `db:"role_id" gorm:"type:uuid;index;not null;constraint:fk_user_roles_role,OnDelete:CASCADE;uniqueIndex:uq_user_role_context" validate:"required,uuid"`
+	RoleID         uuid.UUID  `db:"role_id" gorm:"type:uuid;index;not null;constraint:fk_user_roles_role,OnDelete:RESTRICT;uniqueIndex:uq_user_role_context" validate:"required,uuid"`
 	SchoolID       *uuid.UUID `db:"school_id" gorm:"type:uuid;index;constraint:fk_user_roles_school,OnDelete:CASCADE;uniqueIndex:uq_user_role_context;index:idx_user_roles_context" validate:"omitempty,uuid"`
 	AcademicUnitID *uuid.UUID `db:"academic_unit_id" gorm:"type:uuid;index;constraint:fk_user_roles_unit,OnDelete:CASCADE;uniqueIndex:uq_user_role_context;check:chk_user_roles_unit_requires_school,academic_unit_id IS NULL OR school_id IS NOT NULL;index:idx_user_roles_context" validate:"omitempty,uuid"`
 	ScopePattern   *string    `db:"scope_pattern" gorm:"type:text" validate:"omitempty"`

@@ -21,7 +21,7 @@ import (
 type AssessmentAttempt struct {
 	ID                  uuid.UUID       `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`
 	AssessmentID        uuid.UUID       `db:"assessment_id" gorm:"type:uuid;not null;index;constraint:assessment_attempt_assessment_fkey,OnDelete:CASCADE" validate:"required,uuid"`
-	StudentMembershipID uuid.UUID       `db:"student_membership_id" gorm:"type:uuid;not null;index;constraint:assessment_attempt_student_fkey,OnDelete:CASCADE" validate:"required,uuid"`
+	StudentMembershipID uuid.UUID       `db:"student_membership_id" gorm:"type:uuid;not null;index;constraint:assessment_attempt_student_fkey,OnDelete:RESTRICT" validate:"required,uuid"`
 	StartedAt           time.Time       `db:"started_at" gorm:"not null"`
 	CompletedAt         *time.Time      `db:"completed_at" gorm:"default:null;check:assessment_attempt_time_check,completed_at IS NULL OR completed_at > started_at"`
 	Score               *float64        `db:"score" gorm:"type:decimal(5,2)" validate:"omitempty"`
