@@ -1232,7 +1232,15 @@ import (
 //     CASCADE a RESTRICT: un tipo de invitación en uso no se borra (R-199). Sin
 //     tablas, columnas, índices ni CHECK. Llega al recrear la base: no se
 //     aplica sobre una que ya tiene datos.
-const SchemaVersion = "3.117.0"
+//   - 3.118.0 (MVP-05, AR-05.11 — otras 17 claves foráneas): las que las
+//     entidades declaran con el prefijo `fk_` en iam, ui_config y academic, en
+//     post_gorm.sql → ComputeFilesHash() cambia. Un rol, un recurso o una
+//     plantilla en uso no se borran, y las claves de academic.grade_item hacia
+//     su membresía, su materia y su período, y la de
+//     assessment.assessment_attempt hacia su alumno, pasan de CASCADE a RESTRICT
+//     (R-203). Falta fk_schools_concept_type a propósito (R-204). Sin tablas,
+//     columnas, índices ni CHECK. Llega al recrear la base.
+const SchemaVersion = "3.118.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).

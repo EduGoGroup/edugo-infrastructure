@@ -9,7 +9,7 @@ import (
 // NOTE: FK fk_resource_screens_screen_key (screen_key→ui_config.screen_instances.screen_key) must be created in post_gorm.sql
 type ResourceScreen struct {
 	ID          uuid.UUID `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`
-	ResourceID  uuid.UUID `db:"resource_id" gorm:"type:uuid;index;not null;constraint:fk_resource_screens_resource;uniqueIndex:resource_screens_resource_id_screen_type_key;index:idx_resource_screens_resource" validate:"required,uuid"`
+	ResourceID  uuid.UUID `db:"resource_id" gorm:"type:uuid;index;not null;constraint:fk_resource_screens_resource,OnDelete:RESTRICT;uniqueIndex:resource_screens_resource_id_screen_type_key;index:idx_resource_screens_resource" validate:"required,uuid"`
 	ResourceKey string    `db:"resource_key" gorm:"not null;size:100;index:idx_resource_screens_resource_key" validate:"required,max=100"`
 	ScreenKey   string    `db:"screen_key" gorm:"not null;size:100;index:idx_resource_screens_screen_key" validate:"required,max=100"`
 	ScreenType  string    `db:"screen_type" gorm:"not null;type:varchar(50);uniqueIndex:resource_screens_resource_id_screen_type_key" validate:"required"`

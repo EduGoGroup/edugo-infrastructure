@@ -6,6 +6,24 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.63] - 2026-12-24
+
+AR-05.11 (MVP-05, fase 2): otras 17 claves foráneas que las entidades declaraban, con el prefijo `fk_`, y la base no tenía. `SchemaVersion` 3.117.0 → **3.118.0**; `ComputeFilesHash()` cambia. Sin tablas, columnas, índices ni `CHECK`, y sin tocar los datos de ningún seed.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`). No se aplica sobre una base con
+> datos. Borrar un rol, un recurso o una plantilla en uso, o una membresía con componentes de nota o
+> intentos, lo rechaza la base (`23503`); también dar un rol a un usuario que no existe.
+
+### Added
+
+- `migrations/sql/post_gorm.sql`: 17 claves en `iam` (10), `ui_config` (5) y `academic` (2).
+- `migrations/foreign_keys_integration_test.go`: mira ya todas las claves declaradas, también las `fk_`, y exige que cada etiqueta diga su regla de borrado. `fk_schools_concept_type` queda fuera a propósito, en `knownMissing` (R-204): las dos escuelas de `playground_v2/base` apuntan a tipos de concepto que no existen.
+
+### Changed
+
+- `grade_item_membership_fkey`, `grade_item_subject_fkey`, `grade_item_period_fkey` y `assessment_attempt_student_fkey`, que ya existían, pasan de `CASCADE` a `RESTRICT` (R-203).
+- Etiquetas de las entidades: `RESTRICT` en el rol de `UserRole` (declaraba `CASCADE`) y en el tipo de concepto de `School` (`SET NULL`); y la regla, donde faltaba: `ResourceScreen`, `ScreenInstance`, `ScreenTemplate`, `ScreenUserPreference` y el docente de `Grade` (`SET NULL`, la que ya tenía la base).
+
 ## [0.900.62] - 2026-12-24
 
 AR-05.10 (MVP-05, fase 2): las 26 claves foráneas que las entidades declaraban y la base no tenía. `SchemaVersion` 3.116.0 → **3.117.0**; `ComputeFilesHash()` cambia. Sin tablas, columnas, índices ni `CHECK`, y sin tocar los datos de ningún seed.
