@@ -23,7 +23,7 @@ type Grade struct {
 	// 'auto_llm' (generada por LLM). El CHECK es inline-expresable, asi que vive en
 	// el tag GORM (mismo patron que schools.subscription_tier).
 	Source      string     `db:"source" gorm:"not null;type:varchar(20);default:'manual';check:grades_source_check,source IN ('auto_scored','manual','auto_llm')" validate:"required,oneof=auto_scored manual auto_llm"`
-	TeacherID   *uuid.UUID `db:"teacher_id" gorm:"type:uuid;constraint:grades_teacher_fkey" validate:"omitempty,uuid"`
+	TeacherID   *uuid.UUID `db:"teacher_id" gorm:"type:uuid;constraint:grades_teacher_fkey,OnDelete:SET NULL" validate:"omitempty,uuid"`
 	Notes       *string    `db:"notes" validate:"omitempty"`
 	FinalizedAt *time.Time `db:"finalized_at"`
 	CreatedAt   time.Time  `db:"created_at" gorm:"not null;autoCreateTime" validate:"-"`

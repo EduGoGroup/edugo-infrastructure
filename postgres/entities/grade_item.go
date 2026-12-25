@@ -21,16 +21,16 @@ import (
 // componente auto_scored derivado del mismo intento — vive en post_gorm.sql
 // (GORM no expresa indices parciales con WHERE).
 //
-// FKs: las academic (membership/subject/period CASCADE, created_by RESTRICT) y
+// FKs: las academic (membership/subject/period/created_by, RESTRICT) y
 // las cross-schema a assessment.* (source_attempt_id/source_assessment_id, ambas
 // SET NULL) se materializan en migrations/sql/post_gorm.sql, porque GORM no crea
 // FKs desde el tag `constraint:` sin campo de relacion (mismo patron que
 // academic.grades.teacher_id y assessment.*).
 type GradeItem struct {
 	ID           uuid.UUID `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`
-	MembershipID uuid.UUID `db:"membership_id" gorm:"type:uuid;not null;constraint:grade_item_membership_fkey,OnDelete:CASCADE;index:idx_grade_item_grain,priority:1" validate:"required,uuid"`
-	SubjectID    uuid.UUID `db:"subject_id" gorm:"type:uuid;not null;constraint:grade_item_subject_fkey,OnDelete:CASCADE;index:idx_grade_item_grain,priority:2" validate:"required,uuid"`
-	PeriodID     uuid.UUID `db:"period_id" gorm:"type:uuid;not null;constraint:grade_item_period_fkey,OnDelete:CASCADE;index:idx_grade_item_grain,priority:3" validate:"required,uuid"`
+	MembershipID uuid.UUID `db:"membership_id" gorm:"type:uuid;not null;constraint:grade_item_membership_fkey,OnDelete:RESTRICT;index:idx_grade_item_grain,priority:1" validate:"required,uuid"`
+	SubjectID    uuid.UUID `db:"subject_id" gorm:"type:uuid;not null;constraint:grade_item_subject_fkey,OnDelete:RESTRICT;index:idx_grade_item_grain,priority:2" validate:"required,uuid"`
+	PeriodID     uuid.UUID `db:"period_id" gorm:"type:uuid;not null;constraint:grade_item_period_fkey,OnDelete:RESTRICT;index:idx_grade_item_grain,priority:3" validate:"required,uuid"`
 	Title        string    `db:"title" gorm:"not null;size:255" validate:"required,min=1,max=255"`
 	Value        *float64  `db:"value" gorm:"type:decimal(5,2)" validate:"omitempty"`
 	// Weight es informativo en la generacion 1 (no se usa para ponderar todavia).

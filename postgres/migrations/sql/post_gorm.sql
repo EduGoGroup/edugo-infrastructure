@@ -300,26 +300,26 @@ END $$;
 -- UNIQUE parcial viven aqui. Idempotente.
 -- ============================================================
 
--- academic.grade_item → memberships (CASCADE) / subjects (CASCADE) / periods
--- (CASCADE) / membership autor (RESTRICT)
+-- academic.grade_item → memberships / subjects / periods / membership autor, todas RESTRICT: un componente de
+-- nota es historial y no se borra con su alumno (R-203).
 DO $$ BEGIN
     ALTER TABLE academic.grade_item
         ADD CONSTRAINT grade_item_membership_fkey
-            FOREIGN KEY (membership_id) REFERENCES academic.memberships(id) ON DELETE CASCADE;
+            FOREIGN KEY (membership_id) REFERENCES academic.memberships(id) ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
 DO $$ BEGIN
     ALTER TABLE academic.grade_item
         ADD CONSTRAINT grade_item_subject_fkey
-            FOREIGN KEY (subject_id) REFERENCES academic.subjects(id) ON DELETE CASCADE;
+            FOREIGN KEY (subject_id) REFERENCES academic.subjects(id) ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
 DO $$ BEGIN
     ALTER TABLE academic.grade_item
         ADD CONSTRAINT grade_item_period_fkey
-            FOREIGN KEY (period_id) REFERENCES academic.academic_periods(id) ON DELETE CASCADE;
+            FOREIGN KEY (period_id) REFERENCES academic.academic_periods(id) ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
@@ -582,7 +582,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
--- assessment.assessment_attempt → assessment (CASCADE) / membership del alumno (CASCADE)
+-- assessment.assessment_attempt → assessment (CASCADE) / membership del alumno (RESTRICT: es historial, R-203)
 DO $$ BEGIN
     ALTER TABLE assessment.assessment_attempt
         ADD CONSTRAINT assessment_attempt_assessment_fkey
@@ -593,7 +593,7 @@ END $$;
 DO $$ BEGIN
     ALTER TABLE assessment.assessment_attempt
         ADD CONSTRAINT assessment_attempt_student_fkey
-            FOREIGN KEY (student_membership_id) REFERENCES academic.memberships(id) ON DELETE CASCADE;
+            FOREIGN KEY (student_membership_id) REFERENCES academic.memberships(id) ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
@@ -885,6 +885,121 @@ DO $$ BEGIN
     ALTER TABLE notifications.notifications
         ADD CONSTRAINT notifications_user_fkey
             FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- Otras 17 claves declaradas, con el prefijo `fk_` (AR-05.11, R-202 y R-203).
+
+-- iam.user_roles: el rol dado se va con su usuario, su escuela o su unidad; un rol dado alguna vez no se borra (R-203).
+DO $$ BEGIN
+    ALTER TABLE iam.user_roles
+        ADD CONSTRAINT fk_user_roles_user
+            FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE iam.user_roles
+        ADD CONSTRAINT fk_user_roles_role
+            FOREIGN KEY (role_id) REFERENCES iam.roles(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE iam.user_roles
+        ADD CONSTRAINT fk_user_roles_school
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE iam.user_roles
+        ADD CONSTRAINT fk_user_roles_unit
+            FOREIGN KEY (academic_unit_id) REFERENCES academic.academic_units(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE iam.user_roles
+        ADD CONSTRAINT fk_user_roles_granted_by
+            FOREIGN KEY (granted_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- iam.role_grants y iam.user_grants: el permiso dado se va con su rol o su usuario.
+DO $$ BEGIN
+    ALTER TABLE iam.role_grants
+        ADD CONSTRAINT fk_role_grants_role
+            FOREIGN KEY (role_id) REFERENCES iam.roles(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE iam.user_grants
+        ADD CONSTRAINT fk_user_grants_user
+            FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE iam.user_grants
+        ADD CONSTRAINT fk_user_grants_granted_by
+            FOREIGN KEY (granted_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- iam.permissions y iam.resources: un recurso con permisos no se borra; al borrar el superior, el hijo queda suelto.
+DO $$ BEGIN
+    ALTER TABLE iam.permissions
+        ADD CONSTRAINT fk_permissions_resource
+            FOREIGN KEY (resource_id) REFERENCES iam.resources(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE iam.resources
+        ADD CONSTRAINT fk_resources_parent
+            FOREIGN KEY (parent_id) REFERENCES iam.resources(id) ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- ui_config: un recurso con pantalla o una plantilla con instancia no se borran (R-203); la preferencia es del usuario.
+DO $$ BEGIN
+    ALTER TABLE ui_config.resource_screens
+        ADD CONSTRAINT fk_resource_screens_resource
+            FOREIGN KEY (resource_id) REFERENCES iam.resources(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE ui_config.screen_instances
+        ADD CONSTRAINT fk_screen_instances_template
+            FOREIGN KEY (template_id) REFERENCES ui_config.screen_templates(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE ui_config.screen_instances
+        ADD CONSTRAINT fk_screen_instances_created_by
+            FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE ui_config.screen_templates
+        ADD CONSTRAINT fk_screen_templates_created_by
+            FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE ui_config.screen_user_preferences
+        ADD CONSTRAINT fk_screen_user_prefs_user
+            FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- academic: los conceptos de la escuela y las definiciones del tipo son su detalle. Falta fk_schools_concept_type a
+-- propósito (R-204): las escuelas de la seed vieja apuntan a tipos que no existen. Entra cuando esa seed se retire.
+DO $$ BEGIN
+    ALTER TABLE academic.school_concepts
+        ADD CONSTRAINT fk_school_concepts_school
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE academic.concept_definitions
+        ADD CONSTRAINT fk_concept_definitions_type
+            FOREIGN KEY (concept_type_id) REFERENCES academic.concept_types(id) ON DELETE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 

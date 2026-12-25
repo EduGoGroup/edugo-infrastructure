@@ -22,7 +22,7 @@ type School struct {
 	Country          string          `db:"country" gorm:"not null;size:100;default:'Chile'" validate:"required,min=2,max=100"`
 	Phone            *string         `db:"phone" gorm:"default:null;size:50" validate:"omitempty"`
 	Email            *string         `db:"email" gorm:"default:null;size:255" validate:"omitempty,email"`
-	ConceptTypeID    *uuid.UUID      `db:"concept_type_id" gorm:"type:uuid;constraint:fk_schools_concept_type,OnDelete:SET NULL" validate:"omitempty,uuid"`
+	ConceptTypeID    *uuid.UUID      `db:"concept_type_id" gorm:"type:uuid;constraint:fk_schools_concept_type,OnDelete:RESTRICT" validate:"omitempty,uuid"`
 	Metadata         json.RawMessage `db:"metadata" gorm:"type:jsonb;default:'{}'"`
 	IsActive         bool            `db:"is_active" gorm:"not null;default:true"`
 	SubscriptionTier string          `db:"subscription_tier" gorm:"not null;type:varchar(50);check:schools_subscription_tier_check,subscription_tier IN ('free','basic','premium','enterprise')" validate:"required,oneof=free basic premium enterprise"`
