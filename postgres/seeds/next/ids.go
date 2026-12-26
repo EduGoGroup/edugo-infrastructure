@@ -130,6 +130,8 @@ const (
 	ScreenMembershipsFormID           = "5eed0006-0000-0000-0000-000000000029"
 	ScreenOfferingRosterListID        = "5eed0006-0000-0000-0000-000000000030"
 	ScreenOfferingEnrollFormID        = "5eed0006-0000-0000-0000-000000000031"
+	ScreenInvitationsListID           = "5eed0006-0000-0000-0000-000000000032"
+	ScreenInvitationFormID            = "5eed0006-0000-0000-0000-000000000033"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -160,6 +162,8 @@ const (
 	ResourceScreenSubjectsOfferingsListID     = "5eed0007-0000-0000-0000-000000000026"
 	ResourceScreenMembershipsListID           = "5eed0007-0000-0000-0000-000000000027"
 	ResourceScreenMembershipsFormID           = "5eed0007-0000-0000-0000-000000000028"
+	ResourceScreenInvitationsListID           = "5eed0007-0000-0000-0000-000000000029"
+	ResourceScreenInvitationsFormID           = "5eed0007-0000-0000-0000-000000000030"
 
 	InvitationTypeTeacherID  = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID  = "5eed0008-0000-0000-0000-000000000002"

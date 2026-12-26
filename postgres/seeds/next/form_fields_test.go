@@ -369,3 +369,64 @@ func TestValidateAlwaysSend(t *testing.T) {
 		})
 	}
 }
+
+// TestValidateShownOnlyFields fija las reglas de `edit_only` y `copyable`, las
+// mismas del cliente (AR-05.5): cada mezcla prohibida nombra pantalla y campo.
+func TestValidateShownOnlyFields(t *testing.T) {
+	const units = `,"options_source":{"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name"}`
+	for _, tc := range []struct{ name, field, want string }{
+		{"the code of an invitation passes", `"type":"text","read_only":true,"edit_only":true,"copyable":true`, ""},
+		{"edit_only on a number passes", `"type":"number","read_only":true,"edit_only":true`, ""},
+		{"both in false pass anywhere", `"type":"number","edit_only":false,"copyable":false`, ""},
+		{"edit_only without read_only", `"type":"text","edit_only":true`, "es edit_only: tiene que ser read_only"},
+		{"edit_only with create_only", `"type":"text","edit_only":true,"create_only":true`, "es edit_only: tiene que ser read_only"},
+		{"edit_only on a remote_select", `"type":"remote_select","read_only":true,"edit_only":true` + units, "es edit_only: no puede ser remote_select"},
+		{"copyable without read_only", `"type":"text","copyable":true`, "es copyable: tiene que ser read_only"},
+		{"copyable on a number", `"type":"number","read_only":true,"copyable":true`, `es copyable: tiene que ser de tipo text, no "number"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := `{"rendering":"sdui","api_base_path":"/api/v1/x","fields":[{"key":"a",` + tc.field + `}]}`
+			want := tc.want
+			if want != "" {
+				want = `pantalla "p": el campo "a" ` + want
+			}
+			expectSlotError(t, "", raw, want)
+		})
+	}
+}
+
+// TestValidateAfterCreate: solo `open_item`, solo en un formulario de escritura
+// directa y nunca junto a `create_outcome` (AR-05.5).
+func TestValidateAfterCreate(t *testing.T) {
+	const head = `{"rendering":"sdui","api_base_path":"/api/v1/x","always_send":[],"write_mode":`
+	for _, tc := range []struct{ name, template, raw, want string }{
+		{"open_item with direct passes", TemplateFormBasicName, head + `"direct","after_create":"open_item"}`, ""},
+		{"null passes", TemplateFormBasicName, head + `"queue","after_create":null}`, ""},
+		{"another value", TemplateFormBasicName, head + `"direct","after_create":"open_list"}`, `after_create "open_list" no es válido (solo open_item)`},
+		{"not a text", TemplateFormBasicName, head + `"direct","after_create":true}`, "after_create true no es válido (solo open_item)"},
+		{"with the queue", TemplateFormBasicName, head + `"queue","after_create":"open_item"}`, "after_create pide write_mode direct"},
+		{"with create_outcome", TemplateFormBasicName, head + `"direct","after_create":"open_item","create_outcome":{}}`, "after_create y create_outcome no van juntos"},
+		{"on a list", "list-basic-v1", head + `"direct","after_create":"open_item"}`, "after_create solo va en un formulario (form-basic-v1)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			want := tc.want
+			if want != "" {
+				want = `pantalla "p": ` + want
+			}
+			expectSlotError(t, tc.template, tc.raw, want)
+		})
+	}
+}
+
+// expectSlotError valida raw como el slot_data de la pantalla `p` y exige el
+// error want, o ninguno si va vacío.
+func expectSlotError(t *testing.T, template, raw, want string) {
+	t.Helper()
+	err := validateSlotDataForTemplate("p", template, json.RawMessage(raw))
+	switch {
+	case want == "" && err != nil:
+		t.Fatalf("validateSlotDataForTemplate() = %v, want nil", err)
+	case want != "" && (err == nil || !strings.Contains(err.Error(), want)):
+		t.Fatalf("validateSlotDataForTemplate() = %v, want it to contain %q", err, want)
+	}
+}

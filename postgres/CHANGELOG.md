@@ -6,6 +6,15 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-05.1 (MVP-05, fase 2): las invitaciones del directivo en `seeds/next` (`seedVersion` 0.23.0 → **0.24.0**). Sin migraciones, permisos, recursos ni cuentas nuevas; `SchemaVersion` y `ComputeFilesHash()` no cambian.
+
+> **Nota de despliegue:** pide **recrear la base** de la línea nueva (`make -C migrator docker-recreate-next`).
+
+### Added
+
+- `seeds/next/school_admin_invitations.go`: `invitations-list` e `invitation-form`, con «Revocar» y sus dos `resource_screens`. «Invitaciones» sale ya en el menú del directivo.
+- `seeds/next/form_fields.go`: `Validate` comprueba `edit_only`, `copyable` y `after_create` con las reglas del cliente (AR-05.5).
+
 ## [0.900.63] - 2026-12-24
 
 AR-05.11 (MVP-05, fase 2): otras 17 claves foráneas que las entidades declaraban, con el prefijo `fk_`, y la base no tenía. `SchemaVersion` 3.117.0 → **3.118.0**; `ComputeFilesHash()` cambia. Sin tablas, columnas, índices ni `CHECK`, y sin tocar los datos de ningún seed.

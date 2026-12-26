@@ -34,8 +34,9 @@ const (
 // appendAdmissionsContract suma los dos recursos, sus nueve permisos con su
 // grant al directivo (ordinales 43 a 51) y el tipo de invitación `guardian`
 // (AR-05.1). Va al final del contrato, para no mover los ids de los grants ya
-// sembrados. Los recursos no tienen pantalla todavía, así que platform los poda
-// del menú hasta que la HU-05.1 y la HU-05.3 siembren la suya.
+// sembrados. Las pantallas de `invitations` entran con la HU-05.1
+// (school_admin_invitations.go); `join_requests` no tiene todavía, así que
+// platform lo poda del menú hasta que la HU-05.3 siembre la suya.
 func appendAdmissionsContract(c *Contract) {
 	c.Resources = append(c.Resources,
 		entities.Resource{
