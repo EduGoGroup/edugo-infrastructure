@@ -91,6 +91,7 @@ func TestInvitationsListScreen(t *testing.T) {
 
 // TestInvitationFormScreen fija la configuración, los ocho campos con sus
 // marcas («Tipo» con dos opciones exactas), los textos, los errores y «Revocar».
+// El rótulo de `is_active` es fijo: vale con el interruptor encendido y apagado.
 func TestInvitationFormScreen(t *testing.T) {
 	slot := decodeSlotKeys(t, screenByKey(t, "invitation-form"))
 	expectJSON(t, "actions_added", slot["actions_added"], `[{
@@ -115,7 +116,7 @@ func TestInvitationFormScreen(t *testing.T) {
 		{"key": "expires_at", "label": "Caduca", "type": "datetime", "create_only": true},
 		{"key": "max_uses", "label": "Usos permitidos (vacío: sin límite)", "type": "number", "integer": true, "min": 1, "create_only": true},
 		{"key": "uses_count", "label": "Usos gastados", "type": "number", "integer": true, "read_only": true, "edit_only": true},
-		{"key": "is_active", "label": "Sin revocar", "type": "toggle", "read_only": true, "edit_only": true}
+		{"key": "is_active", "label": "Estado (apagado: revocada)", "type": "toggle", "read_only": true, "edit_only": true}
 	]`)
 	expectJSON(t, "errors", slot["errors"], `[
 		{"code": "UNIT_NOT_FOUND", "field": "academic_unit_id", "message": "Esa unidad ya no está en tu escuela"},

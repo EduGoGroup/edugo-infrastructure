@@ -72,7 +72,7 @@ const invitationFormSlotData = `{
     { "key": "max_uses", "label": "Usos permitidos (vacío: sin límite)", "type": "number", "integer": true, "min": 1,
       "create_only": true },
     { "key": "uses_count", "label": "Usos gastados", "type": "number", "integer": true, "read_only": true, "edit_only": true },
-    { "key": "is_active", "label": "Sin revocar", "type": "toggle", "read_only": true, "edit_only": true }
+    { "key": "is_active", "label": "Estado (apagado: revocada)", "type": "toggle", "read_only": true, "edit_only": true }
   ],
   "texts": {
     "loading": "Cargando la invitación…",
