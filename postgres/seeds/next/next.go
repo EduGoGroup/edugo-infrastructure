@@ -144,7 +144,9 @@ import (
 // 0.24.0 (2026-12-26, HU-05.1): las invitaciones del directivo
 // (school_admin_invitations.go): `invitations-list` e `invitation-form`, y
 // Validate conoce `edit_only`, `copyable` y `after_create`.
-const seedVersion = "0.24.0"
+// 0.25.0 (2026-12-27, HU-05.3): las solicitudes de ingreso, para aprobar o
+// rechazar (school_admin_join_requests.go).
+const seedVersion = "0.25.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
