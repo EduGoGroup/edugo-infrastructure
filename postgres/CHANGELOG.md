@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.65] - 2026-12-27
+
 HU-05.3 (MVP-05, fase 3): las solicitudes de ingreso en `seeds/next` (`seedVersion` 0.24.0 → **0.25.0**). Sin migraciones, permisos, recursos ni cuentas nuevas; `SchemaVersion` y `ComputeFilesHash()` no cambian.
 
 > **Nota de despliegue:** pide **recrear la base** de la línea nueva (`make -C migrator docker-recreate-next`).
