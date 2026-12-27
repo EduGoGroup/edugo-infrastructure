@@ -88,6 +88,8 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenOfferingEnrollFormKey:        OfferingEnrollAPIPath,
 		ScreenInvitationsListKey:           InvitationsAPIBasePath,
 		ScreenInvitationFormKey:            InvitationsAPIBasePath,
+		ScreenJoinRequestsListKey:          JoinRequestsPendingAPIBasePath,
+		ScreenJoinRequestFormKey:           JoinRequestsAPIBasePath,
 	}
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
@@ -123,6 +125,8 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenOfferingEnrollFormKey:        PermSubjectOfferingsEnroll,
 		ScreenInvitationsListKey:           PermInvitationsRead,
 		ScreenInvitationFormKey:            PermInvitationsRead,
+		ScreenJoinRequestsListKey:          PermJoinRequestsRead,
+		ScreenJoinRequestFormKey:           PermJoinRequestsRead,
 	}
 	rendering := map[string]string{
 		ScreenAssessmentTakeKey:       RenderingCombined,
