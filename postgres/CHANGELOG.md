@@ -6,6 +6,15 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+HU-05.3 (MVP-05, fase 3): las solicitudes de ingreso en `seeds/next` (`seedVersion` 0.24.0 → **0.25.0**). Sin migraciones, permisos, recursos ni cuentas nuevas; `SchemaVersion` y `ComputeFilesHash()` no cambian.
+
+> **Nota de despliegue:** pide **recrear la base** de la línea nueva (`make -C migrator docker-recreate-next`).
+
+### Added
+
+- `seeds/next/school_admin_join_requests.go`: `join-requests-list` y `join-request-form`, con un «Aprobar» por tipo, «Rechazar» y sus dos `resource_screens`. «Solicitudes» sale ya en el menú del directivo.
+- `TestOnlyTheSchoolAdminApproves`: se pone roja si otro rol gana un permiso de aprobar.
+
 ## [0.900.64] - 2026-12-26
 
 HU-05.1 (MVP-05, fase 2): las invitaciones del directivo en `seeds/next` (`seedVersion` 0.23.0 → **0.24.0**). Sin migraciones, permisos, recursos ni cuentas nuevas; `SchemaVersion` y `ComputeFilesHash()` no cambian.

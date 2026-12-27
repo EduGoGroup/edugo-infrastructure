@@ -132,6 +132,8 @@ const (
 	ScreenOfferingEnrollFormID        = "5eed0006-0000-0000-0000-000000000031"
 	ScreenInvitationsListID           = "5eed0006-0000-0000-0000-000000000032"
 	ScreenInvitationFormID            = "5eed0006-0000-0000-0000-000000000033"
+	ScreenJoinRequestsListID          = "5eed0006-0000-0000-0000-000000000034"
+	ScreenJoinRequestFormID           = "5eed0006-0000-0000-0000-000000000035"
 
 	ResourceScreenAnnouncementsListID = "5eed0007-0000-0000-0000-000000000001"
 	ResourceScreenAnnouncementsFormID = "5eed0007-0000-0000-0000-000000000002"
@@ -164,6 +166,8 @@ const (
 	ResourceScreenMembershipsFormID           = "5eed0007-0000-0000-0000-000000000028"
 	ResourceScreenInvitationsListID           = "5eed0007-0000-0000-0000-000000000029"
 	ResourceScreenInvitationsFormID           = "5eed0007-0000-0000-0000-000000000030"
+	ResourceScreenJoinRequestsListID          = "5eed0007-0000-0000-0000-000000000031"
+	ResourceScreenJoinRequestsFormID          = "5eed0007-0000-0000-0000-000000000032"
 
 	InvitationTypeTeacherID  = "5eed0008-0000-0000-0000-000000000001"
 	InvitationTypeStudentID  = "5eed0008-0000-0000-0000-000000000002"
