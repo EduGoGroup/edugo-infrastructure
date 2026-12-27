@@ -21,7 +21,7 @@ import (
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
 // la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1, las
-// HU-04.2 a HU-04.6 y la AR-05.1, ni una más.
+// HU-04.2 a HU-04.6, la AR-05.1 y la HU-05.1, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
 	"iam.permissions":             45,
@@ -29,8 +29,8 @@ var lineRowCounts = map[string]int64{
 	"iam.resources":               20,
 	"academic.invitation_types":   4,
 	"ui_config.screen_templates":  9,
-	"ui_config.screen_instances":  31,
-	"ui_config.resource_screens":  28,
+	"ui_config.screen_instances":  33,
+	"ui_config.resource_screens":  30,
 	"academic.schools":            2,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
@@ -329,6 +329,8 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'subjects' AND screen_type = 'form' AND screen_key = 'subject-form' AND NOT is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'subjects' AND screen_type = 'child-list' AND screen_key = 'subject-offerings-list' AND NOT is_default`)
 	expectInt(t, gdb, 0, `SELECT count(*) FROM ui_config.resource_screens WHERE screen_key = 'subject-offering-form'`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'invitations' AND screen_type = 'list' AND screen_key = 'invitations-list' AND is_default`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'invitations' AND screen_type = 'form' AND screen_key = 'invitation-form' AND NOT is_default`)
 	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.permissions WHERE name IN ('academic.periods.delete', 'academic.subjects.delete', 'academic.subject_offerings.delete', 'academic.memberships.delete', 'academic.memberships.revoke', 'academic.memberships.activate', 'academic.memberships.assign')`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'reports' AND screen_type = 'dashboard' AND screen_key = 'dashboard-schooladmin' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.memberships m

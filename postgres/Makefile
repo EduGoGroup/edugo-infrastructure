@@ -14,9 +14,9 @@ include ../make/go-module.mk
 # corrida, y Docker Desktop a veces no publicaba el puerto de alguno («port 5432/tcp not found»).
 TEST_INTEGRATION_FLAGS ?= -tags integration -count=1 -timeout 30m -v
 
-test-integration: ## Ejecutar tests de integración (requiere Docker; gate local, no de CI)
-	@command -v docker >/dev/null 2>&1 || { echo "$(RED)Docker no está instalado$(NC)"; exit 1; }
-	@docker info >/dev/null 2>&1 || { echo "$(RED)Docker no está corriendo$(NC)"; exit 1; }
+test-integration: ## Ejecutar tests de integración (requiere Docker, o un Postgres en EDUGO_TEST_PG_ADDR; gate local, no de CI)
+	@[ -n "$$EDUGO_TEST_PG_ADDR" ] || command -v docker >/dev/null 2>&1 || { echo "$(RED)Docker no está instalado$(NC)"; exit 1; }
+	@[ -n "$$EDUGO_TEST_PG_ADDR" ] || docker info >/dev/null 2>&1 || { echo "$(RED)Docker no está corriendo$(NC)"; exit 1; }
 	@echo "$(BLUE)Ejecutando tests de integración...$(NC)"
 	@ENABLE_INTEGRATION_TESTS=true GOWORK=off ../scripts/with-test-postgres.sh $(GO) test $(TEST_INTEGRATION_FLAGS) ./...
 	@echo "$(GREEN)Tests de integración completados$(NC)"

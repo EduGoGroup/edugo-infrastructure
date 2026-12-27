@@ -141,7 +141,10 @@ import (
 // 0.23.0 (2026-12-24, AR-05.1): las admisiones (school_admin_admissions.go):
 // recursos `invitations` y `join_requests`, nueve permisos y grants 43 a 51 del
 // directivo, tipo `guardian`, ocho equivalencias y tres cuentas sin escuela.
-const seedVersion = "0.23.0"
+// 0.24.0 (2026-12-26, HU-05.1): las invitaciones del directivo
+// (school_admin_invitations.go): `invitations-list` e `invitation-form`, y
+// Validate conoce `edit_only`, `copyable` y `after_create`.
+const seedVersion = "0.24.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

@@ -53,6 +53,8 @@ type formField struct {
 	Required      *bool           `json:"required"`
 	CreateOnly    *bool           `json:"create_only"`
 	ReadOnly      *bool           `json:"read_only"`
+	EditOnly      *bool           `json:"edit_only"`
+	Copyable      *bool           `json:"copyable"`
 	Preselect     json.RawMessage `json:"preselect"`
 	OptionsSource *optionsSource  `json:"options_source"`
 }
@@ -68,8 +70,9 @@ type formErrorRule struct {
 // tiene `key`, es de un tipo que la línea conoce, `clearable` y `options_source`
 // solo aparecen en `remote_select`, que lleva siempre su `options_source` (con
 // las reglas del cliente: ver validateOptionsSource), `read_only` no se combina
-// con `required` ni con `create_only` (HU-04.5), y si es un número su `min` no
-// supera su `max`.
+// con `required` ni con `create_only` (HU-04.5), `edit_only`, `copyable` y
+// `after_create` cumplen lo que exige el cliente (HU-05.1), y si es un número su
+// `min` no supera su `max`.
 func validateFormFields(screenKey, templateName string, slot map[string]json.RawMessage) error {
 	if err := validateWriteMode(screenKey, templateName, slot); err != nil {
 		return err
@@ -78,6 +81,9 @@ func validateFormFields(screenKey, templateName string, slot map[string]json.Raw
 		return err
 	}
 	if err := validateParentBodySyntax(screenKey, templateName, slot); err != nil {
+		return err
+	}
+	if err := validateAfterCreate(screenKey, templateName, slot); err != nil {
 		return err
 	}
 	fieldKeys := map[string]bool{}
@@ -99,6 +105,9 @@ func validateFormFields(screenKey, templateName string, slot map[string]json.Raw
 			}
 			if isTrue(f.ReadOnly) && (isTrue(f.Required) || isTrue(f.CreateOnly)) {
 				return fmt.Errorf("pantalla %q: el campo %q es read_only: no puede ser required ni create_only", screenKey, f.Key)
+			}
+			if err := validateShownOnly(screenKey, f); err != nil {
+				return err
 			}
 			if hasJSONValue(f.Preselect) {
 				return fmt.Errorf("pantalla %q: el campo %q declara preselect fuera de options_source (solo va en options_source de un remote_select)", screenKey, f.Key)
@@ -225,6 +234,48 @@ func validateFormErrors(screenKey string, slot map[string]json.RawMessage, field
 		if e.Field != "" && !fieldKeys[e.Field] {
 			return fmt.Errorf("pantalla %q: el error %q apunta al campo %q, que no está en fields", screenKey, e.Code, e.Field)
 		}
+	}
+	return nil
+}
+
+// validateShownOnly aplica las reglas de `edit_only` y `copyable` (AR-05.5):
+// son de un valor que solo se enseña. Cualquier otra mezcla es un error de
+// contrato en el cliente, que no abre el formulario.
+func validateShownOnly(screenKey string, f formField) error {
+	switch {
+	case isTrue(f.EditOnly) && !isTrue(f.ReadOnly):
+		return fmt.Errorf("pantalla %q: el campo %q es edit_only: tiene que ser read_only", screenKey, f.Key)
+	case isTrue(f.EditOnly) && f.Type == "remote_select":
+		return fmt.Errorf("pantalla %q: el campo %q es edit_only: no puede ser remote_select", screenKey, f.Key)
+	case isTrue(f.Copyable) && !isTrue(f.ReadOnly):
+		return fmt.Errorf("pantalla %q: el campo %q es copyable: tiene que ser read_only", screenKey, f.Key)
+	case isTrue(f.Copyable) && f.Type != "text":
+		return fmt.Errorf("pantalla %q: el campo %q es copyable: tiene que ser de tipo text, no %q", screenKey, f.Key, f.Type)
+	}
+	return nil
+}
+
+// validateAfterCreate exige que `after_create`, si viene, vaya en un formulario,
+// valga `open_item`, sea de escritura directa y no conviva con `create_outcome`
+// (AR-05.5).
+func validateAfterCreate(screenKey, templateName string, slot map[string]json.RawMessage) error {
+	raw, ok := slot["after_create"]
+	if !ok || !hasJSONValue(raw) {
+		return nil
+	}
+	if templateName != "" && templateName != TemplateFormBasicName {
+		return fmt.Errorf("pantalla %q: after_create solo va en un formulario (%s)", screenKey, TemplateFormBasicName)
+	}
+	var what string
+	if err := json.Unmarshal(raw, &what); err != nil || what != "open_item" {
+		return fmt.Errorf("pantalla %q: after_create %s no es válido (solo open_item)", screenKey, raw)
+	}
+	var mode string
+	if err := json.Unmarshal(slot["write_mode"], &mode); err != nil || mode != "direct" {
+		return fmt.Errorf("pantalla %q: after_create pide write_mode direct", screenKey)
+	}
+	if hasJSONValue(slot["create_outcome"]) {
+		return fmt.Errorf("pantalla %q: after_create y create_outcome no van juntos", screenKey)
 	}
 	return nil
 }
