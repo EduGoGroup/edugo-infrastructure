@@ -142,7 +142,8 @@ func roleGrants() map[string][]string {
 // evaluaciones (dos permisos, Contenido › Mis evaluaciones, la lista y la
 // toma), con sus plantillas y los dos tipos de invitación que exigen las
 // membresías; y, desde la AR-03.1, el rol del representante con la lectura de
-// anuncios.
+// anuncios. Desde la AR-06.3, los permisos y las pantallas de los materiales del
+// estudiante son de su propio recurso (student_topics.go).
 func BuildContract() Contract {
 	var c Contract
 

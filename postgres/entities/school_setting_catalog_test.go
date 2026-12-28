@@ -85,8 +85,11 @@ func TestResolveDefaultFromEnv(t *testing.T) {
 // TestPassThresholdHasNoPlatformDefault (R-220): la nota de corte no tiene
 // número de plataforma, ni en código ni por variable de entorno.
 func TestPassThresholdHasNoPlatformDefault(t *testing.T) {
+	spec, ok := LookupSetting(SettingAssessmentPassThreshold)
+	if !ok || spec.EnvDefault != "" || spec.HardDefault != "" {
+		t.Fatalf("spec = %+v (ok=%v), se esperaba sin EnvDefault ni HardDefault", spec, ok)
+	}
 	t.Setenv("ASSESSMENT_PASS_THRESHOLD_DEFAULT", "55")
-	t.Setenv("ASSESSMENT_PASS_THRESHOLD", "55")
 	if got := ResolveDefault(SettingAssessmentPassThreshold); got != "" {
 		t.Fatalf("ResolveDefault(%q) = %q, se esperaba vacío", SettingAssessmentPassThreshold, got)
 	}

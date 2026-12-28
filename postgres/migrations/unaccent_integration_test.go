@@ -32,8 +32,10 @@ func TestUnaccentExtension(t *testing.T) {
 	}
 
 	check("primera migración")
-	if _, err := migrations.Migrate(db, migrations.MigrateOptions{Force: true, DBUser: "test"}); err != nil {
-		t.Fatalf("segunda migración: %v", err)
+	// Sobre la base ya migrada, con la extensión puesta: una migración forzada no
+	// lo mediría, porque borra `public` y la crea de cero.
+	if err := migrations.ApplyPreGORM(db); err != nil {
+		t.Fatalf("pre_gorm.sql por segunda vez: %v", err)
 	}
-	check("segunda migración")
+	check("segunda vez")
 }

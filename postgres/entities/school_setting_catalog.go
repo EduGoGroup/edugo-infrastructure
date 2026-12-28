@@ -141,8 +141,7 @@ func LookupSetting(key string) (SettingSpec, bool) {
 
 // ValidateSetting valida que key exista en el catálogo y que value cumpla su
 // tipo (enum: valor permitido; int: entero > 0; percent: entero de 1 a 100).
-// Devuelve un error descriptivo
-// en caso contrario.
+// Devuelve un error descriptivo en caso contrario.
 func ValidateSetting(key, value string) error {
 	spec, ok := catalogIndex[key]
 	if !ok {
