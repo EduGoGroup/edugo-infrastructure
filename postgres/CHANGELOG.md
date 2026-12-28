@@ -6,6 +6,22 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.67] - 2026-12-28
+
+AR-06.4 (MVP-06, fase 2): el autor de un tema y de una evaluación es la persona. `SchemaVersion` pasa de 3.119.0 a **3.120.0** y `seedVersion` de `seeds/next`, de 0.26.0 a **0.27.0**. `ComputeFilesHash()` cambia.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`) y learning con los campos nuevos. No se convierten datos, y `uat` no lo recibe (R-218).
+
+### Changed
+
+- **BREAKING**: `content.materials.uploaded_by_membership_id` pasa a `uploaded_by_user_id`, y `assessment.assessment.created_by_membership_id`, a `created_by_user_id`. Las dos son obligatorias, con índice y con clave a `auth.users`, `RESTRICT` (`materials_uploaded_by_fkey` y `assessment_created_by_fkey`).
+- `seeds/next`: sus temas y evaluaciones son de la persona. Sin filas nuevas.
+
+### Removed
+
+- Cuatro CHECK de valores cerrados: `materials_status_check`, `assessment_source_type_check`, `assessment_status_check` y `assessment_purpose_check`. Los valida learning.
+- **BREAKING**: de la semilla vieja, los mundos `demo`, `mp10_material`, `f6_representante` y `n4_evaluacion` de `playground_v2`, y el caso `assessments-list` de `screen_only` en `seeds/e2e`. `all` queda en `base`.
+
 ## [0.900.66] - 2026-12-28
 
 AR-06.3 (MVP-06, fase 2): semillas mínimas y los temas del alumno, aparte. `seeds/next` pasa de `seedVersion` 0.25.0 a **0.26.0** y `SchemaVersion`, de 3.118.0 a **3.119.0**. `ComputeFilesHash()` cambia. Sin tablas, columnas, índices, claves foráneas ni CHECK.

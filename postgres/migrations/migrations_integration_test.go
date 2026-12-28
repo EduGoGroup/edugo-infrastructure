@@ -250,9 +250,8 @@ func TestIntegration(t *testing.T) {
 
 	t.Run("CRUD_Materials_GORM", func(t *testing.T) {
 		seedSchoolID := mustUUID(t, "b1000000-0000-0000-0000-000000000001")
-		// N4 (ADR 0019): content.materials.uploaded_by_membership_id es FK a
-		// academic.memberships (era uploaded_by_teacher_id → auth.users). Se usa
-		// la membresía docente bb…08 (user …05, school b1…01, unidad ac…03).
+		// content.materials.uploaded_by_user_id es FK a auth.users (AR-06.4). Se usa
+		// la docente …05 de la escuela b1…01, con su unidad ac…03.
 		//
 		// MP-09: migrations.Migrate solo siembra system/, que es contrato
 		// puro (sin escuelas, unidades ni membresías), y el paquete
@@ -262,7 +261,7 @@ func TestIntegration(t *testing.T) {
 		if err := playground_v2.Apply(gdb, "base"); err != nil {
 			t.Fatalf("Error aplicando playground_v2 base: %v", err)
 		}
-		seedTeacherMembershipID := mustUUID(t, "bb000000-0000-0000-0000-000000000008")
+		seedTeacherUserID := mustUUID(t, "00000000-0000-0000-0000-000000000005")
 		seedUnitID := mustUUID(t, "ac000000-0000-0000-0000-000000000003")
 
 		// F2 (plan 018): el material es el TEMA (maestro); los datos de archivo
@@ -270,14 +269,14 @@ func TestIntegration(t *testing.T) {
 		// file_url/file_type/file_size_bytes inline pero sí el `summary` (markdown).
 		summary := "## Resumen\nNotas del docente."
 		material := entities.Material{
-			ID:                     uuid.New(),
-			SchoolID:               seedSchoolID,
-			UploadedByMembershipID: seedTeacherMembershipID,
-			AcademicUnitID:         &seedUnitID,
-			Title:                  "Material Integración",
-			Summary:                &summary,
-			Status:                 "ready",
-			IsPublic:               true,
+			ID:               uuid.New(),
+			SchoolID:         seedSchoolID,
+			UploadedByUserID: seedTeacherUserID,
+			AcademicUnitID:   &seedUnitID,
+			Title:            "Material Integración",
+			Summary:          &summary,
+			Status:           "ready",
+			IsPublic:         true,
 		}
 
 		if err := gdb.Create(&material).Error; err != nil {

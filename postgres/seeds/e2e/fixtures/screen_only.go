@@ -23,17 +23,16 @@ import (
 // pertenecen al production seed (UUIDs `10000000-...`) y están
 // protegidas por framework.AssertNotProductionNamespace. Esta fixture
 // asume que esas filas ya existen y se limita a poblar contenido de
-// dominio (ej. una assessment de prueba para `assessments-list`) en el
+// dominio (ej. una nota de prueba para `grades-list`) en el
 // namespace del scenario.
 //
-// Para pantallas que requieren múltiples FKs poco prácticos de armar
-// (ej. `grades-list`: membership + subject + period), se cae al caso
+// Para las demás pantallas se cae al caso
 // "default" — la fixture no falla, sólo se registra que no hay
 // contenido específico. La pantalla seguirá siendo navegable porque el
 // production seed ya provee el chrome.
 type ScreenOnly struct {
 	// ScreenKey identifica la pantalla del production seed
-	// (ej. "assessments-list", "grades-list").
+	// (ej. "grades-list").
 	ScreenKey string
 }
 
@@ -50,7 +49,6 @@ func (f *ScreenOnly) Manifest() framework.FixtureManifest {
 		Provides: []string{"screen_data"},
 		Requires: []string{"school"},
 		Tables: []string{
-			"assessment.assessment",
 			"academic.grades",
 			"academic.memberships",
 			"auth.users",
@@ -61,7 +59,7 @@ func (f *ScreenOnly) Manifest() framework.FixtureManifest {
 		Constants: map[string]string{
 			"E2EFixtureScreenOnlyScreenKey": "{{.ScreenKey}}",
 		},
-		Description: "Crea el contenido mínimo de dominio (assessment, grade, etc.) para que una pantalla del production seed cargue.",
+		Description: "Crea el contenido mínimo de dominio (grade, etc.) para que una pantalla del production seed cargue.",
 	}
 }
 
@@ -91,8 +89,6 @@ func (f *ScreenOnly) Apply(tx *gorm.DB, ctx *framework.ApplyContext) error {
 	ctx.SetConstant("E2EFixtureScreenOnlyScreenKey", f.ScreenKey)
 
 	switch f.ScreenKey {
-	case "assessments-list":
-		return f.applyAssessmentsList(tx, ctx, schoolUUID)
 	case "grades-list":
 		return f.applyGradesList(tx, ctx, schoolUUID)
 	default:
@@ -111,149 +107,6 @@ func (f *ScreenOnly) Apply(tx *gorm.DB, ctx *framework.ApplyContext) error {
 		})
 		return nil
 	}
-}
-
-// applyAssessmentsList crea 1 assessment de prueba para que la pantalla
-// `assessments-list` muestre datos en el scenario.
-//
-// N4 (ADR 0019): el esquema nuevo de assessment.assessment está anclado al
-// modelo de sesión. La evaluación exige tres FKs NOT NULL: school_id, subject_id
-// (→academic.subjects, catálogo de escuela) y created_by_membership_id
-// (→academic.memberships del docente autor). La fixture compone subject + docente
-// (user + membership) con UUIDs determinísticos sufijo 0a55e5500002..0a55e5500004
-// dentro del namespace del scenario, antes de insertar la evaluación.
-func (f *ScreenOnly) applyAssessmentsList(tx *gorm.DB, ctx *framework.ApplyContext, schoolUUID uuid.UUID) error {
-	// 1) Subject (catálogo de escuela; FK RESTRICT de assessment.subject_id).
-	subjectIDStr := framework.MakeUUID(ctx, "0000-0000-0000-0a55e5500002")
-	if err := framework.AssertNotProductionNamespace(subjectIDStr); err != nil {
-		return err
-	}
-	subjectID, err := uuid.Parse(subjectIDStr)
-	if err != nil {
-		return fmt.Errorf("screen_only: subject UUID inválido (%q): %w", subjectIDStr, err)
-	}
-	subject := entities.Subject{
-		ID:       subjectID,
-		SchoolID: schoolUUID,
-		Name:     "ScreenOnly Sample Assessment Subject",
-		IsActive: true,
-	}
-	if err := tx.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "id"}},
-		DoNothing: true,
-	}).Create(&subject).Error; err != nil {
-		return fmt.Errorf("screen_only: insert subject: %w", err)
-	}
-	if err := framework.UpsertBool(tx, subject.TableName(), "id", subject.ID, "is_active", true); err != nil {
-		return err
-	}
-
-	// 2) Teacher user + membership (autor; FK RESTRICT de created_by_membership_id).
-	teacherUserIDStr := framework.MakeUUID(ctx, "0000-0000-0000-0a55e5500003")
-	if err := framework.AssertNotProductionNamespace(teacherUserIDStr); err != nil {
-		return err
-	}
-	teacherUserID, err := uuid.Parse(teacherUserIDStr)
-	if err != nil {
-		return fmt.Errorf("screen_only: teacher user UUID inválido (%q): %w", teacherUserIDStr, err)
-	}
-	teacherEmail := framework.MakeEmail(ctx, "teacher", "screen_only_assessments")
-	teacherUser := entities.User{
-		ID:        teacherUserID,
-		Email:     teacherEmail,
-		FirstName: "ScreenOnly",
-		LastName:  "Teacher",
-		IsActive:  true,
-	}
-	if err := tx.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "email"}},
-		DoNothing: true,
-	}).Create(&teacherUser).Error; err != nil {
-		return fmt.Errorf("screen_only: insert teacher user: %w", err)
-	}
-	if err := framework.UpsertBool(tx, teacherUser.TableName(), "id", teacherUser.ID, "is_active", true); err != nil {
-		return err
-	}
-
-	teacherMembershipIDStr := framework.MakeUUID(ctx, "0000-0000-0000-0a55e5500004")
-	if err := framework.AssertNotProductionNamespace(teacherMembershipIDStr); err != nil {
-		return err
-	}
-	teacherMembershipID, err := uuid.Parse(teacherMembershipIDStr)
-	if err != nil {
-		return fmt.Errorf("screen_only: teacher membership UUID inválido (%q): %w", teacherMembershipIDStr, err)
-	}
-	teacherInvitationTypeID, err := catalog.ResolveInvitationTypeID(tx, "teacher")
-	if err != nil {
-		return fmt.Errorf("screen_only: resolve teacher invitation_type: %w", err)
-	}
-	teacherMembership := entities.Membership{
-		ID:               teacherMembershipID,
-		UserID:           teacherUser.ID,
-		SchoolID:         schoolUUID,
-		InvitationTypeID: teacherInvitationTypeID,
-		Metadata:         json.RawMessage(`{"e2e":true,"fixture":"screen_only","screen_key":"assessments-list"}`),
-		Status:           "active",
-		EnrolledAt:       time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
-	}
-	if err := tx.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "id"}},
-		DoNothing: true,
-	}).Create(&teacherMembership).Error; err != nil {
-		return fmt.Errorf("screen_only: insert teacher membership: %w", err)
-	}
-	if err := framework.UpsertString(tx, teacherMembership.TableName(), "id", teacherMembership.ID, "status", "active"); err != nil {
-		return err
-	}
-
-	// 3) Assessment (esquema nuevo: school_id + subject_id + created_by_membership_id).
-	assessmentID := framework.MakeUUID(ctx, "0000-0000-0000-0a55e5500001")
-	if err := framework.AssertNotProductionNamespace(assessmentID); err != nil {
-		return err
-	}
-	parsed, err := uuid.Parse(assessmentID)
-	if err != nil {
-		return fmt.Errorf("screen_only: assessment UUID inválido (%q): %w", assessmentID, err)
-	}
-
-	title := "ScreenOnly Sample Assessment"
-	desc := "Assessment de prueba creada por la fixture screen_only para poblar la pantalla assessments-list."
-
-	assessment := entities.Assessment{
-		ID:                    parsed,
-		SchoolID:              schoolUUID,
-		CreatedByMembershipID: teacherMembership.ID,
-		SubjectID:             subject.ID,
-		Title:                 title,
-		Description:           &desc,
-		SourceType:            "manual",
-		Status:                "draft",
-		QuestionsCount:        0,
-		PassThreshold:         70,
-		IsTimed:               false,
-		ShuffleQuestions:      false,
-		ShowCorrectAnswers:    true,
-	}
-	if err := tx.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "id"}},
-		DoNothing: true,
-	}).Create(&assessment).Error; err != nil {
-		return fmt.Errorf("screen_only: insert assessment: %w", err)
-	}
-
-	ctx.Provide("screen_data", framework.ProvidedEntity{
-		Kind: "screen_data",
-		ID:   assessmentID,
-		Extra: map[string]string{
-			"screen_key": f.ScreenKey,
-			"content":    "assessment",
-		},
-	})
-	ctx.SetConstant("E2EFixtureScreenOnlyAssessmentID", assessmentID)
-	ctx.SetConstant("E2EFixtureScreenOnlyAssessmentTitle", title)
-	ctx.SetConstant("E2EFixtureScreenOnlyAssessmentSubjectID", subjectIDStr)
-	ctx.SetConstant("E2EFixtureScreenOnlyAssessmentAuthorMembershipID", teacherMembershipIDStr)
-	return nil
 }
 
 // applyGradesList crea el contenido mínimo necesario para que la
@@ -480,14 +333,11 @@ func (f *ScreenOnly) Cleanup(tx *gorm.DB, ctx *framework.ApplyContext) error {
 	prefix := ctx.SchemaPrefix
 	// Orden de borrado: respetamos las FKs. Para grades-list:
 	// grades → memberships → users → academic_periods → academic_units → subjects.
-	// Para assessments-list (N4): assessment.assessment PRIMERO (FK RESTRICT a
-	// subjects y memberships del docente autor) → memberships → users → subjects.
 	// Las tablas que no tienen filas en el scenario devuelven 0 rows.
 	tables := []struct {
 		name string
 		col  string
 	}{
-		{"assessment.assessment", "id"},
 		{"academic.grades", "id"},
 		{"academic.memberships", "id"},
 		{"auth.users", "id"},
@@ -507,7 +357,7 @@ func (f *ScreenOnly) Cleanup(tx *gorm.DB, ctx *framework.ApplyContext) error {
 // poblar con contenido específico. El resto se acepta pero sin
 // inserts adicionales. Útil para tests y mensajes de diagnóstico.
 func SupportedScreenKeys() []string {
-	return []string{"assessments-list", "grades-list"}
+	return []string{"grades-list"}
 }
 
 // FormatSupportedScreenKeys devuelve los screenKeys soportados como
