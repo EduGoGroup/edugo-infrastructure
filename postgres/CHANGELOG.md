@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.66] - 2026-12-28
+
 AR-06.3 (MVP-06, fase 2): semillas mínimas y los temas del alumno, aparte. `seeds/next` pasa de `seedVersion` 0.25.0 a **0.26.0** y `SchemaVersion`, de 3.118.0 a **3.119.0**. `ComputeFilesHash()` cambia. Sin tablas, columnas, índices, claves foráneas ni CHECK.
 
 > **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`), y learning con las rutas `GET /me/materials/:id`: con el de antes, el alumno recibe 403 en sus temas.
