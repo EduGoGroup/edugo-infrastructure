@@ -49,6 +49,12 @@ const StudentAssessmentsPassingScore = 60
 // TimedAssessmentMinutes es el límite de E-2.
 const TimedAssessmentMinutes = 2
 
+// OpenAssessmentsDue es el vencimiento de las evaluaciones que tienen que poder
+// empezarse (AR-06.3). Es una fecha fija y lejana, no relativa a hoy: la versión
+// de la línea lleva la huella de sus filas, y una fecha que se mueve dejaría la
+// base «desactualizada» cada día.
+var OpenAssessmentsDue = utc(2030, time.December, 18, 23)
+
 // ClosedAssessmentUntil es el cierre de la ventana de E-3: un pasado fijo
 // (anterior a la siembra del 2026-12-05) para que la línea sea determinista.
 var ClosedAssessmentUntil = utc(2026, time.December, 1, 0)
@@ -101,7 +107,7 @@ func studentAssessmentDefs() []assessmentDef {
 		{
 			ID: AssessmentFractionsID, AssignmentID: AssessmentAssignmentFractionsID,
 			Title: AssessmentFractionsTitle, Description: "Fracciones equivalentes: reconocerlas y simplificarlas.",
-			DueDate: utc(2026, time.December, 18, 23),
+			DueDate: OpenAssessmentsDue,
 			Questions: []questionDef{
 				{Type: qMultipleChoice, Text: "¿Qué fracción es equivalente a 1/2?", Correct: ptr("2/4"), Options: []string{"2/4", "1/3", "3/5"}, Points: 1},
 				{Type: qTrueFalse, Text: "3/6 y 1/2 son fracciones equivalentes.", Correct: ptr("true"), Options: trueFalseOptions, Points: 1},
@@ -114,7 +120,7 @@ func studentAssessmentDefs() []assessmentDef {
 			ID: AssessmentTimedID, AssignmentID: AssessmentAssignmentTimedID,
 			Title: AssessmentTimedTitle, Description: "Cuatro preguntas en dos minutos.",
 			IsTimed: true, TimeLimit: ptr(TimedAssessmentMinutes),
-			DueDate: utc(2026, time.December, 18, 23),
+			DueDate: OpenAssessmentsDue,
 			Questions: []questionDef{
 				{Type: qMultipleChoice, Text: "¿Cuánto es 3/4 + 1/4?", Correct: ptr("1"), Options: []string{"1", "4/8", "2/4"}, Points: 1},
 				{Type: qMultipleChoice, Text: "¿Cuál de estas fracciones es mayor?", Correct: ptr("2/3"), Options: []string{"2/3", "3/5", "1/2"}, Points: 1},

@@ -36,6 +36,8 @@ const (
 	ResourceMembershipsID        = "5eed0002-0000-0000-0000-000000000018"
 	ResourceInvitationsID        = "5eed0002-0000-0000-0000-000000000019"
 	ResourceJoinRequestsID       = "5eed0002-0000-0000-0000-000000000020"
+	ResourceMaterialsStudentID   = "5eed0002-0000-0000-0000-000000000021"
+	ResourceMyTeachingID         = "5eed0002-0000-0000-0000-000000000022"
 
 	PermAnnouncementsReadID   = "5eed0003-0000-0000-0000-000000000001"
 	PermAnnouncementsCreateID = "5eed0003-0000-0000-0000-000000000002"
@@ -83,6 +85,9 @@ const (
 	PermApproveSchoolStudentID      = "5eed0003-0000-0000-0000-000000000043"
 	PermApproveUnitTeacherID        = "5eed0003-0000-0000-0000-000000000044"
 	PermApproveUnitStudentID        = "5eed0003-0000-0000-0000-000000000045"
+	PermMaterialsStudentReadID      = "5eed0003-0000-0000-0000-000000000046"
+	PermMaterialsStudentDownloadID  = "5eed0003-0000-0000-0000-000000000047"
+	PermMyTeachingReadOwnID         = "5eed0003-0000-0000-0000-000000000048"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"

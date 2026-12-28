@@ -81,7 +81,7 @@ func buildReviewAssessment(w *World) {
 	w.AssessmentAssignments = append(w.AssessmentAssignments, entities.AssessmentAssignment{
 		ID: id(AssessmentAssignmentReviewID), AssessmentID: assessmentID,
 		SubjectOfferingID: offering, AssignedByMembershipID: author,
-		DueDate: ptr(utc(2026, time.December, 20, 23)), AssignedAt: created,
+		DueDate: ptr(OpenAssessmentsDue), AssignedAt: created,
 		CreatedAt: created, UpdatedAt: created,
 	})
 

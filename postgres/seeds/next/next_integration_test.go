@@ -21,17 +21,18 @@ import (
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
 // la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1, las
-// HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1 y la HU-05.3, ni una más.
+// HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1, la HU-05.3 y la AR-06.3, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             45,
-	"iam.role_grants":             51,
-	"iam.resources":               20,
+	"iam.permissions":             48,
+	"iam.role_grants":             52,
+	"iam.resources":               22,
 	"academic.invitation_types":   4,
 	"ui_config.screen_templates":  9,
 	"ui_config.screen_instances":  35,
 	"ui_config.resource_screens":  32,
 	"academic.schools":            2,
+	"academic.school_settings":    6,
 	"academic.academic_units":     4,
 	"academic.academic_periods":   2,
 	"academic.subjects":           2,
@@ -122,7 +123,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	// La estudiante lleva los dos grants de sus materiales y aterriza en su
 	// lista (HU-02.1); el docente aterriza en la de anuncios.
 	expectInt(t, gdb, 2, `SELECT count(*) FROM iam.role_grants WHERE role_id = ?
-		AND pattern IN ('content.materials.read', 'content.materials.download')`, next.RoleStudentID)
+		AND pattern IN ('content.materials_student.read', 'content.materials_student.download')`, next.RoleStudentID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key = 'my-materials-list'`, next.RoleStudentID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key = 'announcements-list'`, next.RoleTeacherID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = '*'`, next.RoleSuperAdminID)
@@ -132,13 +133,24 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE c.key = 'announcements' AND p.key = 'academic' AND c.is_menu_visible AND p.is_menu_visible`)
 	expectInt(t, gdb, 3, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'announcements' AND is_active`)
 
-	// Contenido › Materiales, con la lista y el detalle (HU-02.1).
+	// El recurso `materials` es del docente y todavía no abre nada (AR-06.3).
+	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.role_grants WHERE pattern LIKE 'content.materials.%'`)
+	expectInt(t, gdb, 0, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'materials'`)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'my_teaching' AND NOT is_menu_visible`)
+
+	// Los ajustes de cada escuela, con su propia nota de corte (AR-06.3).
+	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.school_settings
+		WHERE school_id = ? AND key = 'assessment.pass_threshold' AND value = '60'`, next.SchoolSanIgnacioID)
+	expectInt(t, gdb, 1, `SELECT count(*) FROM academic.school_settings
+		WHERE school_id = ? AND key = 'assessment.pass_threshold' AND value = '70'`, next.SchoolAcademyID)
+
+	// Contenido › Materiales del alumno, con la lista y el detalle (HU-02.1, AR-06.3).
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
-		WHERE c.key = 'materials' AND p.key = 'content' AND c.is_menu_visible AND p.is_menu_visible`)
+		WHERE c.key = 'materials_student' AND p.key = 'content' AND c.is_menu_visible AND p.is_menu_visible`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
-		WHERE resource_key = 'materials' AND screen_type = 'list' AND screen_key = 'my-materials-list' AND is_default`)
+		WHERE resource_key = 'materials_student' AND screen_type = 'list' AND screen_key = 'my-materials-list' AND is_default`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM ui_config.resource_screens
-		WHERE resource_key = 'materials' AND screen_type = 'detail' AND screen_key = 'material-detail'`)
+		WHERE resource_key = 'materials_student' AND screen_type = 'detail' AND screen_key = 'material-detail'`)
 
 	// El material asignado a 5to A, con su PDF en la clave que firma learning, y
 	// sofia inscrita en la oferta: lo que lee `/me/materials`.

@@ -17,6 +17,9 @@ CREATE SCHEMA IF NOT EXISTS notifications;
 -- Extensions
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+-- unaccent (AR-06.3): comparar sin tildes. El esquema va escrito para que no
+-- dependa de quién migra.
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
 
 -- Schema version table (lives in public to survive partial schema drops)
 CREATE TABLE IF NOT EXISTS public.schema_version (

@@ -21,8 +21,9 @@ const (
 	PermAnnouncementsUpdate = "academic.announcements.update"
 	PermAnnouncementsDelete = "academic.announcements.delete"
 
-	// Las dos del material del estudiante (HU-02.1): leer la lista y el
-	// detalle, y pedir la URL firmada de un archivo.
+	// Las dos de los temas del docente. Nadie las lleva desde la AR-06.3: el
+	// alumno tiene las suyas (student_topics.go) y al docente se las da la
+	// AR-06.13b.
 	PermMaterialsRead     = "content.materials.read"
 	PermMaterialsDownload = "content.materials.download"
 
@@ -88,7 +89,8 @@ type Contract struct {
 }
 
 // roleGrants son los grants de cada rol, por nombre de rol. La estudiante lleva
-// los dos de sus materiales desde la HU-02.1 (el menú le trae «Materiales») y
+// los dos de sus temas (el menú le trae «Materiales»), que desde la AR-06.3 son
+// los propios, en el mismo hueco para no mover el id de ningún otro grant, y
 // los dos de sus evaluaciones desde la HU-02.2, explícitos: sin `.attempt`,
 // `start` da 403.
 func roleGrants() map[string][]string {
@@ -104,8 +106,8 @@ func roleGrants() map[string][]string {
 			PermAssessmentsCreate,
 		},
 		RoleStudent: {
-			PermMaterialsRead,
-			PermMaterialsDownload,
+			PermMaterialsStudentRead,
+			PermMaterialsStudentDownload,
 			PermAssessmentsStudentRead,
 			PermAssessmentsStudentAttempt,
 		},
@@ -140,7 +142,8 @@ func roleGrants() map[string][]string {
 // evaluaciones (dos permisos, Contenido › Mis evaluaciones, la lista y la
 // toma), con sus plantillas y los dos tipos de invitación que exigen las
 // membresías; y, desde la AR-03.1, el rol del representante con la lectura de
-// anuncios.
+// anuncios. Desde la AR-06.3, los permisos y las pantallas de los materiales del
+// estudiante son de su propio recurso (student_topics.go).
 func BuildContract() Contract {
 	var c Contract
 
@@ -305,6 +308,7 @@ func BuildContract() Contract {
 	appendAdmissionsContract(&c)
 	appendInvitationScreens(&c)
 	appendJoinRequestScreens(&c)
+	appendStudentTopicsContract(&c)
 	return c
 }
 
