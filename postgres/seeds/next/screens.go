@@ -18,8 +18,9 @@ const (
 	ScreenMyMaterialsListKey = "my-materials-list"
 	ScreenMaterialDetailKey  = "material-detail"
 
+	// MyMaterialsAPIBasePath es la ruta de las dos: el alumno no usa la del
+	// docente, `/api/v1/materials` (AR-06.3).
 	MyMaterialsAPIBasePath = "/api/v1/me/materials"
-	MaterialsAPIBasePath   = "/api/v1/materials"
 
 	// Las evaluaciones del estudiante (HU-02.2, decisión 5): la lista de las
 	// asignadas (SDUI total, filas anidadas y sin paginar) y la toma (vía
@@ -241,7 +242,7 @@ const materialDetailSlotData = `{
   "title": "Material",
   "page_title": "Material",
   "api_prefix": "learning",
-  "api_base_path": "/api/v1/materials",
+  "api_base_path": "/api/v1/me/materials",
   "item_path": "/{id}",
   "title_key": "title",
   "sections": [
@@ -405,13 +406,13 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 			ID: id(ScreenMyMaterialsListID), ScreenKey: ScreenMyMaterialsListKey, TemplateID: id(TemplateListReadID),
 			Name: "Mis materiales", Description: ptr("Materiales asignados al estudiante"),
 			SlotData: json.RawMessage(myMaterialsListSlotData), Scope: "unit",
-			RequiredPermission: ptr(PermMaterialsRead), IsActive: true,
+			RequiredPermission: ptr(PermMaterialsStudentRead), IsActive: true,
 		},
 		{
 			ID: id(ScreenMaterialDetailID), ScreenKey: ScreenMaterialDetailKey, TemplateID: id(TemplateDetailID),
 			Name: "Detalle de material", Description: ptr("Un material con sus archivos"),
 			SlotData: json.RawMessage(materialDetailSlotData), Scope: "unit",
-			RequiredPermission: ptr(PermMaterialsRead), IsActive: true,
+			RequiredPermission: ptr(PermMaterialsStudentRead), IsActive: true,
 		},
 		{
 			ID: id(ScreenAssignedAssessmentsListID), ScreenKey: ScreenAssignedAssessmentsListKey, TemplateID: id(TemplateListReadID),
@@ -445,13 +446,13 @@ func buildScreens() ([]entities.ScreenTemplate, []entities.ScreenInstance, []ent
 			ScreenType: "form", IsDefault: false, SortOrder: 1, IsActive: true,
 		},
 		{
-			ID: id(ResourceScreenMaterialsListID), ResourceID: id(ResourceMaterialsID),
-			ResourceKey: ResourceMaterialsKey, ScreenKey: ScreenMyMaterialsListKey,
+			ID: id(ResourceScreenMaterialsListID), ResourceID: id(ResourceMaterialsStudentID),
+			ResourceKey: ResourceMaterialsStudentKey, ScreenKey: ScreenMyMaterialsListKey,
 			ScreenType: "list", IsDefault: true, SortOrder: 0, IsActive: true,
 		},
 		{
-			ID: id(ResourceScreenMaterialsDetailID), ResourceID: id(ResourceMaterialsID),
-			ResourceKey: ResourceMaterialsKey, ScreenKey: ScreenMaterialDetailKey,
+			ID: id(ResourceScreenMaterialsDetailID), ResourceID: id(ResourceMaterialsStudentID),
+			ResourceKey: ResourceMaterialsStudentKey, ScreenKey: ScreenMaterialDetailKey,
 			ScreenType: "detail", IsDefault: false, SortOrder: 1, IsActive: true,
 		},
 		{

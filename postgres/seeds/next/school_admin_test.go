@@ -49,8 +49,8 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 		"teacher content.assessments.read",
 		"teacher content.assessments.review",
 		"teacher content.assessments.create",
-		"student content.materials.read",
-		"student content.materials.download",
+		"student content.materials_student.read",
+		"student content.materials_student.download",
 		"student content.assessments_student.read",
 		"student content.assessments_student.attempt",
 		"guardian academic.announcements.read",
@@ -61,8 +61,8 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 		"guardian dashboard.view",
 		"guardian academic.my_wards_materials.download",
 	}
-	if len(c.Grants) != len(wantFirst)+32 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+32)
+	if len(c.Grants) != len(wantFirst)+33 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+33)
 	}
 
 	var adminGrants []entities.RoleGrant

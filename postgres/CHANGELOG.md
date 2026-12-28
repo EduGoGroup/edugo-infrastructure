@@ -6,6 +6,27 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+AR-06.3 (MVP-06, fase 2): semillas mínimas y los temas del alumno, aparte. `seeds/next` pasa de `seedVersion` 0.25.0 a **0.26.0** y `SchemaVersion`, de 3.118.0 a **3.119.0**. `ComputeFilesHash()` cambia. Sin tablas, columnas, índices, claves foráneas ni CHECK.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`), y learning con las rutas `GET /me/materials/:id`: con el de antes, el alumno recibe 403 en sus temas.
+
+### Added
+
+- Extensión `unaccent` en `public`, para comparar sin tildes. Ninguna consulta la usa todavía.
+- `assessment.pass_threshold` en el catálogo de ajustes de escuela, de un tipo nuevo, `SettingTypePercent` (entero de 1 a 100). Sin variable ni valor en código: `ResolveDefault` da `""`, «la escuela no la tiene».
+- `seeds/next/student_topics.go`: recursos `materials_student` y `my_teaching`, permisos `content.materials_student.read` y `.download` y `academic.my_teaching.read:own`, y el grant de este último al docente (ordinal 52).
+- `seeds/next/school_settings.go`: seis ajustes, la IA encendida en las dos escuelas y su nota de corte (60 y 70). `Validate` rechaza una clave desconocida, un valor fuera de rango, una escuela ajena y una fila repetida.
+
+### Changed
+
+- Los dos grants del alumno sobre sus temas pasan de `content.materials.*` a `content.materials_student.*`, en su mismo id. Sus dos pantallas cuelgan del recurso nuevo, y `material-detail` lee de `/api/v1/me/materials`. Nadie lleva ya `content.materials.*`.
+- «Prueba de fracciones», «Control cronometrado» y «Evaluación de geometría» vencen el 2030-12-18 23:00 UTC (`OpenAssessmentsDue`).
+- Los dos textos de «Cerrar revisión» dicen que una respuesta sin puntos cuenta cero.
+
+### Removed
+
+- `next.MaterialsAPIBasePath`: ninguna pantalla de la línea usa la ruta del docente.
+
 ## [0.900.65] - 2026-12-27
 
 HU-05.3 (MVP-05, fase 3): las solicitudes de ingreso en `seeds/next` (`seedVersion` 0.24.0 → **0.25.0**). Sin migraciones, permisos, recursos ni cuentas nuevas; `SchemaVersion` y `ComputeFilesHash()` no cambian.

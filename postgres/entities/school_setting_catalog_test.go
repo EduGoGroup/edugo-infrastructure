@@ -22,6 +22,14 @@ func TestValidateSetting(t *testing.T) {
 		{"int cero import.max_questions=0", SettingImportMaxQuestions, "0", true},
 		{"int negativo import.max_questions=-1", SettingImportMaxQuestions, "-1", true},
 		{"int no numérico import.max_json_bytes", SettingImportMaxJSONBytes, "abc", true},
+		{"percent mínimo", SettingAssessmentPassThreshold, "1", false},
+		{"percent 60", SettingAssessmentPassThreshold, "60", false},
+		{"percent máximo", SettingAssessmentPassThreshold, "100", false},
+		{"percent cero", SettingAssessmentPassThreshold, "0", true},
+		{"percent 101", SettingAssessmentPassThreshold, "101", true},
+		{"percent con decimales", SettingAssessmentPassThreshold, "60.5", true},
+		{"percent vacío", SettingAssessmentPassThreshold, "", true},
+		{"percent texto", SettingAssessmentPassThreshold, "sesenta", true},
 		{"clave desconocida", "llm.unknown.key", "x", true},
 	}
 	for _, tc := range cases {
@@ -71,6 +79,16 @@ func TestResolveDefaultFromEnv(t *testing.T) {
 	t.Setenv(spec.EnvDefault, "maybe")
 	if got := ResolveDefault(SettingLLMReviewMode); got != spec.HardDefault {
 		t.Fatalf("ResolveDefault con env inválida = %q, se esperaba el default duro %q", got, spec.HardDefault)
+	}
+}
+
+// TestPassThresholdHasNoPlatformDefault (R-220): la nota de corte no tiene
+// número de plataforma, ni en código ni por variable de entorno.
+func TestPassThresholdHasNoPlatformDefault(t *testing.T) {
+	t.Setenv("ASSESSMENT_PASS_THRESHOLD_DEFAULT", "55")
+	t.Setenv("ASSESSMENT_PASS_THRESHOLD", "55")
+	if got := ResolveDefault(SettingAssessmentPassThreshold); got != "" {
+		t.Fatalf("ResolveDefault(%q) = %q, se esperaba vacío", SettingAssessmentPassThreshold, got)
 	}
 }
 

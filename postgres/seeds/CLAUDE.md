@@ -67,6 +67,8 @@ Una base lleva **una línea o la otra**, nunca las dos:
 | `school_admin_admissions.go` | Las admisiones (AR-05.1): recursos `invitations` y `join_requests`, nueve permisos del directivo, tipo de invitación `guardian`, las ocho equivalencias de tipo a rol (`school_invitation_roles`), las tres cuentas sin escuela y `validateInvitationRoles` |
 | `school_admin_invitations.go` | Las invitaciones del directivo (HU-05.1): pantallas `invitations-list` (sin paginar) e `invitation-form` (escritura directa, `after_create: "open_item"`, código `copyable`, acción `revoke`) y sus `resource_screens`; sin permisos nuevos |
 | `school_admin_join_requests.go` | Las solicitudes de ingreso (HU-05.3): pantallas `join-requests-list` (la bandeja de la escuela, sin acciones) y `join-request-form` (solo lectura, escritura directa, un «Aprobar» por tipo con su permiso y «Rechazar») y sus `resource_screens`; sin permisos nuevos. Solo el directivo aprueba: `TestOnlyTheSchoolAdminApproves` dice por qué antes de dárselo a otro rol |
+| `student_topics.go` | Los temas del alumno, aparte de los del docente (AR-06.3): recursos `materials_student` (en el menú) y `my_teaching` (fuera), sus tres permisos y el grant del docente. Los dos grants del alumno van en `roleGrants()`, en el hueco de los que sustituyen: **es la única excepción a «los grants nuevos van al final»**. El recurso `materials` se queda sin grants ni pantallas hasta que lo recoja el docente |
+| `school_settings.go` | Los ajustes de cada escuela (AR-06.3): generar y corregir con IA, encendidos, y la nota de corte (60 y 70, distintas a propósito); `validateSchoolSettings` los cruza con el catálogo de `entities` |
 
 **Cómo crece**: cada fila entra con la ficha (HU o arranque) que la usa. Nada «por si acaso»: un rol, un
 permiso o una pantalla que ninguna ruta de la tabla de la ficha use no se copia. Al añadir filas:
@@ -79,6 +81,9 @@ permiso o una pantalla que ninguna ruta de la tabla de la ficha use no se copia.
 3. Sube los conteos de `next_integration_test.go` (`lineRowCounts`): la prueba afirma el número exacto de
    filas por tabla, ni una más.
 4. Añade la ruta nueva a `routeTable` en `edugo-dev-environment/test/integration/next_line_routes/`.
+
+**Las fechas son fijas.** `SeedVersion()` lleva la huella de las filas: con una fecha relativa a hoy, la base saldría
+«desactualizada» cada día. Lo que tiene que poder empezarse vence en `OpenAssessmentsDue` (2030).
 
 **Lo que no hace**: no importa `system/` ni `playground_v2/` (tampoco `playground_v2/common`, que arrastra
 `system/l4`). Los usuarios no llevan credencial: entran por identity-core, igual que los de `base`.
