@@ -1240,7 +1240,11 @@ import (
 //     assessment.assessment_attempt hacia su alumno, pasan de CASCADE a RESTRICT
 //     (R-203). Falta fk_schools_concept_type a propósito (R-204). Sin tablas,
 //     columnas, índices ni CHECK. Llega al recrear la base.
-const SchemaVersion = "3.118.0"
+//   - 3.119.0 (MVP-06, AR-06.3 — comparar sin tildes): la extensión `unaccent`
+//     en `public`, en pre_gorm.sql → ComputeFilesHash() cambia. Sin tablas,
+//     columnas, índices ni CHECK, y ninguna consulta la usa todavía. Llega al
+//     recrear la base.
+const SchemaVersion = "3.119.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).
