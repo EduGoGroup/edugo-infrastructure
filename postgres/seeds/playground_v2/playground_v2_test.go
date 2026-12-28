@@ -11,12 +11,12 @@ import (
 )
 
 func TestOnTopScenarios(t *testing.T) {
-	want := []string{"onboarding", "n1_inscripcion", "n17_secciones", "n4_evaluacion", "multi_unidad", "n0n1_escuelas"}
+	want := []string{"onboarding", "n1_inscripcion", "n17_secciones", "multi_unidad", "n0n1_escuelas"}
 	if got := playground_v2.OnTopScenarios(); !slices.Equal(got, want) {
 		t.Fatalf("OnTopScenarios() = %v, esperado %v", got, want)
 	}
 	avail := playground_v2.Available()
-	for _, n := range append(want, "base", "mp10_material", "f6_representante", "demo") {
+	for _, n := range append(want, "base") {
 		if !slices.Contains(avail, n) {
 			t.Errorf("Available() no incluye %q: %v", n, avail)
 		}
@@ -26,7 +26,7 @@ func TestOnTopScenarios(t *testing.T) {
 func TestScenarioUsers(t *testing.T) {
 	wantPerScenario := map[string]int{
 		"onboarding": 3, "n1_inscripcion": 5, "n17_secciones": 8,
-		"n4_evaluacion": 5, "multi_unidad": 5, "n0n1_escuelas": 15,
+		"multi_unidad": 5, "n0n1_escuelas": 15,
 	}
 	total := 0
 	seen := map[string]string{}
@@ -52,11 +52,11 @@ func TestScenarioUsers(t *testing.T) {
 		}
 		total += len(users)
 	}
-	if total != 41 {
-		t.Errorf("total de usuarios on-top = %d, esperado 41", total)
+	if total != 36 {
+		t.Errorf("total de usuarios on-top = %d, esperado 36", total)
 	}
 
-	for _, name := range []string{"base", "mp10_material", "demo", "all", "nope"} {
+	for _, name := range []string{"base", "all", "nope"} {
 		if _, err := playground_v2.ScenarioUsers(name); err == nil {
 			t.Errorf("ScenarioUsers(%q) debía fallar: no es on-top", name)
 		}

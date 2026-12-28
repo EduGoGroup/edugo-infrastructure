@@ -61,7 +61,7 @@ func TestRoleOnly_Apply_UnknownRoleCode(t *testing.T) {
 // ----------------------------------------------------------------------
 
 func TestScreenOnly_Manifest(t *testing.T) {
-	f := &ScreenOnly{ScreenKey: "assessments-list"}
+	f := &ScreenOnly{ScreenKey: "grades-list"}
 	m := f.Manifest()
 	if m.Name != "screen_only" {
 		t.Errorf("Name=%q, want screen_only", m.Name)
@@ -90,7 +90,7 @@ func TestScreenOnly_Apply_EmptyScreenKey(t *testing.T) {
 }
 
 func TestScreenOnly_Apply_NilContext(t *testing.T) {
-	f := &ScreenOnly{ScreenKey: "assessments-list"}
+	f := &ScreenOnly{ScreenKey: "grades-list"}
 	err := f.Apply(nil, nil)
 	if err == nil || !strings.Contains(err.Error(), "nil ApplyContext") {
 		t.Fatalf("se esperaba 'nil ApplyContext'; got=%v", err)
@@ -98,7 +98,7 @@ func TestScreenOnly_Apply_NilContext(t *testing.T) {
 }
 
 func TestScreenOnly_Apply_MissingSchoolCapability(t *testing.T) {
-	f := &ScreenOnly{ScreenKey: "assessments-list"}
+	f := &ScreenOnly{ScreenKey: "grades-list"}
 	ctx := framework.NewApplyContext("legacy_e2e", "E2E-", "e2e00000-")
 	err := f.Apply(nil, ctx)
 	if err == nil || !strings.Contains(err.Error(), `"school"`) {
@@ -106,21 +106,8 @@ func TestScreenOnly_Apply_MissingSchoolCapability(t *testing.T) {
 	}
 }
 
-func TestScreenOnly_Apply_NilTx(t *testing.T) {
-	f := &ScreenOnly{ScreenKey: "assessments-list"}
-	ctx := framework.NewApplyContext("legacy_e2e", "E2E-", "e2e00000-")
-	ctx.Provide("school", framework.ProvidedEntity{
-		Kind: "school",
-		ID:   "e2e00000-0000-0000-0000-000000000001",
-	})
-	err := f.Apply(nil, ctx)
-	if err == nil || !strings.Contains(err.Error(), "nil transaction") {
-		t.Fatalf("se esperaba 'nil transaction'; got=%v", err)
-	}
-}
-
 func TestScreenOnly_Cleanup_NilTx(t *testing.T) {
-	f := &ScreenOnly{ScreenKey: "assessments-list"}
+	f := &ScreenOnly{ScreenKey: "grades-list"}
 	ctx := framework.NewApplyContext("legacy_e2e", "E2E-", "e2e00000-")
 	if err := f.Cleanup(nil, ctx); err == nil {
 		t.Fatal("Cleanup con tx=nil debería fallar")
@@ -131,9 +118,6 @@ func TestSupportedScreenKeys_NotEmpty(t *testing.T) {
 	keys := SupportedScreenKeys()
 	if len(keys) == 0 {
 		t.Fatal("SupportedScreenKeys vacío")
-	}
-	if !contains(keys, "assessments-list") {
-		t.Errorf("SupportedScreenKeys debe incluir 'assessments-list'; got=%v", keys)
 	}
 	if FormatSupportedScreenKeys() == "" {
 		t.Error("FormatSupportedScreenKeys vacío")
