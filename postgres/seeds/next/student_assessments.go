@@ -220,13 +220,13 @@ func submittedAttempts() []attemptDef {
 func buildStudentAssessments(w *World) {
 	created := utc(2026, time.November, 16, 9)
 	assigned := utc(2026, time.November, 16, 10)
-	author := id(MembershipTeacherFifthAID)
+	signer := id(MembershipTeacherFifthAID)
 	questionsOf := map[string][]entities.Question{}
 
 	qn, on := 0, 0
 	for _, d := range studentAssessmentDefs() {
 		w.Assessments = append(w.Assessments, entities.Assessment{
-			ID: id(d.ID), SchoolID: id(SchoolSanIgnacioID), CreatedByMembershipID: author,
+			ID: id(d.ID), SchoolID: id(SchoolSanIgnacioID), CreatedByUserID: id(TeacherUserID),
 			SubjectID: id(SubjectMathID), Title: d.Title, Description: ptr(d.Description),
 			SourceType: "manual", Status: "published", Purpose: "exam",
 			QuestionsCount: len(d.Questions), PassThreshold: StudentAssessmentsPassingScore,
@@ -253,7 +253,7 @@ func buildStudentAssessments(w *World) {
 		}
 		w.AssessmentAssignments = append(w.AssessmentAssignments, entities.AssessmentAssignment{
 			ID: id(d.AssignmentID), AssessmentID: id(d.ID), SubjectOfferingID: id(OfferingMathID),
-			AssignedByMembershipID: author, DueDate: ptr(d.DueDate), AssignedAt: assigned,
+			AssignedByMembershipID: signer, DueDate: ptr(d.DueDate), AssignedAt: assigned,
 			CreatedAt: assigned, UpdatedAt: assigned,
 		})
 	}
@@ -277,7 +277,7 @@ func buildStudentAssessments(w *World) {
 				answer.UpdatedAt = reviewed
 				w.AttemptReviews = append(w.AttemptReviews, entities.AttemptReview{
 					ID: id(AttemptReviewReadingOpenID), AttemptAnswerID: answer.ID,
-					ReviewerMembershipID: author, PointsAwarded: given.Points,
+					ReviewerMembershipID: signer, PointsAwarded: given.Points,
 					Feedback: ptr(ReadingOpenReviewFeedback), ReviewSource: "teacher",
 					CreatedAt: reviewed, UpdatedAt: reviewed,
 				})

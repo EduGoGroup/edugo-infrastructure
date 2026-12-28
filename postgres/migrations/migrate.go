@@ -142,7 +142,7 @@ func Migrate(db *sql.DB, opts MigrateOptions) (MigrateResult, error) {
 
 	if line != SeedLineNext && opts.PlaygroundV2 != "" {
 		// playground_v2.Apply usa registry propio. "all" expande a los fixtures
-		// autónomos (base, mp10_material, f6_representante); un escenario on-top
+		// autónomos (base); un escenario on-top
 		// (plan 053 T5.2) falla aquí listando los usuarios ausentes, porque en una
 		// BD recién forzada no existen los usuarios que crea la API (el camino es
 		// migrar con base, crear los usuarios y llamar a playground_v2.ApplyOnTop).

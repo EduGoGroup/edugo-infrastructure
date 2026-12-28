@@ -27,20 +27,14 @@ Fuera del rebuild, cualquier cambio que altere el output de `ComputeFilesHash()`
 >   de tenant. Siempre se aplica.
 > - `playground_v2/` = **único mundo de datos** (fotos inmutables, versionadas, componibles). `base` es
 >   el **fixture por defecto**: `make docker-recreate` / `cloud-migrate` siembran `system` + `base`.
->   Los focalizados (`n4_evaluacion`, `onboarding`, `n1_inscripcion`, `n17_secciones`, `multi_unidad`,
+>   Los focalizados (`onboarding`, `n1_inscripcion`, `n17_secciones`, `multi_unidad`,
 >   `n0n1_escuelas`) son **on-top** desde el plan 053 T5.2: no crean usuarios. Van encima de `base`;
 >   sus usuarios (`playground_v2.ScenarioUsers`) los crea antes la API de identidad y luego se aplica
 >   `playground_v2.ApplyOnTop`, que los resuelve por email y encola su sync en
->   `auth.identity_sync_outbox`. `all` solo expande a los autónomos (`base`, `mp10_material`,
->   `f6_representante`), que invocan `base.Apply` (trunca todo): aplícalos antes que cualquier on-top.
->   `demo` (HU-DEMO.5) es autónomo pero queda **fuera de `all`** (registro `standalone`): es el mundo de
->   la base de demo y solo se aplica con `--playground-v2=demo` sobre una base recién recreada (no trunca).
->   Su comprobación «se niega si encuentra otra escuela» **no protege por el migrador**: `--playground-v2`
->   fuerza la recreación y los esquemas se borran antes. Solo vale para quien llama a `demo.Apply` como
->   librería; contra la base equivocada, la guarda es `scripts/plan-b/demo-db-guard.sh` del repo raíz.
+>   `auth.identity_sync_outbox`. `all` solo expande a los autónomos (`base`), que
+>   trunca todo: aplícalo antes que cualquier on-top.
 > - **Eliminados:** `seeds/demo/` y `seeds/playground/` (v1). Ya no existen ni se invocan. Si ves
->   referencias a ellos en docs viejas/journal, es historia. `playground_v2/demo/` es otra cosa: el
->   fixture de la demo en KMP.
+>   referencias a ellos en docs viejas/journal, es historia.
 
 ### Dos líneas de seed (R-091, AR-02.2)
 
@@ -110,15 +104,12 @@ Implementado por capas que cumplen la interfaz `Layer` (métodos `Name()`, `Seed
 Fotos inmutables y componibles sobre el contrato L0–L4. `base` es el default neutro; el resto son
 focalizados que componen encima.
 
-- `playground_v2/playground_v2.go` — registry de fixtures (`base`, `n4_evaluacion`, `onboarding`, …).
+- `playground_v2/playground_v2.go` — registry de fixtures (`base`, `onboarding`, …).
 - `playground_v2/base/base.go` — `base.Apply(gdb)`. **Fixture por defecto** que reproduce el dataset de
   desarrollo (2 escuelas, 9 usuarios `@edugo.test`, login `12345678`). Es la fuente que consumen también
   los tests de integración de las 4 APIs y los flow-tests de dev-environment (repointados desde el viejo
   `demo.ApplyDemo`). super_admin del mundo `base` = `super@edugo.test` (`base` resiembra `auth.users`, así
   que el bootstrap L0 `super_admin@edugo.system` queda sobrescrito dentro de este mundo).
-- `playground_v2/demo/` — `demo.Apply(gdb)`. El mundo de la demo en KMP (MVP-DEMO): «Colegio Los Aromos»,
-  cuatro cuentas con el `sub` de identity-core como id y 18 alumnos de relleno, con fechas relativas al
-  momento de aplicar. Rango de ids propio `de0000DD-…`, partido por dominio. Fuera de `all`.
 - `playground_v2/common/` — helpers compartidos de seed (`Seed*` con `Spec` structs).
 
 ### e2e/ — Fixtures focalizables (plan E2E + system-data-quality, Fase C)

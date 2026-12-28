@@ -1244,7 +1244,16 @@ import (
 //     en `public`, en pre_gorm.sql → ComputeFilesHash() cambia. Sin tablas,
 //     columnas, índices ni CHECK, y ninguna consulta la usa todavía. Llega al
 //     recrear la base.
-const SchemaVersion = "3.119.0"
+//   - 3.120.0 (MVP-06, AR-06.4 — el autor es la persona): content.materials
+//     cambia uploaded_by_membership_id por uploaded_by_user_id, y
+//     assessment.assessment, created_by_membership_id por created_by_user_id,
+//     las dos obligatorias, con índice y con clave a auth.users RESTRICT
+//     (materials_uploaded_by_fkey, que sustituye a materials_membership_fkey, y
+//     assessment_created_by_fkey). Salen cuatro CHECK: materials_status_check,
+//     assessment_source_type_check, assessment_status_check y
+//     assessment_purpose_check. ComputeFilesHash() cambia. No se convierten
+//     datos: llega al recrear la base.
+const SchemaVersion = "3.120.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).

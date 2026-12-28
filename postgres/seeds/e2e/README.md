@@ -38,7 +38,7 @@ Fixture A (Provides:["school"])   Fixture B (Requires:["school"])
 | Nombre              | Provides                                      | Requires        | Tablas tocadas                                                              |
 |---------------------|-----------------------------------------------|-----------------|------------------------------------------------------------------------------|
 | `role_only`         | `school`, `user`, `user_role`, `membership`   | —               | `academic.schools`, `auth.users`, `iam.user_roles`, `academic.memberships`  |
-| `screen_only`       | `screen_data`                                 | `school`        | depende del `ScreenKey`: `assessment.assessment` (`assessments-list`); `academic.{subjects,academic_periods,memberships,grades}` + `auth.users` (`grades-list`) |
+| `screen_only`       | `screen_data`                                 | `school`        | depende del `ScreenKey`: `academic.{subjects,academic_periods,memberships,grades}` + `auth.users` (`grades-list`) |
 | `readonly_role`     | `readonly_role`                               | —               | `iam.roles` (overlay), `iam.role_permissions` (con SchemaPrefix)            |
 | `partial_crud`      | `partial_crud_role`                           | —               | `iam.roles`, `iam.role_permissions`                                         |
 | `menu_subtree`      | `menu_subtree`                                | `readonly_role` | `iam.role_permissions` (subset según subtree)                               |

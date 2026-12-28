@@ -12,9 +12,8 @@ import (
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/seeds/e2e/internal/testdb"
 )
 
-// Benchmarks del Bloque 8 de Fase C. Cumplen las cotas de C-REQ-7
-// (5s/8s/30s) midiendo apply de fixtures atómicas y de una composición
-// completa. El backend de BD se elige automáticamente:
+// Benchmarks del Bloque 8 de Fase C. Cumplen la cota de C-REQ-7
+// midiendo apply de una fixture atómica. El backend de BD se elige automáticamente:
 //
 //   - Local (default): testcontainers postgres:15-alpine + migrations
 //     completas + production seed. Es el modo del CI/nightly.
@@ -38,7 +37,6 @@ import (
 // Cotas (C-REQ-7):
 //
 //   - BenchmarkFixtureRoleOnly             < 5 segundos
-//   - BenchmarkRoleOnlyScreenOnlyCompose   < 8 segundos
 //
 // BenchmarkLegacyE2EFullApply fue removido en Fase 2 (ADR-6): el
 // scenario legacy_e2e y sus fixtures dejaron de existir.
@@ -49,8 +47,7 @@ import (
 // `-benchtime=1x` y leer el `ns/op` del run individual.
 
 // gateOrSkipBench salta el benchmark si ENABLE_INTEGRATION_TESTS no
-// está activo. Centraliza el guard para que los 3 benchmarks compartan
-// el mismo mensaje.
+// está activo. Centraliza el guard y su mensaje.
 func gateOrSkipBench(b *testing.B) {
 	if os.Getenv("ENABLE_INTEGRATION_TESTS") != "true" {
 		b.Skip("Set ENABLE_INTEGRATION_TESTS=true to run integration benchmarks")
@@ -65,22 +62,6 @@ func BenchmarkFixtureRoleOnly(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		_, err := c.Compose(gdb, "bench_role_only", []framework.Fixture{
 			&fixtures.RoleOnly{RoleCode: "teacher"},
-		})
-		if err != nil {
-			b.Fatalf("Compose: %v", err)
-		}
-	}
-}
-
-func BenchmarkRoleOnlyScreenOnlyCompose(b *testing.B) {
-	gateOrSkipBench(b)
-	gdb := testdb.StartPostgres(b)
-	c := framework.NewComposer(framework.NewRegistry(), framework.NewNopLogger())
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		_, err := c.Compose(gdb, "bench_compose", []framework.Fixture{
-			&fixtures.RoleOnly{RoleCode: "teacher"},
-			&fixtures.ScreenOnly{ScreenKey: "assessments-list"},
 		})
 		if err != nil {
 			b.Fatalf("Compose: %v", err)

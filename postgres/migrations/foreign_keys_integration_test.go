@@ -28,6 +28,7 @@ type foreignKey struct{ Name, Table, Column, Target, OnDelete string }
 // targetByColumn da el destino de cada columna: la etiqueta lleva el nombre y la regla, no el destino.
 var targetByColumn = map[string]string{
 	"user_id": "auth.users", "guardian_id": "auth.users", "student_id": "auth.users", // y las que acaban en _by
+	"uploaded_by_user_id": "auth.users", "created_by_user_id": "auth.users",
 	"teacher_id": "academic.memberships", // y las que acaban en membership_id
 	"system_id":  "iam.systems", "iam_role_id": "iam.roles", "role_id": "iam.roles", "parent_role_id": "iam.roles",
 	"resource_id": "iam.resources", "parent_id": "iam.resources", "template_id": "ui_config.screen_templates",
@@ -230,6 +231,8 @@ func TestHistoryBlocksDelete(t *testing.T) {
 		{"grade_item_subject_fkey", "academic.subjects", "academic.grade_item"},
 		{"grade_item_period_fkey", "academic.academic_periods", "academic.grade_item"},
 		{"assessment_attempt_student_fkey", "academic.memberships", "assessment.assessment_attempt"},
+		{"materials_uploaded_by_fkey", "auth.users", "content.materials"}, // la persona autora (AR-06.4)
+		{"assessment_created_by_fkey", "auth.users", "assessment.assessment"},
 		{"memberships_invitation_type_fkey", "academic.invitation_types", "academic.memberships"}, // un tipo en uso no se borra (R-199)
 	} {
 		t.Run(tc.constraint, func(t *testing.T) {
@@ -243,6 +246,9 @@ func TestHistoryBlocksDelete(t *testing.T) {
 			period := insert(`INSERT INTO academic.academic_periods (school_id, academic_unit_id, name, type, start_date, end_date, academic_year, created_at, updated_at) VALUES ($1, $2, 'P1', 'semester', now(), now(), 2026, now(), now())`, school, unit)
 			parents := map[string]string{"academic.invitation_types": kind, "academic.memberships": student, "academic.subjects": subject, "academic.academic_periods": period}
 			history := student
+			newUser := func(name string) string {
+				return insert(`INSERT INTO auth.users (email, first_name, last_name, created_at, updated_at) VALUES ($1, 'Ana', 'Paz', now(), now())`, tc.constraint+name+"@edugo.test")
+			}
 			switch tc.history {
 			case "academic.grades":
 				history = insert(`INSERT INTO academic.grades (membership_id, subject_id, period_id, created_at, updated_at) VALUES ($1, $2, $3, now(), now())`, student, subject, period)
@@ -252,12 +258,31 @@ func TestHistoryBlocksDelete(t *testing.T) {
 				_, author := member("-author")
 				history = insert(`INSERT INTO academic.grade_item (membership_id, subject_id, period_id, title, created_by_membership_id, created_at, updated_at) VALUES ($1, $2, $3, 'Tarea', $4, now(), now())`, student, subject, period, author)
 			case "assessment.assessment_attempt":
-				_, author := member("-author")
-				exam := insert(`INSERT INTO assessment.assessment (school_id, created_by_membership_id, subject_id, title, created_at, updated_at) VALUES ($1, $2, $3, 'Examen', now(), now())`, school, author, subject)
+				exam := insert(`INSERT INTO assessment.assessment (school_id, created_by_user_id, subject_id, title, created_at, updated_at) VALUES ($1, $2, $3, 'Examen', now(), now())`, school, user, subject)
 				history = insert(`INSERT INTO assessment.assessment_attempt (assessment_id, student_membership_id, started_at, created_at, updated_at) VALUES ($1, $2, now(), now(), now())`, exam, student)
+			// Sin membresía: la única clave que puede frenar el borrado es la de su autoría.
+			case "content.materials":
+				parents["auth.users"] = newUser("-author")
+				history = insert(`INSERT INTO content.materials (school_id, uploaded_by_user_id, title, created_at, updated_at) VALUES ($1, $2, 'Tema', now(), now())`, school, parents["auth.users"])
+			case "assessment.assessment":
+				parents["auth.users"] = newUser("-author")
+				history = insert(`INSERT INTO assessment.assessment (school_id, created_by_user_id, subject_id, title, created_at, updated_at) VALUES ($1, $2, $3, 'Examen', now(), now())`, school, parents["auth.users"], subject)
 			}
 			assertDeleteRejected(t, db, tc.constraint, tc.parent, parents[tc.parent], tc.history, history)
 		})
+	}
+}
+
+// El autor por membresía y los cuatro CHECK de valores cerrados ya no existen (AR-06.4).
+func TestAuthorMembershipAndValueChecksAreGone(t *testing.T) {
+	db := migratedDatabase(t)
+	var columns, checks int
+	noError(t, db.QueryRow(`SELECT count(*) FROM information_schema.columns
+		WHERE (table_schema, table_name, column_name) IN (('content', 'materials', 'uploaded_by_membership_id'), ('assessment', 'assessment', 'created_by_membership_id'))`).Scan(&columns))
+	noError(t, db.QueryRow(`SELECT count(*) FROM pg_constraint
+		WHERE conname IN ('materials_status_check', 'assessment_source_type_check', 'assessment_status_check', 'assessment_purpose_check')`).Scan(&checks))
+	if columns != 0 || checks != 0 {
+		t.Errorf("quedan %d columnas y %d CHECK, se esperaba 0 y 0", columns, checks)
 	}
 }
 

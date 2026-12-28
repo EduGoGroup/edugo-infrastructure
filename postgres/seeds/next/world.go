@@ -214,8 +214,8 @@ func BuildWorld() World {
 	w.Materials = []entities.Material{
 		{
 			ID: id(MaterialFractionsID), SchoolID: sanIgnacio,
-			UploadedByMembershipID: id(MembershipTeacherFifthAID),
-			SubjectID:              ptr(id(SubjectMathID)), AcademicUnitID: &fifthA,
+			UploadedByUserID: teacher,
+			SubjectID:        ptr(id(SubjectMathID)), AcademicUnitID: &fifthA,
 			Title:       MaterialFractionsTitle,
 			Description: ptr("Guía de fracciones equivalentes para el primer semestre: cómo reconocerlas y simplificarlas."),
 			Status:      "ready",

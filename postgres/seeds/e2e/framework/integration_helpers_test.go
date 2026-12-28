@@ -17,32 +17,8 @@ import (
 // Estos tests integration ejercitan helpers del framework contra una
 // BD real (testcontainers postgres:15-alpine + production seed) para
 // alcanzar cobertura sobre código que sólo es alcanzable con tx≠nil:
-// UpsertString, UpsertJSON, Compose con fixtures encadenadas, y los
+// UpsertString, UpsertJSON y los
 // branches de DeleteByPrefix.
-
-// TestComposeAssessmentsList aplica role_only + screen_only(assessments-list)
-// vía Compose ad-hoc. El branch assessments-list de screen_only crea
-// 1 assessment de prueba (entity.Assessment) — distinto al branch
-// grades-list que ejercita teacher_grades_only — alimentando la
-// cobertura del método privado applyAssessmentsList.
-func TestComposeAssessmentsList(t *testing.T) {
-	if !testdb.IntegrationGate() {
-		t.Skip("Set ENABLE_INTEGRATION_TESTS=true to run integration tests")
-	}
-	gdb := testdb.StartPostgres(t)
-	c := framework.NewComposer(framework.NewRegistry(), framework.NewNopLogger())
-
-	ctx, err := c.Compose(gdb, "compose_assessments_list", []framework.Fixture{
-		&fixtures.RoleOnly{RoleCode: "teacher"},
-		&fixtures.ScreenOnly{ScreenKey: "assessments-list"},
-	})
-	if err != nil {
-		t.Fatalf("Compose: %v", err)
-	}
-	if ctx.Constants["E2EFixtureScreenOnlyAssessmentID"] == "" {
-		t.Error("se esperaba E2EFixtureScreenOnlyAssessmentID poblada en ctx.Constants")
-	}
-}
 
 // TestUpsertHelpersIntegration ejercita los 3 helpers UpsertBool /
 // UpsertString / UpsertJSON contra una fila real de academic.schools

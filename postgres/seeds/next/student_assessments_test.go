@@ -31,9 +31,9 @@ func TestTheSixAssessmentsAreSeeded(t *testing.T) {
 		if a.PassingScore != 60 || a.PassThreshold != 60 {
 			t.Errorf("%q: passing_score/pass_threshold = %d/%d, want 60/60", a.Title, a.PassingScore, a.PassThreshold)
 		}
-		if a.CreatedByMembershipID.String() != MembershipTeacherFifthAID || a.SubjectID.String() != SubjectMathID ||
+		if a.CreatedByUserID.String() != TeacherUserID || a.SubjectID.String() != SubjectMathID ||
 			a.SchoolID.String() != SchoolSanIgnacioID {
-			t.Errorf("%q: author/subject/school = %s/%s/%s", a.Title, a.CreatedByMembershipID, a.SubjectID, a.SchoolID)
+			t.Errorf("%q: author/subject/school = %s/%s/%s", a.Title, a.CreatedByUserID, a.SubjectID, a.SchoolID)
 		}
 	}
 	for _, as := range w.AssessmentAssignments {
