@@ -14,8 +14,8 @@ import (
 // adoptan los defaults que usan los playgrounds v2 (Country "Chile",
 // SubscriptionTier "basic", GradeProfile "basic", Metadata "{}").
 //
-//   - GradeProfile: "basic" por default; n4_evaluacion lo pone "detailed" para
-//     habilitar el desglose por componentes (grade_item) del cierre N4 (ADR 0020).
+//   - GradeProfile: "basic" por default; "detailed" habilita el desglose por
+//     componentes (grade_item) del cierre N4 (ADR 0020).
 //   - ConceptTypeID: nil por default; n0n1_escuelas lo setea (concept type
 //     "university") para escuelas con concepto de universidad.
 //   - Country: "Chile" por default; n0n1_escuelas usa "Venezuela".

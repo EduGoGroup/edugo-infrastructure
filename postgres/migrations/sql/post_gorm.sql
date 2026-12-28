@@ -393,7 +393,7 @@ END $$;
 -- ============================================================
 
 -- content.materials → schools (CASCADE) / subjects (SET NULL, nullable) /
--- academic_units (SET NULL, nullable) / membership autor (RESTRICT)
+-- academic_units (SET NULL, nullable) / persona autora (RESTRICT)
 DO $$ BEGIN
     ALTER TABLE content.materials
         ADD CONSTRAINT materials_school_fkey
@@ -417,8 +417,8 @@ END $$;
 
 DO $$ BEGIN
     ALTER TABLE content.materials
-        ADD CONSTRAINT materials_membership_fkey
-            FOREIGN KEY (uploaded_by_membership_id) REFERENCES academic.memberships(id) ON DELETE RESTRICT;
+        ADD CONSTRAINT materials_uploaded_by_fkey
+            FOREIGN KEY (uploaded_by_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
@@ -497,7 +497,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
--- assessment.assessment → schools (CASCADE) / membership autor (RESTRICT) /
+-- assessment.assessment → schools (CASCADE) / persona autora (RESTRICT) /
 -- subjects (RESTRICT, catalogo de escuela)
 DO $$ BEGIN
     ALTER TABLE assessment.assessment
@@ -509,7 +509,7 @@ END $$;
 DO $$ BEGIN
     ALTER TABLE assessment.assessment
         ADD CONSTRAINT assessment_created_by_fkey
-            FOREIGN KEY (created_by_membership_id) REFERENCES academic.memberships(id) ON DELETE RESTRICT;
+            FOREIGN KEY (created_by_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
@@ -1443,6 +1443,10 @@ DROP TABLE IF EXISTS auth.login_attempts;
 DROP TABLE IF EXISTS auth.refresh_tokens;
 ALTER TABLE auth.users DROP COLUMN IF EXISTS password_hash;
 ALTER TABLE auth.users DROP COLUMN IF EXISTS token_version;
+
+-- AR-06.4: el autor de un tema y de una evaluación es la persona. Idempotentes.
+ALTER TABLE content.materials DROP COLUMN IF EXISTS uploaded_by_membership_id;
+ALTER TABLE assessment.assessment DROP COLUMN IF EXISTS created_by_membership_id;
 
 -- iam
 CREATE INDEX IF NOT EXISTS idx_user_roles_active

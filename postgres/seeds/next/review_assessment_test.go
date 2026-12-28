@@ -230,7 +230,7 @@ func TestReviewAssessmentAndPendingAttempts(t *testing.T) {
 		t.Fatalf("missing review assessment %s", AssessmentReviewID)
 	}
 	if found.Status != "published" || found.QuestionsCount != 5 ||
-		found.CreatedByMembershipID.String() != MembershipTeacherFifthAID {
+		found.CreatedByUserID.String() != TeacherUserID {
 		t.Errorf("review assessment = %+v", *found)
 	}
 	var assignedToMath bool

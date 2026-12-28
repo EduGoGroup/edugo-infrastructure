@@ -20,7 +20,7 @@ func buildReviewAssessment(w *World) {
 	fifthA := id(UnitFifthAID)
 	studentType := id(InvitationTypeStudentID)
 	studentRole := id(RoleStudentID)
-	author := id(MembershipTeacherFifthAID)
+	signer := id(MembershipTeacherFifthAID)
 	super := id(SuperUserID)
 	subject := id(SubjectMathID)
 	offering := id(OfferingMathID)
@@ -72,7 +72,7 @@ func buildReviewAssessment(w *World) {
 	created := utc(2026, time.March, 15, 9)
 	assessmentID := id(AssessmentReviewID)
 	w.Assessments = append(w.Assessments, entities.Assessment{
-		ID: assessmentID, SchoolID: sanIgnacio, CreatedByMembershipID: author, SubjectID: subject,
+		ID: assessmentID, SchoolID: sanIgnacio, CreatedByUserID: id(TeacherUserID), SubjectID: subject,
 		Title: ReviewAssessmentTitle, Description: ptr("Figuras planas, perímetro y área en 5.º A."),
 		SourceType: "manual", Status: "published", Purpose: "exam",
 		QuestionsCount: 4, PassingScore: 60, PassThreshold: 60,
@@ -80,7 +80,7 @@ func buildReviewAssessment(w *World) {
 	})
 	w.AssessmentAssignments = append(w.AssessmentAssignments, entities.AssessmentAssignment{
 		ID: id(AssessmentAssignmentReviewID), AssessmentID: assessmentID,
-		SubjectOfferingID: offering, AssignedByMembershipID: author,
+		SubjectOfferingID: offering, AssignedByMembershipID: signer,
 		DueDate: ptr(OpenAssessmentsDue), AssignedAt: created,
 		CreatedAt: created, UpdatedAt: created,
 	})

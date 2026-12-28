@@ -149,7 +149,9 @@ import (
 // 0.26.0 (2026-12-28, AR-06.3): los temas del alumno, aparte (student_topics.go);
 // los ajustes de cada escuela (school_settings.go), vencimientos fijos en 2030 y
 // dos textos de «Cerrar revisión» que dicen la verdad.
-const seedVersion = "0.26.0"
+// 0.27.0 (2026-12-28, AR-06.4): los temas y las evaluaciones son de la persona, no de
+// su membresía. Sin filas nuevas.
+const seedVersion = "0.27.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
