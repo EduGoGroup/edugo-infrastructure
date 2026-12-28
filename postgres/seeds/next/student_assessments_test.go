@@ -86,6 +86,24 @@ func TestTheSixAssessmentsAreSeeded(t *testing.T) {
 	}
 }
 
+// TestDueDatesDoNotExpire (AR-06.3): lo que hay que poder empezar vence en 2030,
+// en una fecha fija; lo que se sembró vencido sigue vencido, que es lo que prueba.
+func TestDueDatesDoNotExpire(t *testing.T) {
+	open := map[string]bool{AssessmentFractionsID: true, AssessmentTimedID: true, AssessmentReviewID: true}
+	for _, a := range BuildWorld().AssessmentAssignments {
+		id := a.AssessmentID.String()
+		if a.DueDate == nil {
+			t.Fatalf("%s: no due date", id)
+		}
+		if open[id] && !a.DueDate.Equal(time.Date(2030, time.December, 18, 23, 0, 0, 0, time.UTC)) {
+			t.Errorf("%s: due %s, want 2030-12-18 23:00 UTC", id, a.DueDate)
+		}
+		if !open[id] && !a.DueDate.Before(seededAt) {
+			t.Errorf("%s: due %s, want it already past on %s", id, a.DueDate, seededAt)
+		}
+	}
+}
+
 // TestTheSubmittedAttemptsLeaveTheirLimit fija los dos intentos de sofia: E-4
 // queda aprobada (71,43 %) con una correcta, una incorrecta, la abierta revisada
 // con 1 de 2 y la corta cancelada; E-5 queda reprobada y sin cupo.

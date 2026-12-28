@@ -21,6 +21,8 @@ const (
 	SettingTypeEnum SettingType = "enum"
 	// SettingTypeInt: entero positivo (> 0).
 	SettingTypeInt SettingType = "int"
+	// SettingTypePercent: entero de 1 a 100, sin decimales ni signo %.
+	SettingTypePercent SettingType = "percent"
 )
 
 // Claves del catálogo. Son el contrato entre admin-go, academic (M2M) y los
@@ -32,6 +34,8 @@ const (
 	SettingLLMPipelineMode    = "llm.pipeline.mode"
 	SettingImportMaxQuestions = "import.max_questions"
 	SettingImportMaxJSONBytes = "import.max_json_bytes"
+	// SettingAssessmentPassThreshold es la nota de corte de la escuela, en %.
+	SettingAssessmentPassThreshold = "assessment.pass_threshold"
 )
 
 // SettingSpec describe una clave del catálogo: su tipo, los valores permitidos
@@ -103,6 +107,13 @@ var schoolSettingCatalog = []SettingSpec{
 		HardDefault: "1048576",
 		Description: "Tamaño máximo del JSON de import en bytes (deuda 019).",
 	},
+	{
+		// Sin EnvDefault ni HardDefault a propósito (R-220): la nota de corte es de
+		// cada escuela y no hay un número de plataforma. ResolveDefault da "".
+		Key:         SettingAssessmentPassThreshold,
+		Type:        SettingTypePercent,
+		Description: "Nota de corte de las evaluaciones de la escuela, en % (de 1 a 100).",
+	},
 }
 
 // catalogIndex indexa el catálogo por clave para lookups O(1).
@@ -129,8 +140,8 @@ func LookupSetting(key string) (SettingSpec, bool) {
 }
 
 // ValidateSetting valida que key exista en el catálogo y que value cumpla su
-// tipo (enum: valor permitido; int: entero > 0). Devuelve un error descriptivo
-// en caso contrario.
+// tipo (enum: valor permitido; int: entero > 0; percent: entero de 1 a 100).
+// Devuelve un error descriptivo en caso contrario.
 func ValidateSetting(key, value string) error {
 	spec, ok := catalogIndex[key]
 	if !ok {
@@ -150,6 +161,12 @@ func ValidateSetting(key, value string) error {
 			return fmt.Errorf("valor inválido %q para %q: se espera un entero > 0", value, key)
 		}
 		return nil
+	case SettingTypePercent:
+		n, err := strconv.Atoi(strings.TrimSpace(value))
+		if err != nil || n < 1 || n > 100 {
+			return fmt.Errorf("valor inválido %q para %q: se espera un entero de 1 a 100", value, key)
+		}
+		return nil
 	default:
 		return fmt.Errorf("tipo de configuración no soportado para %q: %s", key, spec.Type)
 	}
@@ -158,7 +175,9 @@ func ValidateSetting(key, value string) error {
 // ResolveDefault devuelve el default de PLATAFORMA de una clave siguiendo la
 // regla D-039.2: env var (EnvDefault) si está presente Y es válida contra el
 // catálogo; si no, el default duro. Es el fallback cuando la escuela no tiene
-// fila propia para la clave. Panic si la clave no existe (bug de programación).
+// fila propia para la clave. Una clave sin env ni default duro (la nota de
+// corte) devuelve "", que quiere decir «la escuela no la tiene»: quien la lee
+// pone el valor de su propia configuración. Panic si la clave no existe (bug de programación).
 func ResolveDefault(key string) string {
 	spec, ok := catalogIndex[key]
 	if !ok {

@@ -32,7 +32,7 @@ func schoolAdminAdmissionPermissionKeys() []string {
 }
 
 // TestAdmissionsContract fija los dos recursos, los nueve permisos, sus grants
-// al final del contrato y solo al directivo, y el tipo `guardian`. Los 42 grants
+// en su sitio (43 a 51) y solo al directivo, y el tipo `guardian`. Los 42 grants
 // anteriores los fijan, id a id, TestSchoolAdminContractRoleAndGrants y
 // TestContractRolesAndGrants.
 func TestAdmissionsContract(t *testing.T) {
@@ -60,11 +60,16 @@ func TestAdmissionsContract(t *testing.T) {
 		}
 	}
 
-	permissions := c.Permissions[len(c.Permissions)-len(schoolAdminAdmissionPermissions):]
-	const firstGrant = 42
-	if len(c.Grants) != firstGrant+len(schoolAdminAdmissionPermissions) {
-		t.Fatalf("grants = %d, want %d", len(c.Grants), firstGrant+len(schoolAdminAdmissionPermissions))
+	// Su sitio es fijo: lo que venga después (la AR-06.3 suma 3 permisos y 1
+	// grant) va detrás y no los mueve.
+	const firstPermission, firstGrant = 36, 42
+	const laterPermissions, laterGrants = 3, 1
+	n := len(schoolAdminAdmissionPermissions)
+	if len(c.Permissions) != firstPermission+n+laterPermissions || len(c.Grants) != firstGrant+n+laterGrants {
+		t.Fatalf("permissions/grants = %d/%d, want %d/%d", len(c.Permissions), len(c.Grants),
+			firstPermission+n+laterPermissions, firstGrant+n+laterGrants)
 	}
+	permissions := c.Permissions[firstPermission : firstPermission+n]
 	for i, want := range schoolAdminAdmissionPermissions {
 		p, g := permissions[i], c.Grants[firstGrant+i]
 		if p.Name != want.key || p.ID.String() != want.id || p.ResourceID.String() != want.resource ||

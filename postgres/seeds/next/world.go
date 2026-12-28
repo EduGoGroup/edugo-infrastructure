@@ -15,6 +15,7 @@ import (
 // tocar la base y las pruebas lo inspeccionan tal cual.
 type World struct {
 	Schools           []entities.School
+	SchoolSettings    []entities.SchoolSetting
 	Units             []entities.AcademicUnit
 	Periods           []entities.AcademicPeriod
 	Subjects          []entities.Subject
@@ -244,6 +245,7 @@ func BuildWorld() World {
 	buildWardRecords(&w)
 	buildSchoolAdminWorld(&w)
 	buildAdmissionsWorld(&w)
+	buildSchoolSettingsWorld(&w)
 	return w
 }
 
@@ -314,6 +316,7 @@ func writeWorld(tx *gorm.DB, w World) error {
 		fn   func() error
 	}{
 		{"escuelas", func() error { return insert(tx, w.Schools) }},
+		{"ajustes de escuela", func() error { return insertOn(tx, w.SchoolSettings, "school_id", "key") }},
 		{"equivalencias de invitación", func() error { return insert(tx, w.InvitationRoles) }},
 		{"unidades", func() error { return insert(tx, w.Units) }},
 		{"períodos", func() error { return insert(tx, w.Periods) }},

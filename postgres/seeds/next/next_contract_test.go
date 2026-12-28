@@ -9,7 +9,7 @@ import (
 
 // TestContractPermissionKeys fija las claves de permiso de la línea: las cuatro
 // de anuncios, las dos de materiales (HU-02.1), las dos de evaluaciones del
-// estudiante (HU-02.2) y ninguna más. El cruce con enum.AllPermissions de edugo-shared
+// estudiante (HU-02.2), las tres de la AR-06.3 y ninguna más. El cruce con enum.AllPermissions de edugo-shared
 // vive en edugo-dev-environment (este módulo no importa edugo-shared).
 func TestContractPermissionKeys(t *testing.T) {
 	want := []string{
@@ -17,6 +17,7 @@ func TestContractPermissionKeys(t *testing.T) {
 		"academic.announcements.delete",
 		"academic.announcements.read",
 		"academic.announcements.update",
+		"academic.my_teaching.read:own",
 		"academic.my_wards_assessments.read:own",
 		"academic.my_wards_attendance.read:own",
 		"academic.my_wards_grades.read:own",
@@ -29,6 +30,8 @@ func TestContractPermissionKeys(t *testing.T) {
 		"content.assessments_student.read",
 		"content.materials.download",
 		"content.materials.read",
+		"content.materials_student.download",
+		"content.materials_student.read",
 		"context.browse_units",
 		"dashboard.view",
 		"reports.stats.school",
@@ -58,7 +61,7 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 		ScreenAnnouncementsListKey:         AnnouncementsAPIBasePath,
 		ScreenAnnouncementFormKey:          AnnouncementsAPIBasePath,
 		ScreenMyMaterialsListKey:           MyMaterialsAPIBasePath,
-		ScreenMaterialDetailKey:            MaterialsAPIBasePath,
+		ScreenMaterialDetailKey:            MyMaterialsAPIBasePath,
 		ScreenAssignedAssessmentsListKey:   AssignedAssessmentsAPIBasePath,
 		ScreenAssessmentTakeKey:            "",
 		ScreenAssessmentResultKey:          AttemptsAPIBasePath,
@@ -94,8 +97,8 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 	permission := map[string]string{
 		ScreenAnnouncementsListKey:         PermAnnouncementsRead,
 		ScreenAnnouncementFormKey:          PermAnnouncementsRead,
-		ScreenMyMaterialsListKey:           PermMaterialsRead,
-		ScreenMaterialDetailKey:            PermMaterialsRead,
+		ScreenMyMaterialsListKey:           PermMaterialsStudentRead,
+		ScreenMaterialDetailKey:            PermMaterialsStudentRead,
 		ScreenAssignedAssessmentsListKey:   PermAssessmentsStudentRead,
 		ScreenAssessmentTakeKey:            PermAssessmentsStudentRead,
 		ScreenAssessmentResultKey:          PermAssessmentsStudentRead,

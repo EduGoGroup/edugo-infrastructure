@@ -39,15 +39,16 @@ func TestContractRolesAndGrants(t *testing.T) {
 	}
 	sort.Strings(got[RoleStudent])
 	wantStudent := "content.assessments_student.attempt,content.assessments_student.read," +
-		"content.materials.download,content.materials.read"
+		"content.materials_student.download,content.materials_student.read"
 	if strings.Join(got[RoleStudent], ",") != wantStudent {
-		t.Errorf("student grants = %v, want the two of the materials and the two of the assessments", got[RoleStudent])
+		t.Errorf("student grants = %v, want the two of their topics and the two of the assessments", got[RoleStudent])
 	}
 	if strings.Join(got[RoleSuperAdmin], ",") != "*" {
 		t.Errorf("super_admin grants = %v, want [*]", got[RoleSuperAdmin])
 	}
 	sort.Strings(got[RoleTeacher])
 	wantTeacher := "academic.announcements.create,academic.announcements.delete,academic.announcements.read,academic.announcements.update," +
+		"academic.my_teaching.read:own," +
 		"content.assessments.create,content.assessments.read,content.assessments.review"
 	if strings.Join(got[RoleTeacher], ",") != wantTeacher {
 		t.Errorf("teacher grants = %v", got[RoleTeacher])
@@ -203,10 +204,10 @@ func TestValidateNamesTheBrokenRow(t *testing.T) {
 		{
 			name: "file action of the detail (slot.permission) outside the contract",
 			mutate: func(c *Contract, _ *World) {
-				c.Permissions = withoutPermission(c.Permissions, PermMaterialsDownload)
-				c.Grants = withoutGrant(c.Grants, PermMaterialsDownload)
+				c.Permissions = withoutPermission(c.Permissions, PermMaterialsStudentDownload)
+				c.Grants = withoutGrant(c.Grants, PermMaterialsStudentDownload)
 			},
-			want: `pantalla "material-detail": el permiso "content.materials.download" de una acción`,
+			want: `pantalla "material-detail": el permiso "content.materials_student.download" de una acción`,
 		},
 		{
 			name: "file whose key is not the one learning signs",
