@@ -154,6 +154,8 @@ func startOnce() (string, error) {
 		Started: true,
 	})
 	if err != nil {
+		// Run can return a created container together with the error: remove it here, not via Ryuk.
+		_ = testcontainers.TerminateContainer(c)
 		return "", err
 	}
 	host, err := c.Host(ctx)
