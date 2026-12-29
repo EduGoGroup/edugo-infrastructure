@@ -147,6 +147,8 @@ func startOnce() (string, error) {
 				"POSTGRES_USER":     User,
 				"POSTGRES_PASSWORD": Password,
 			},
+			Cmd:        []string{"-c", "max_wal_size=128MB"},
+			Tmpfs:      map[string]string{"/var/lib/postgresql/data": "rw,size=1g"},
 			WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
 		},
 		Started: true,
