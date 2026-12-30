@@ -1253,7 +1253,12 @@ import (
 //     assessment_source_type_check, assessment_status_check y
 //     assessment_purpose_check. ComputeFilesHash() cambia. No se convierten
 //     datos: llega al recrear la base.
-const SchemaVersion = "3.120.0"
+//   - 3.121.0 (MVP-06, AR-06.7 — una sola nota de corte): assessment.assessment
+//     pierde passing_score, con assessment_passing_score_check, y
+//     mongo_document_id, con el índice único assessment_mongo_unique.
+//     pass_threshold sigue obligatoria y pierde su valor por defecto: lo pone
+//     learning (R-220). ComputeFilesHash() cambia. Llega al recrear la base.
+const SchemaVersion = "3.121.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).

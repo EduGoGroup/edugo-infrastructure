@@ -88,6 +88,8 @@ const (
 	PermMaterialsStudentReadID      = "5eed0003-0000-0000-0000-000000000046"
 	PermMaterialsStudentDownloadID  = "5eed0003-0000-0000-0000-000000000047"
 	PermMyTeachingReadOwnID         = "5eed0003-0000-0000-0000-000000000048"
+	PermAssessmentsUpdateID         = "5eed0003-0000-0000-0000-000000000049"
+	PermAssessmentsDeleteID         = "5eed0003-0000-0000-0000-000000000050"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"

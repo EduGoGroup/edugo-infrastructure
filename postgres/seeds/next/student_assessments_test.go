@@ -14,7 +14,7 @@ var seededAt = utc(2026, time.December, 5, 0)
 
 // TestTheSixAssessmentsAreSeeded fija las seis evaluaciones de 5to A (las cinco
 // de la HU-02.2 más la de revisión de la HU-02.5, R-146): de la docente, de
-// Matemáticas, publicadas y de examen, con el umbral en 60 en las dos columnas,
+// Matemáticas, publicadas y de examen, con la nota de corte en 60,
 // sus preguntas y una asignación cada una a la oferta de sofia.
 func TestTheSixAssessmentsAreSeeded(t *testing.T) {
 	w := BuildWorld()
@@ -28,8 +28,8 @@ func TestTheSixAssessmentsAreSeeded(t *testing.T) {
 		if a.Status != "published" || a.Purpose != "exam" || !a.ShowCorrectAnswers {
 			t.Errorf("%q: status/purpose/show_correct_answers = %s/%s/%v", a.Title, a.Status, a.Purpose, a.ShowCorrectAnswers)
 		}
-		if a.PassingScore != 60 || a.PassThreshold != 60 {
-			t.Errorf("%q: passing_score/pass_threshold = %d/%d, want 60/60", a.Title, a.PassingScore, a.PassThreshold)
+		if a.PassThreshold != 60 {
+			t.Errorf("%q: pass_threshold = %d, want 60", a.Title, a.PassThreshold)
 		}
 		if a.CreatedByUserID.String() != TeacherUserID || a.SubjectID.String() != SubjectMathID ||
 			a.SchoolID.String() != SchoolSanIgnacioID {

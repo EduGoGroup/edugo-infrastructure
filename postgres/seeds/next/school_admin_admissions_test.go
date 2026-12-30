@@ -60,10 +60,10 @@ func TestAdmissionsContract(t *testing.T) {
 		}
 	}
 
-	// Su sitio es fijo: lo que venga después (la AR-06.3 suma 3 permisos y 1
-	// grant) va detrás y no los mueve.
+	// Su sitio es fijo: lo que venga después (la AR-06.3 suma 3 permisos y 1 grant,
+	// y la AR-06.7, 2 y 2) va detrás y no los mueve.
 	const firstPermission, firstGrant = 36, 42
-	const laterPermissions, laterGrants = 3, 1
+	const laterPermissions, laterGrants = 5, 3
 	n := len(schoolAdminAdmissionPermissions)
 	if len(c.Permissions) != firstPermission+n+laterPermissions || len(c.Grants) != firstGrant+n+laterGrants {
 		t.Fatalf("permissions/grants = %d/%d, want %d/%d", len(c.Permissions), len(c.Grants),

@@ -18,8 +18,7 @@ import (
 //
 // FKs cross-schema (school_id, created_by_user_id, subject_id) se
 // materializan en migrations/sql/post_gorm.sql (GORM no crea FK desde el tag
-// `constraint:` sin campo de relacion). mongo_document_id es una columna legada
-// reservada (source_type='ai_generated'), hoy sin backing store documental.
+// `constraint:` sin campo de relacion).
 // Los valores de source_type, status y purpose los fija o valida learning: la base no
 // lleva CHECK (AR-06.4).
 type Assessment struct {
@@ -33,22 +32,18 @@ type Assessment struct {
 	Status          string    `db:"status" gorm:"not null;type:varchar(20);default:'draft';index" validate:"required,oneof=draft published archived"`
 	// Purpose declara el proposito de la evaluacion (plan 035 D-035.1): 'practice'
 	// (solo runtime de practica, ilimitado, sin nota), 'exam' (runtime de examen
-	// con max_attempts + passing_score, nota al expediente) o 'both' (conviven
+	// con max_attempts + pass_threshold, nota al expediente) o 'both' (conviven
 	// ambos puntos de entrada; el modo efectivo se DERIVA del punto de entrada, no
 	// se persiste en el intento). Reemplaza al viejo 'kind' (D-035.2: seed = verdad,
 	// sin columnas muertas).
 	Purpose        string `db:"purpose" gorm:"not null;type:varchar(20);default:'exam'" validate:"required,oneof=practice exam both"`
 	QuestionsCount int    `db:"questions_count" gorm:"not null;default:0"`
-	PassThreshold  int    `db:"pass_threshold" gorm:"not null;default:70"`
-	// PassingScore es el umbral de aprobacion del examen 0..100 (plan 035 D-035.8):
-	// un intento 'completed' con score >= passing_score bloquea el reintento
-	// (ErrAssessmentAlreadyPassed). Aplica solo al runtime de examen (purpose
-	// exam/both entrando como examen); la practica no tiene umbral. CHECK 0..100
-	// inline en el tag GORM.
-	PassingScore     int16 `db:"passing_score" gorm:"not null;type:smallint;default:60;check:assessment_passing_score_check,passing_score >= 0 AND passing_score <= 100" validate:"min=0,max=100"`
-	MaxAttempts      *int  `db:"max_attempts" gorm:"default:null" validate:"omitempty"`
-	TimeLimitMinutes *int  `db:"time_limit_minutes" gorm:"default:null" validate:"omitempty"`
-	IsTimed          bool  `db:"is_timed" gorm:"not null;default:false"`
+	// PassThreshold es la nota de corte, en % (R-220): decide si aprueba y si puede
+	// repetir. Sin valor por defecto: la pone learning, y vale de 1 a 100 (AR-06.7).
+	PassThreshold    int  `db:"pass_threshold" gorm:"not null" validate:"min=1,max=100"`
+	MaxAttempts      *int `db:"max_attempts" gorm:"default:null" validate:"omitempty"`
+	TimeLimitMinutes *int `db:"time_limit_minutes" gorm:"default:null" validate:"omitempty"`
+	IsTimed          bool `db:"is_timed" gorm:"not null;default:false"`
 	// IsPublic marca la evaluacion como disponible en el catalogo (plan 032 B2a).
 	// Distingue disponibilidad/catalogo vs distribucion por grupos (subject_offering).
 	IsPublic           bool       `db:"is_public" gorm:"not null;default:false"`
@@ -56,7 +51,6 @@ type Assessment struct {
 	ShowCorrectAnswers bool       `db:"show_correct_answers" gorm:"not null;default:true"`
 	AvailableFrom      *time.Time `db:"available_from" gorm:"default:null"`
 	AvailableUntil     *time.Time `db:"available_until" gorm:"default:null"`
-	MongoDocumentID    *string    `db:"mongo_document_id" gorm:"default:null;size:24;uniqueIndex:assessment_mongo_unique" validate:"omitempty"`
 	CreatedAt          time.Time  `db:"created_at" gorm:"not null;autoCreateTime" validate:"-"`
 	UpdatedAt          time.Time  `db:"updated_at" gorm:"not null;autoUpdateTime" validate:"-"`
 	// NOTE: indice parcial idx_assessment_active (WHERE deleted_at IS NULL) en post_gorm.sql

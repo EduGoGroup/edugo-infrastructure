@@ -153,7 +153,9 @@ import (
 // su membresía. Sin filas nuevas.
 // 0.28.0 (2026-12-30, AR-06.25): las evaluaciones del docente se buscan por título.
 // Sin filas nuevas.
-const seedVersion = "0.28.0"
+// 0.29.0 (2026-12-30, AR-06.7): el docente edita y borra sus evaluaciones
+// (teacher_assessment_edit.go), y cada una lleva una sola nota de corte.
+const seedVersion = "0.29.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
