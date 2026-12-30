@@ -81,6 +81,11 @@ func TestTeacherAssessmentsContract(t *testing.T) {
 	if pag["page_param"] != "page" || pag["size_param"] != "limit" || pag["size"] != float64(20) {
 		t.Errorf("list pagination = %v, want page/limit size 20", pag)
 	}
+	// AR-06.25: la lista se busca en el servidor, por el parámetro que acepta learning.
+	search, _ := listSlot["search"].(map[string]any)
+	if len(search) != 2 || search["param"] != "search" || search["label"] != "Buscar por título" {
+		t.Errorf("list search = %v, want {param: search, label: Buscar por título}", search)
+	}
 	assertColumnLabels(t, listSlot, "status", map[string]string{
 		"draft":     "Borrador",
 		"published": "Publicada",
@@ -116,6 +121,9 @@ func TestTeacherAssessmentsContract(t *testing.T) {
 		childSlot["empty_state_title"] != "Sin intentos" ||
 		childSlot["empty_state_description"] != "No hay intentos en este filtro." {
 		t.Errorf("child slot_data = %v", childSlot)
+	}
+	if _, hasSearch := childSlot["search"]; hasSearch {
+		t.Errorf("child slot_data must not declare search (AR-06.25: only the assessments list)")
 	}
 	if _, hasItems := childSlot["items_key"]; hasItems {
 		t.Errorf("child slot_data must not declare items_key (root array)")

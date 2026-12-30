@@ -6,6 +6,16 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.68] - 2026-12-30
+
+AR-06.25 (MVP-06, fase 3): la lista de evaluaciones del docente declara que se busca. `seeds/next` pasa de `seedVersion` 0.27.0 a **0.28.0**. Sin migraciones, permisos, recursos ni filas nuevas; `SchemaVersion` y `ComputeFilesHash()` no cambian.
+
+> **Nota de despliegue:** pide **recrear la base** de la línea nueva (`make -C migrator docker-recreate-next`). Un cliente anterior no lee el bloque y la lista sigue como estaba.
+
+### Added
+
+- `seeds/next/screens_teacher.go`: el bloque `search` (`param` y `label`) en `assessments-management-list`. La búsqueda la hace learning en `GET /api/v1/assessments?search=`.
+
 ## [0.900.67] - 2026-12-28
 
 AR-06.4 (MVP-06, fase 2): el autor de un tema y de una evaluación es la persona. `SchemaVersion` pasa de 3.119.0 a **3.120.0** y `seedVersion` de `seeds/next`, de 0.26.0 a **0.27.0**. `ComputeFilesHash()` cambia.

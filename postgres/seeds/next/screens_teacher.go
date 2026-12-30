@@ -16,9 +16,9 @@ const (
 )
 
 // assessmentsManagementListSlotData es la lista de evaluaciones del docente
-// (SDUI total): paginada (`page`/`limit` de 20), sin crear/editar/borrar, y con
-// la acción de fila `review-results` que abre `assessment-review-dashboard`
-// pasando `assessment_id` y el título de la fila (propuestas 4 y 7).
+// (SDUI total): paginada (`page`/`limit` de 20), con búsqueda por título en el
+// servidor (AR-06.25), sin crear/editar/borrar, y con la acción de fila
+// `review-results` que abre `assessment-review-dashboard` pasando `assessment_id` y el título de la fila (propuestas 4 y 7).
 const assessmentsManagementListSlotData = `{
   "rendering": "sdui",
   "title": "Evaluaciones",
@@ -58,6 +58,7 @@ const assessmentsManagementListSlotData = `{
   "api_prefix": "learning",
   "api_base_path": "` + AssessmentsAPIBasePath + `",
   "pagination": { "page_param": "page", "size_param": "limit", "size": 20 },
+  "search": { "param": "search", "label": "Buscar por título" },
   "items_key": "assessments",
   "total_key": "total"
 }`

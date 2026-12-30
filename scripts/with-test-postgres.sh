@@ -24,10 +24,13 @@ if [ -n "${EDUGO_TEST_PG_ADDR:-}" ]; then
   exec "$@"
 fi
 
+cleanup() { docker rm -fv "$NAME" >/dev/null 2>&1 || true; }
+trap cleanup EXIT; trap 'exit 130' INT; trap 'exit 143' TERM
+
 docker run -d --rm --name "$NAME" \
+  --tmpfs /var/lib/postgresql/data:rw,size=1g \
   -e POSTGRES_USER=test -e POSTGRES_PASSWORD=test \
-  -p 127.0.0.1::5432 "$IMAGE" -c max_connections=300 >/dev/null
-trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true' EXIT INT TERM
+  -p 127.0.0.1::5432 "$IMAGE" -c max_connections=300 -c max_wal_size=128MB >/dev/null
 
 # Durante la inicialización, la imagen levanta un servidor temporal que solo escucha por socket: por eso
 # pg_isready va por TCP (-h 127.0.0.1), y solo responde cuando el servidor definitivo está arriba.

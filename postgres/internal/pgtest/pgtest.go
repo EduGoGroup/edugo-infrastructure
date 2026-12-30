@@ -147,11 +147,15 @@ func startOnce() (string, error) {
 				"POSTGRES_USER":     User,
 				"POSTGRES_PASSWORD": Password,
 			},
+			Cmd:        []string{"-c", "max_wal_size=128MB"},
+			Tmpfs:      map[string]string{"/var/lib/postgresql/data": "rw,size=1g"},
 			WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
 		},
 		Started: true,
 	})
 	if err != nil {
+		// Run can return a created container together with the error: remove it here, not via Ryuk.
+		_ = testcontainers.TerminateContainer(c)
 		return "", err
 	}
 	host, err := c.Host(ctx)
