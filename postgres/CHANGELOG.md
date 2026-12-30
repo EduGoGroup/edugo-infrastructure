@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.68] - 2026-12-30
+
 AR-06.25 (MVP-06, fase 3): la lista de evaluaciones del docente declara que se busca. `seeds/next` pasa de `seedVersion` 0.27.0 a **0.28.0**. Sin migraciones, permisos, recursos ni filas nuevas; `SchemaVersion` y `ComputeFilesHash()` no cambian.
 
 > **Nota de despliegue:** pide **recrear la base** de la línea nueva (`make -C migrator docker-recreate-next`). Un cliente anterior no lee el bloque y la lista sigue como estaba.
