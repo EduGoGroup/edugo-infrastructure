@@ -24,8 +24,8 @@ import (
 // HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1, la HU-05.3 y la AR-06.3, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             48,
-	"iam.role_grants":             52,
+	"iam.permissions":             50,
+	"iam.role_grants":             54,
 	"iam.resources":               22,
 	"academic.invitation_types":   4,
 	"ui_config.screen_templates":  9,
