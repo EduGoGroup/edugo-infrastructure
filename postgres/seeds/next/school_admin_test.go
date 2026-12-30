@@ -61,8 +61,8 @@ func TestSchoolAdminContractRoleAndGrants(t *testing.T) {
 		"guardian dashboard.view",
 		"guardian academic.my_wards_materials.download",
 	}
-	if len(c.Grants) != len(wantFirst)+33 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+33)
+	if len(c.Grants) != len(wantFirst)+35 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+35)
 	}
 
 	var adminGrants []entities.RoleGrant

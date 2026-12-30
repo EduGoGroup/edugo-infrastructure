@@ -75,7 +75,7 @@ func buildReviewAssessment(w *World) {
 		ID: assessmentID, SchoolID: sanIgnacio, CreatedByUserID: id(TeacherUserID), SubjectID: subject,
 		Title: ReviewAssessmentTitle, Description: ptr("Figuras planas, perímetro y área en 5.º A."),
 		SourceType: "manual", Status: "published", Purpose: "exam",
-		QuestionsCount: 4, PassingScore: 60, PassThreshold: 60,
+		QuestionsCount: 4, PassThreshold: 60,
 		ShowCorrectAnswers: true, CreatedAt: created, UpdatedAt: created,
 	})
 	w.AssessmentAssignments = append(w.AssessmentAssignments, entities.AssessmentAssignment{

@@ -1448,6 +1448,11 @@ ALTER TABLE auth.users DROP COLUMN IF EXISTS token_version;
 ALTER TABLE content.materials DROP COLUMN IF EXISTS uploaded_by_membership_id;
 ALTER TABLE assessment.assessment DROP COLUMN IF EXISTS created_by_membership_id;
 
+-- AR-06.7: una sola nota de corte, pass_threshold (R-220). Con cada columna se va lo suyo:
+-- assessment_passing_score_check y el índice único assessment_mongo_unique.
+ALTER TABLE assessment.assessment DROP COLUMN IF EXISTS passing_score;
+ALTER TABLE assessment.assessment DROP COLUMN IF EXISTS mongo_document_id;
+
 -- iam
 CREATE INDEX IF NOT EXISTS idx_user_roles_active
     ON iam.user_roles (user_id, school_id) WHERE is_active = true AND expires_at IS NULL;

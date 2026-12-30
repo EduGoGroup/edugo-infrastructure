@@ -258,7 +258,7 @@ func TestHistoryBlocksDelete(t *testing.T) {
 				_, author := member("-author")
 				history = insert(`INSERT INTO academic.grade_item (membership_id, subject_id, period_id, title, created_by_membership_id, created_at, updated_at) VALUES ($1, $2, $3, 'Tarea', $4, now(), now())`, student, subject, period, author)
 			case "assessment.assessment_attempt":
-				exam := insert(`INSERT INTO assessment.assessment (school_id, created_by_user_id, subject_id, title, created_at, updated_at) VALUES ($1, $2, $3, 'Examen', now(), now())`, school, user, subject)
+				exam := insert(`INSERT INTO assessment.assessment (school_id, created_by_user_id, subject_id, title, pass_threshold, created_at, updated_at) VALUES ($1, $2, $3, 'Examen', 60, now(), now())`, school, user, subject)
 				history = insert(`INSERT INTO assessment.assessment_attempt (assessment_id, student_membership_id, started_at, created_at, updated_at) VALUES ($1, $2, now(), now(), now())`, exam, student)
 			// Sin membresía: la única clave que puede frenar el borrado es la de su autoría.
 			case "content.materials":
@@ -266,7 +266,7 @@ func TestHistoryBlocksDelete(t *testing.T) {
 				history = insert(`INSERT INTO content.materials (school_id, uploaded_by_user_id, title, created_at, updated_at) VALUES ($1, $2, 'Tema', now(), now())`, school, parents["auth.users"])
 			case "assessment.assessment":
 				parents["auth.users"] = newUser("-author")
-				history = insert(`INSERT INTO assessment.assessment (school_id, created_by_user_id, subject_id, title, created_at, updated_at) VALUES ($1, $2, $3, 'Examen', now(), now())`, school, parents["auth.users"], subject)
+				history = insert(`INSERT INTO assessment.assessment (school_id, created_by_user_id, subject_id, title, pass_threshold, created_at, updated_at) VALUES ($1, $2, $3, 'Examen', 60, now(), now())`, school, parents["auth.users"], subject)
 			}
 			assertDeleteRejected(t, db, tc.constraint, tc.parent, parents[tc.parent], tc.history, history)
 		})

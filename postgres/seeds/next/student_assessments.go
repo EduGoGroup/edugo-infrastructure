@@ -41,9 +41,8 @@ const (
 	AssessmentIntegersTitle  = "Repaso de enteros"
 )
 
-// StudentAssessmentsPassingScore es el umbral de las cinco, en %. Va en las dos
-// columnas: passing_score (el «ya aprobada» de start) y pass_threshold (el
-// veredicto del resultado), que por defecto valen 60 y 70.
+// StudentAssessmentsPassingScore es la nota de corte de las cinco, en %: la de San
+// Ignacio (school_settings.go).
 const StudentAssessmentsPassingScore = 60
 
 // TimedAssessmentMinutes es el límite de E-2.
@@ -230,8 +229,7 @@ func buildStudentAssessments(w *World) {
 			SubjectID: id(SubjectMathID), Title: d.Title, Description: ptr(d.Description),
 			SourceType: "manual", Status: "published", Purpose: "exam",
 			QuestionsCount: len(d.Questions), PassThreshold: StudentAssessmentsPassingScore,
-			PassingScore: StudentAssessmentsPassingScore, MaxAttempts: d.MaxAttempts,
-			TimeLimitMinutes: d.TimeLimit, IsTimed: d.IsTimed, ShowCorrectAnswers: true,
+			MaxAttempts: d.MaxAttempts, TimeLimitMinutes: d.TimeLimit, IsTimed: d.IsTimed, ShowCorrectAnswers: true,
 			AvailableUntil: d.AvailableUntil, CreatedAt: created, UpdatedAt: created,
 		})
 		for i, q := range d.Questions {

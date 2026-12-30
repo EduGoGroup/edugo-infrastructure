@@ -127,6 +127,9 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key = 'my-materials-list'`, next.RoleStudentID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.roles WHERE id = ? AND landing_screen_key = 'announcements-list'`, next.RoleTeacherID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.role_grants WHERE role_id = ? AND pattern = '*'`, next.RoleSuperAdminID)
+	// Editar y borrar evaluaciones, solo el docente (AR-06.7).
+	expectInt(t, gdb, 2, `SELECT count(*) FROM iam.role_grants g JOIN iam.permissions p ON p.name = g.pattern
+		WHERE g.role_id = ? AND p.name IN ('content.assessments.update', 'content.assessments.delete')`, next.RoleTeacherID)
 
 	// El menú: Académico › Anuncios, con sus tres pantallas (list, form, detail).
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources c JOIN iam.resources p ON p.id = c.parent_id
@@ -183,7 +186,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 	expectInt(t, gdb, 6, `SELECT count(*) FROM assessment.assessment a
 		JOIN assessment.assessment_assignment aa ON aa.assessment_id = a.id
 		JOIN academic.subject_offering_enrollments e ON e.offering_id = aa.subject_offering_id
-		WHERE a.status = 'published' AND a.purpose = 'exam' AND a.passing_score = 60 AND a.pass_threshold = 60
+		WHERE a.status = 'published' AND a.purpose = 'exam' AND a.pass_threshold = 60
 		AND a.show_correct_answers AND a.deleted_at IS NULL AND e.student_membership_id = ?`, next.MembershipStudentFifthAID)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM assessment.assessment
 		WHERE id = ? AND is_timed AND time_limit_minutes = 2 AND max_attempts IS NULL`, next.AssessmentTimedID)

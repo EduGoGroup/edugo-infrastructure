@@ -28,8 +28,8 @@ func TestTheSixAssessmentsAreSeeded(t *testing.T) {
 		if a.Status != "published" || a.Purpose != "exam" || !a.ShowCorrectAnswers {
 			t.Errorf("%q: status/purpose/show_correct_answers = %s/%s/%v", a.Title, a.Status, a.Purpose, a.ShowCorrectAnswers)
 		}
-		if a.PassingScore != 60 || a.PassThreshold != 60 {
-			t.Errorf("%q: passing_score/pass_threshold = %d/%d, want 60/60", a.Title, a.PassingScore, a.PassThreshold)
+		if a.PassThreshold != 60 {
+			t.Errorf("%q: pass_threshold = %d, want 60", a.Title, a.PassThreshold)
 		}
 		if a.CreatedByUserID.String() != TeacherUserID || a.SubjectID.String() != SubjectMathID ||
 			a.SchoolID.String() != SchoolSanIgnacioID {
