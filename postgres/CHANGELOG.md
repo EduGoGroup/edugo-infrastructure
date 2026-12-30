@@ -6,6 +6,24 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.69] - 2026-12-30
+
+AR-06.7 (MVP-06, fase 2): una sola nota de corte por evaluación, y el docente edita y borra las suyas. `SchemaVersion` pasa de 3.120.0 a **3.121.0** y `seedVersion` de `seeds/next`, de 0.28.0 a **0.29.0**. `ComputeFilesHash()` cambia.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`) y learning con `ASSESSMENT_DEFAULT_PASS_THRESHOLD`: el de antes escribe `passing_score`, que ya no existe. `uat` no lo recibe (R-218).
+
+### Added
+
+- `seeds/next/teacher_assessment_edit.go`: `content.assessments.update` y `.delete`, y sus dos grants al docente (ordinales 53 y 54).
+
+### Changed
+
+- **BREAKING**: `assessment.assessment.pass_threshold` pierde su valor por defecto. Sigue obligatoria: quien inserta la escribe.
+
+### Removed
+
+- **BREAKING**: `assessment.assessment.passing_score`, con su CHECK `assessment_passing_score_check`, y `mongo_document_id`, con su índice único `assessment_mongo_unique`.
+
 ## [0.900.68] - 2026-12-30
 
 AR-06.25 (MVP-06, fase 3): la lista de evaluaciones del docente declara que se busca. `seeds/next` pasa de `seedVersion` 0.27.0 a **0.28.0**. Sin migraciones, permisos, recursos ni filas nuevas; `SchemaVersion` y `ComputeFilesHash()` no cambian.

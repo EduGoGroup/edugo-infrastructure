@@ -82,7 +82,6 @@ Luego el ecosistema espera:
 
 ### Con `mongodb`
 
-- `assessment.assessment` contiene `mongo_document_id`
 - seeds de desarrollo de assessments y materiales se alinean con documentos Mongo
 
 ### Con `schemas`

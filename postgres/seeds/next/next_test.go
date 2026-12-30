@@ -49,7 +49,7 @@ func TestContractRolesAndGrants(t *testing.T) {
 	sort.Strings(got[RoleTeacher])
 	wantTeacher := "academic.announcements.create,academic.announcements.delete,academic.announcements.read,academic.announcements.update," +
 		"academic.my_teaching.read:own," +
-		"content.assessments.create,content.assessments.read,content.assessments.review"
+		"content.assessments.create,content.assessments.delete,content.assessments.read,content.assessments.review,content.assessments.update"
 	if strings.Join(got[RoleTeacher], ",") != wantTeacher {
 		t.Errorf("teacher grants = %v", got[RoleTeacher])
 	}
