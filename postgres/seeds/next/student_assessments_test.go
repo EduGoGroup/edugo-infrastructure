@@ -14,7 +14,7 @@ var seededAt = utc(2026, time.December, 5, 0)
 
 // TestTheSixAssessmentsAreSeeded fija las seis evaluaciones de 5to A (las cinco
 // de la HU-02.2 más la de revisión de la HU-02.5, R-146): de la docente, de
-// Matemáticas, publicadas y de examen, con el umbral en 60 en las dos columnas,
+// Matemáticas, publicadas y de examen, con la nota de corte en 60,
 // sus preguntas y una asignación cada una a la oferta de sofia.
 func TestTheSixAssessmentsAreSeeded(t *testing.T) {
 	w := BuildWorld()
