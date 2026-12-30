@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.69] - 2026-12-30
+
 AR-06.7 (MVP-06, fase 2): una sola nota de corte por evaluación, y el docente edita y borra las suyas. `SchemaVersion` pasa de 3.120.0 a **3.121.0** y `seedVersion` de `seeds/next`, de 0.28.0 a **0.29.0**. `ComputeFilesHash()` cambia.
 
 > **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`) y learning con `ASSESSMENT_DEFAULT_PASS_THRESHOLD`: el de antes escribe `passing_score`, que ya no existe. `uat` no lo recibe (R-218).
