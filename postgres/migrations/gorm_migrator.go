@@ -102,6 +102,10 @@ func autoMigrateAll(gdb *gorm.DB) error {
 		// content.progress ELIMINADA (MP-04: huerfana — productor y lector removidos).
 		&entities.Material{},
 		&entities.MaterialFile{},
+		// Libro, sus secciones y las que usa cada tema (ADR 0056), en el orden de sus claves.
+		&entities.Book{},
+		&entities.BookSection{},
+		&entities.MaterialSection{},
 		// material_assignment: puente material → oferta (calca assessment_assignment).
 		// Va DESPUES de Material por la FK material_id → content.materials.
 		&entities.MaterialAssignment{},

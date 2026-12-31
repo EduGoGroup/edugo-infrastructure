@@ -6,6 +6,17 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.72] - 2026-12-31
+
+AR-06.10 (MVP-06, fase 2): el esquema del Libro (ADR 0056). `SchemaVersion` pasa de 3.121.0 a **3.122.0** y `seedVersion` de `seeds/next`, de 0.31.0 a **0.32.0**. `ComputeFilesHash()` cambia.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`). Ninguna API usa todavía estas tablas ni estos permisos. `uat` no lo recibe (R-218).
+
+### Added
+
+- Tablas `content.books`, `content.book_sections` y `content.material_section`, con seis claves foráneas, cuatro índices y dos disparadores de `updated_at`, sin CHECK. Una sección que usa un tema no se borra, y su libro tampoco: lo impide `material_section_section_fkey` (`RESTRICT`).
+- `seeds/next/books.go`: los recursos `books` y `book_sections`, fuera del menú, y sus diez permisos con su grant al docente (ordinales 57 a 66). Sin filas de libros.
+
 ## [0.900.71] - 2026-12-31
 
 AR-06.26 (MVP-06, fase 3): la unidad de un miembro se elige buscando. `seedVersion` de `seeds/next` pasa de 0.30.0 a **0.31.0**. Sin migraciones ni filas nuevas: `SchemaVersion` y `ComputeFilesHash()` no cambian.

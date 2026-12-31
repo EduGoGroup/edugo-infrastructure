@@ -63,8 +63,9 @@ Una base lleva **una línea o la otra**, nunca las dos:
 | `school_admin_join_requests.go` | Las solicitudes de ingreso (HU-05.3): pantallas `join-requests-list` (la bandeja de la escuela, sin acciones) y `join-request-form` (solo lectura, escritura directa, un «Aprobar» por tipo con su permiso y «Rechazar») y sus `resource_screens`; sin permisos nuevos. Solo el directivo aprueba: `TestOnlyTheSchoolAdminApproves` dice por qué antes de dárselo a otro rol |
 | `student_topics.go` | Los temas del alumno, aparte de los del docente (AR-06.3): recursos `materials_student` (en el menú) y `my_teaching` (fuera), sus tres permisos y el grant del docente. Los dos grants del alumno van en `roleGrants()`, en el hueco de los que sustituyen: **es la única excepción a «los grants nuevos van al final»**. El recurso `materials` se queda sin grants ni pantallas hasta que lo recoja el docente |
 | `school_settings.go` | Los ajustes de cada escuela (AR-06.3): generar y corregir con IA, encendidos, y la nota de corte (60 y 70, distintas a propósito); `validateSchoolSettings` los cruza con el catálogo de `entities` |
+| `books.go` | Los libros y sus secciones (AR-06.10): recursos `books` y `book_sections` (bajo «Contenido», fuera del menú) y sus diez permisos, todos del docente. Se siembran antes que sus rutas: la lista de espera es `grantsAwaitingTheirRoute`, en `next_line_routes` |
 
-**Cómo crece**: cada fila entra con la ficha (HU o arranque) que la usa. Nada «por si acaso»: un rol, un
+**Cómo crece**: cada fila entra con la ficha (HU o arranque) que la usa (la excepción, a propósito, es `books.go`). Nada «por si acaso»: un rol, un
 permiso o una pantalla que ninguna ruta de la tabla de la ficha use no se copia. Al añadir filas:
 
 1. Añádelas al `Contract` o al `World` y sube `seedVersion` en `next.go` (es para quien lo lee). El hash de la
