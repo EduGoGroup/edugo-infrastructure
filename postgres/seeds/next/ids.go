@@ -278,6 +278,9 @@ const (
 	MaterialFractionsFileID  = "e2000000-0000-0000-0000-000000000001"
 	MaterialAssignmentMathID = "e3000000-0000-0000-0000-000000000001"
 
+	// El libro de prof.martinez en San Ignacio (AR-06.11b). Su PDF lo suben los mismos guiones.
+	BookFractionsID = "b0000000-0000-0000-0000-000000000001"
+
 	// Las cinco evaluaciones de Matemáticas de 5to A (HU-02.2, decisión 6), su
 	// asignación a la oferta y los dos intentos ya entregados de sofia. Nacen
 	// con la línea. Las preguntas, las opciones y las respuestas llevan ids
