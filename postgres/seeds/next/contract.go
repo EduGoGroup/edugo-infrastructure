@@ -310,6 +310,7 @@ func BuildContract() Contract {
 	appendJoinRequestScreens(&c)
 	appendStudentTopicsContract(&c)
 	appendTeacherAssessmentEditContract(&c)
+	appendTeacherAssignContract(&c)
 	return c
 }
 
