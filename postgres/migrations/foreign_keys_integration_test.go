@@ -39,6 +39,7 @@ var targetByColumn = map[string]string{
 	"grade_id": "academic.grades", "grade_item_id": "academic.grade_item",
 	"invitation_id": "academic.school_invitations", "invitation_type_id": "academic.invitation_types",
 	"material_id": "content.materials", "job_id": "content.material_pipeline_job", "chunk_id": "content.material_pipeline_chunk",
+	"book_id": "content.books", "section_id": "content.book_sections",
 	"assessment_id": "assessment.assessment", "source_assessment_id": "assessment.assessment",
 	"attempt_id": "assessment.assessment_attempt", "source_attempt_id": "assessment.assessment_attempt",
 	"attempt_answer_id": "assessment.assessment_attempt_answer", "question_id": "assessment.question",

@@ -159,7 +159,8 @@ import (
 // materia y una alumna más (teacher_assign.go).
 // 0.31.0 (2026-12-31, AR-06.26): la unidad de un miembro se elige buscando, y
 // Validate conoce `search` y `selected_label_key`. Sin filas nuevas.
-const seedVersion = "0.31.0"
+// 0.32.0 (2026-12-31, AR-06.10): los diez permisos de libros y secciones, del docente (books.go).
+const seedVersion = "0.32.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

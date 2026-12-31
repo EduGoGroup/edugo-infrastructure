@@ -21,12 +21,12 @@ import (
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
 // la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1, las
-// HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1, la HU-05.3, la AR-06.3, la AR-06.7 y la AR-06.8, ni una más.
+// HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1, la HU-05.3, la AR-06.3, la AR-06.7, la AR-06.8 y la AR-06.10, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             52,
-	"iam.role_grants":             56,
-	"iam.resources":               22,
+	"iam.permissions":             62,
+	"iam.role_grants":             66,
+	"iam.resources":               24,
 	"academic.invitation_types":   4,
 	"ui_config.screen_templates":  9,
 	"ui_config.screen_instances":  35,
@@ -50,6 +50,9 @@ var lineRowCounts = map[string]int64{
 	"content.materials":                     2,
 	"content.material_file":                 1,
 	"content.material_assignment":           1,
+	"content.books":                         0,
+	"content.book_sections":                 0,
+	"content.material_section":              0,
 
 	"assessment.assessment":                6,
 	"assessment.question":                  22,
