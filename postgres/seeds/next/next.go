@@ -157,7 +157,9 @@ import (
 // (teacher_assessment_edit.go), y cada una lleva una sola nota de corte.
 // 0.30.0 (2026-12-31, AR-06.8): el docente publica y asigna, y tiene otra aula, otra
 // materia y una alumna más (teacher_assign.go).
-const seedVersion = "0.30.0"
+// 0.31.0 (2026-12-31, AR-06.26): la unidad de un miembro se elige buscando, y
+// Validate conoce `search` y `selected_label_key`. Sin filas nuevas.
+const seedVersion = "0.31.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de

@@ -194,6 +194,99 @@ func TestValidateFormFields(t *testing.T) {
 				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name"}}]`,
 		},
 		{
+			name: "search with every key passes",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"params":{"is_active":"true"},"search":{"param":"search","min_chars":5},"selected_label_key":"unit_name"}}]`,
+		},
+		{
+			name: "search with only its param passes",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"search":{"param":"search"}}}]`,
+		},
+		{
+			name: "null search and label key pass",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","search":null,"selected_label_key":null}}]`,
+		},
+		{
+			name: "search without limit is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","search":{"param":"search"}}}]`,
+			want: `options_source.search sin limit`,
+		},
+		{
+			name: "search without param is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"search":{"min_chars":2}}}]`,
+			want: `options_source.search sin param`,
+		},
+		{
+			name: "search with an unknown key is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"search":{"param":"search","label":"x"}}}]`,
+			want: `options_source.search inválido`,
+		},
+		{
+			name: "search that is not an object is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"search":"search"}}]`,
+			want: `options_source.search inválido`,
+		},
+		{
+			name: "search min_chars 0 is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"search":{"param":"search","min_chars":0}}}]`,
+			want: `options_source.search.min_chars 0 fuera de 1..5`,
+		},
+		{
+			name: "search min_chars 6 is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"search":{"param":"search","min_chars":6}}}]`,
+			want: `options_source.search.min_chars 6 fuera de 1..5`,
+		},
+		{
+			name: "search param taken by params is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"params":{"search":"x"},"search":{"param":"search"}}}]`,
+			want: `options_source.search.param "search", que ya es otro parámetro`,
+		},
+		{
+			name: "search param taken by depends_on is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"depends_on":{"unit":"a"},"search":{"param":"unit"}}}]`,
+			want: `options_source.search.param "unit", que ya es otro parámetro`,
+		},
+		{
+			name: "search param taken by params_from is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"params_from":{"unit":"a"},"search":{"param":"unit"}}}]`,
+			want: `options_source.search.param "unit", que ya es otro parámetro`,
+		},
+		{
+			name: "search param page is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"search":{"param":"page"}}}]`,
+			want: `options_source.search.param "page", que ya es otro parámetro`,
+		},
+		{
+			name: "search param limit is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"search":{"param":"limit"}}}]`,
+			want: `options_source.search.param "limit", que ya es otro parámetro`,
+		},
+		{
+			name: "selected_label_key without search is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"selected_label_key":"unit_name"}}]`,
+			want: `options_source.selected_label_key sin search`,
+		},
+		{
+			name: "blank selected_label_key is rejected",
+			fields: `[{"key":"u","type":"remote_select","options_source":{
+				"api_prefix":"academic","path":"/api/v1/units","value_key":"id","label_key":"display_name","limit":20,"search":{"param":"search"},"selected_label_key":" "}}]`,
+			want: `options_source.selected_label_key que no es un texto con algo`,
+		},
+		{
 			name: "options_source without api_prefix is rejected",
 			fields: `[{"key":"u","type":"remote_select","options_source":{
 				"path":"/api/v1/units","value_key":"id","label_key":"display_name"}}]`,
