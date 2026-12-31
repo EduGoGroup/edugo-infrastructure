@@ -93,15 +93,15 @@ func buildBooksWorld(w *World) {
 
 // validateBooks cruza cada libro con su mundo, con la clave que firma learning y con su PDF.
 func validateBooks(w World) error {
-	known := map[uuid.UUID]bool{}
+	schools, users := map[uuid.UUID]bool{}, map[uuid.UUID]bool{}
 	for _, s := range w.Schools {
-		known[s.ID] = true
+		schools[s.ID] = true
 	}
 	for _, u := range w.Users {
-		known[u.ID] = true
+		users[u.ID] = true
 	}
 	for _, b := range w.Books {
-		if !known[b.SchoolID] || !known[b.UploadedByUserID] {
+		if !schools[b.SchoolID] || !users[b.UploadedByUserID] {
 			return fmt.Errorf("libro %q: su escuela o su persona no están en el mundo", b.Title)
 		}
 		if want := BookObjectKey(b.ID.String()); b.ObjectKey != want {

@@ -85,7 +85,7 @@ func TestBooksWorld(t *testing.T) {
 		mutate func(*entities.Book)
 		want   string
 	}{
-		"school":    {func(b *entities.Book) { b.SchoolID = uuid.New() }, "su escuela o su persona"},
+		"school":    {func(b *entities.Book) { b.SchoolID = b.UploadedByUserID }, "su escuela o su persona"},
 		"person":    {func(b *entities.Book) { b.UploadedByUserID = uuid.New() }, "su escuela o su persona"},
 		"key":       {func(b *entities.Book) { b.ObjectKey = "books/otro.pdf" }, `su clave "books/otro.pdf"`},
 		"file size": {func(b *entities.Book) { b.FileSizeBytes = ptr(int64(1)) }, "no son los de un PDF"},
