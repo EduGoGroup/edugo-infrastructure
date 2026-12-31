@@ -6,6 +6,14 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+AR-06.11b (MVP-06, fase 2): el primer libro sembrado. `seedVersion` de `seeds/next` pasa de 0.32.0 a **0.33.0**. Sin migraciones: `SchemaVersion` y `ComputeFilesHash()` no cambian.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`). El PDF lo suben los guiones del raíz, `scripts/next-materials-upload.sh` y `demo-reset`, con la AR-06.11b.
+
+### Added
+
+- `seeds/next/books.go`: «Fracciones equivalentes (libro)», de prof.martinez en San Ignacio, compartido y confirmado, con el PDF que ya había. `Validate` cruza cada libro con su escuela, su persona, la clave que firma learning y el PDF de `_demo/materials/`.
+
 ## [0.900.72] - 2026-12-31
 
 AR-06.10 (MVP-06, fase 2): el esquema del Libro (ADR 0056). `SchemaVersion` pasa de 3.121.0 a **3.122.0** y `seedVersion` de `seeds/next`, de 0.31.0 a **0.32.0**. `ComputeFilesHash()` cambia.

@@ -3,6 +3,9 @@ package next
 import (
 	"strings"
 	"testing"
+
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
+	"github.com/google/uuid"
 )
 
 // TestBooksContract: los dos recursos van bajo «Contenido» y fuera del menú; los diez permisos,
@@ -60,6 +63,39 @@ func TestBooksContract(t *testing.T) {
 		}
 		if permissions != 1 || grants != 1 {
 			t.Errorf("%s: permissions/grants = %d/%d, want 1/1", name, permissions, grants)
+		}
+	}
+}
+
+// TestBooksWorld: un libro de prof.martinez en San Ignacio, compartido y confirmado, con el PDF de
+// _demo/materials/; y Validate se queja si algo de eso no cuadra.
+func TestBooksWorld(t *testing.T) {
+	w := BuildWorld()
+	if len(w.Books) != 1 {
+		t.Fatalf("books = %d, want 1", len(w.Books))
+	}
+	b := w.Books[0]
+	if b.ID.String() != BookFractionsID || b.SchoolID.String() != SchoolSanIgnacioID || b.UploadedByUserID.String() != TeacherUserID ||
+		!b.IsShared || b.UploadStatus != "confirmed" || *b.PageCount != 2 || *b.FileName != "fracciones-equivalentes.pdf" ||
+		*b.FileSizeBytes != 245760 || b.ObjectKey != "books/"+BookFractionsID+"/original.pdf" {
+		t.Errorf("book = %+v", b)
+	}
+
+	for name, c := range map[string]struct {
+		mutate func(*entities.Book)
+		want   string
+	}{
+		"school":    {func(b *entities.Book) { b.SchoolID = b.UploadedByUserID }, "su escuela o su persona"},
+		"person":    {func(b *entities.Book) { b.UploadedByUserID = uuid.New() }, "su escuela o su persona"},
+		"key":       {func(b *entities.Book) { b.ObjectKey = "books/otro.pdf" }, `su clave "books/otro.pdf"`},
+		"file size": {func(b *entities.Book) { b.FileSizeBytes = ptr(int64(1)) }, "no son los de un PDF"},
+		"file name": {func(b *entities.Book) { b.FileName = ptr("otro.pdf") }, "no son los de un PDF"},
+		"no file":   {func(b *entities.Book) { b.FileName = nil }, "no son los de un PDF"},
+	} {
+		w := BuildWorld()
+		c.mutate(&w.Books[0])
+		if err := Validate(BuildContract(), w); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s changed: Validate() = %v, want %q", name, err, c.want)
 		}
 	}
 }

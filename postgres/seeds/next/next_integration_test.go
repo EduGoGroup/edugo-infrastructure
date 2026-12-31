@@ -50,7 +50,7 @@ var lineRowCounts = map[string]int64{
 	"content.materials":                     2,
 	"content.material_file":                 1,
 	"content.material_assignment":           1,
-	"content.books":                         0,
+	"content.books":                         1,
 	"content.book_sections":                 0,
 	"content.material_section":              0,
 
