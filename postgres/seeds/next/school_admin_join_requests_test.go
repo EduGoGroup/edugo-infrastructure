@@ -42,8 +42,8 @@ func TestJoinRequestScreensContract(t *testing.T) {
 	}
 
 	// Eran 45/51 con esta historia; los otros 7 y 5 son de la AR-06.3, la AR-06.7 y la AR-06.8.
-	if len(c.Permissions) != 52 || len(c.Grants) != 56 {
-		t.Errorf("permissions/grants = %d/%d, want 52/56: this story adds none (the last 7 and 5 are from AR-06.3, AR-06.7 and AR-06.8)", len(c.Permissions), len(c.Grants))
+	if len(c.Permissions) != 62 || len(c.Grants) != 66 {
+		t.Errorf("permissions/grants = %d/%d, want 62/66: this story adds none (the last 17 and 15 are from AR-06.3, AR-06.7, AR-06.8 and AR-06.10)", len(c.Permissions), len(c.Grants))
 	}
 	var dash struct {
 		ActionsAdded []struct{ Scope, Opens string } `json:"actions_added"`

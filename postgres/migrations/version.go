@@ -1258,7 +1258,12 @@ import (
 //     mongo_document_id, con el índice único assessment_mongo_unique.
 //     pass_threshold sigue obligatoria y pierde su valor por defecto: lo pone
 //     learning (R-220). ComputeFilesHash() cambia. Llega al recrear la base.
-const SchemaVersion = "3.121.0"
+//   - 3.122.0 (MVP-06, AR-06.10 — el esquema del Libro): nacen content.books,
+//     content.book_sections y content.material_section, con seis claves
+//     foráneas, cuatro índices y dos disparadores, sin CHECK. Una sección que
+//     usa un tema no se borra, y su libro tampoco (ADR 0056).
+//     ComputeFilesHash() cambia. Llega al recrear la base.
+const SchemaVersion = "3.122.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).

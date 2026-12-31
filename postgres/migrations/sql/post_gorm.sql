@@ -874,6 +874,46 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
+-- content.books, content.book_sections y content.material_section (ADR 0056): el libro se va con su
+-- escuela, y las secciones, con su libro. Una sección que usa un tema no se borra: su RESTRICT corta también
+-- el borrado del libro entero. Quien subió un libro o creó una sección tampoco se borra.
+DO $$ BEGIN
+    ALTER TABLE content.books
+        ADD CONSTRAINT books_school_fkey
+            FOREIGN KEY (school_id) REFERENCES academic.schools(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE content.books
+        ADD CONSTRAINT books_uploaded_by_fkey
+            FOREIGN KEY (uploaded_by_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE content.book_sections
+        ADD CONSTRAINT book_sections_book_fkey
+            FOREIGN KEY (book_id) REFERENCES content.books(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE content.book_sections
+        ADD CONSTRAINT book_sections_created_by_fkey
+            FOREIGN KEY (created_by_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE content.material_section
+        ADD CONSTRAINT material_section_material_fkey
+            FOREIGN KEY (material_id) REFERENCES content.materials(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    ALTER TABLE content.material_section
+        ADD CONSTRAINT material_section_section_fkey
+            FOREIGN KEY (section_id) REFERENCES content.book_sections(id) ON DELETE RESTRICT;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
 -- notifications: el dispositivo y el aviso son de un usuario.
 DO $$ BEGIN
     ALTER TABLE notifications.device_tokens
@@ -1154,6 +1194,15 @@ CREATE OR REPLACE TRIGGER set_updated_at
 -- content.materials
 CREATE OR REPLACE TRIGGER set_updated_at
     BEFORE UPDATE ON content.materials
+    FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+-- content.books y content.book_sections (material_section solo tiene created_at)
+CREATE OR REPLACE TRIGGER set_updated_at
+    BEFORE UPDATE ON content.books
+    FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE OR REPLACE TRIGGER set_updated_at
+    BEFORE UPDATE ON content.book_sections
     FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 -- content.material_assignment
