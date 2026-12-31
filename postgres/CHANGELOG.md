@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.71] - 2026-12-31
+
 AR-06.26 (MVP-06, fase 3): la unidad de un miembro se elige buscando. `seedVersion` de `seeds/next` pasa de 0.30.0 a **0.31.0**. Sin migraciones ni filas nuevas: `SchemaVersion` y `ComputeFilesHash()` no cambian.
 
 > **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`) y el cliente con la AR-06.26: el de antes ignora `search` y enseña solo las veinte primeras unidades.
