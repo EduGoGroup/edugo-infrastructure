@@ -196,9 +196,14 @@ func TestMembershipsFormScreen(t *testing.T) {
 	}
 	source := slot.Fields[2].OptionsSource
 	params, _ := source["params"].(map[string]any)
+	search, _ := source["search"].(map[string]any)
+	if len(search) != 2 || search["param"] != "search" || search["min_chars"] != float64(2) ||
+		source["selected_label_key"] != "academic_unit_name" {
+		t.Errorf("academic_unit_id search = %+v, selected_label_key = %v", search, source["selected_label_key"])
+	}
 	if source["path"] != UnitsAPIBasePath || source["items_key"] != "units" || source["value_key"] != "id" ||
 		source["label_key"] != "display_name" || params["is_active"] != "true" ||
-		source["limit"] != float64(100) || source["total_key"] != "total" {
+		source["limit"] != float64(20) || source["total_key"] != "total" {
 		t.Errorf("academic_unit_id options_source = %+v", source)
 	}
 	if slot.Texts["loading"] != "Cargando el miembro…" || slot.Texts["forbidden"] != "No puedes editar este miembro" ||
