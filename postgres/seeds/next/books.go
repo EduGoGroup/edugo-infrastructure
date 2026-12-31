@@ -1,6 +1,12 @@
 package next
 
-import "github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
+import (
+	"fmt"
+	"time"
+
+	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
+	"github.com/google/uuid"
+)
 
 // Los permisos de los libros y de sus secciones (AR-06.10, ADR 0056 §1). Se siembran antes que
 // sus rutas: las traen la AR-06.11, la AR-06.11b y la AR-06.12. Sobre qué libro o qué sección, lo
@@ -57,4 +63,53 @@ func appendBooksContract(c *Contract) {
 			ID: derivedID(domRoleGrant, len(c.Grants)+1), RoleID: id(RoleTeacherID), Pattern: p.name, Effect: "allow",
 		})
 	}
+}
+
+// BookFractionsTitle es el título del libro sembrado. Su PDF es el mismo del tema de Fracciones, de
+// dos páginas; en el almacén es otro objeto, con la clave de los libros.
+const (
+	BookFractionsTitle = "Fracciones equivalentes (libro)"
+	bookFractionsPages = 2
+)
+
+// seedPDFs son los PDF que hay en _demo/materials/ del raíz, con su tamaño: los guiones que los
+// suben buscan cada libro por su nombre y comparan lo que pesa.
+var seedPDFs = map[string]int64{MaterialFractionsFileName: MaterialFractionsFileSize}
+
+// BookObjectKey es la clave del PDF de un libro en el almacén, la que learning firma.
+func BookObjectKey(bookID string) string { return "books/" + bookID + "/original.pdf" }
+
+// buildBooksWorld suma un libro de prof.martinez en San Ignacio, confirmado y compartido: así
+// prof.gonzalez también lo ve.
+func buildBooksWorld(w *World) {
+	at := utc(2026, time.March, 9, 9)
+	w.Books = []entities.Book{{
+		ID: id(BookFractionsID), SchoolID: id(SchoolSanIgnacioID), UploadedByUserID: id(TeacherUserID),
+		Title: BookFractionsTitle, FileName: ptr(MaterialFractionsFileName), FileSizeBytes: ptr(MaterialFractionsFileSize),
+		ObjectKey: BookObjectKey(BookFractionsID), PageCount: ptr(bookFractionsPages),
+		IsShared: true, UploadStatus: "confirmed", CreatedAt: at, UpdatedAt: at,
+	}}
+}
+
+// validateBooks cruza cada libro con su mundo, con la clave que firma learning y con su PDF.
+func validateBooks(w World) error {
+	known := map[uuid.UUID]bool{}
+	for _, s := range w.Schools {
+		known[s.ID] = true
+	}
+	for _, u := range w.Users {
+		known[u.ID] = true
+	}
+	for _, b := range w.Books {
+		if !known[b.SchoolID] || !known[b.UploadedByUserID] {
+			return fmt.Errorf("libro %q: su escuela o su persona no están en el mundo", b.Title)
+		}
+		if want := BookObjectKey(b.ID.String()); b.ObjectKey != want {
+			return fmt.Errorf("libro %q: su clave %q no es %q", b.Title, b.ObjectKey, want)
+		}
+		if b.FileName == nil || b.FileSizeBytes == nil || seedPDFs[*b.FileName] != *b.FileSizeBytes {
+			return fmt.Errorf("libro %q: su nombre y su tamaño no son los de un PDF de _demo/materials/", b.Title)
+		}
+	}
+	return nil
 }
