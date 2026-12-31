@@ -35,6 +35,13 @@ type optionsSource struct {
 	LabelKey  string          `json:"label_key"`
 	Limit     *int            `json:"limit"`
 	Preselect json.RawMessage `json:"preselect"`
+	// Los tres sitios de donde salen los parámetros de la query, por nombre.
+	Params     map[string]json.RawMessage `json:"params"`
+	DependsOn  map[string]json.RawMessage `json:"depends_on"`
+	ParamsFrom map[string]json.RawMessage `json:"params_from"`
+	// Elegir buscando (AR-06.26).
+	Search           json.RawMessage `json:"search"`
+	SelectedLabelKey json.RawMessage `json:"selected_label_key"`
 }
 
 // knownAPIPrefixes son las APIs que el cliente sabe llamar.
@@ -172,7 +179,7 @@ func validateAlwaysSend(screenKey, templateName string, slot map[string]json.Raw
 
 // validateOptionsSource aplica lo que el cliente exige al leerlo: una API que
 // conoce, un `path` bajo `/api/` sin llaves ni query, `value_key`, `label_key` y,
-// si viene, `limit` en 1..100.
+// si viene, `limit` en 1..100. Si busca, además, validateOptionsSearch.
 func validateOptionsSource(screenKey, fieldKey string, src *optionsSource) error {
 	if !knownAPIPrefixes[src.APIPrefix] {
 		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.api_prefix %q, que el cliente no conoce", screenKey, fieldKey, src.APIPrefix)
@@ -195,6 +202,53 @@ func validateOptionsSource(screenKey, fieldKey string, src *optionsSource) error
 	if hasJSONValue(src.Preselect) {
 		if err := validatePreselect(screenKey, fieldKey, src.Preselect); err != nil {
 			return err
+		}
+	}
+	return validateOptionsSearch(screenKey, fieldKey, src)
+}
+
+// validateOptionsSearch aplica las reglas del cliente a un campo que busca en
+// el servidor (AR-06.26): `search` lleva solo `param` y `min_chars` (1..5), pide
+// `limit`, su `param` no choca con otro de la query, y `selected_label_key` no va
+// sin él.
+func validateOptionsSearch(screenKey, fieldKey string, src *optionsSource) error {
+	if !hasJSONValue(src.Search) {
+		if hasJSONValue(src.SelectedLabelKey) {
+			return fmt.Errorf("pantalla %q: el campo %q tiene options_source.selected_label_key sin search", screenKey, fieldKey)
+		}
+		return nil
+	}
+	var search struct {
+		Param    string `json:"param"`
+		MinChars *int   `json:"min_chars"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(src.Search))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&search); err != nil {
+		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.search inválido: %w", screenKey, fieldKey, err)
+	}
+	if strings.TrimSpace(search.Param) == "" {
+		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.search sin param", screenKey, fieldKey)
+	}
+	if src.Limit == nil {
+		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.search sin limit", screenKey, fieldKey)
+	}
+	taken := search.Param == "page" || search.Param == "limit"
+	for _, query := range []map[string]json.RawMessage{src.Params, src.DependsOn, src.ParamsFrom} {
+		if _, ok := query[search.Param]; ok {
+			taken = true
+		}
+	}
+	if taken {
+		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.search.param %q, que ya es otro parámetro", screenKey, fieldKey, search.Param)
+	}
+	if search.MinChars != nil && (*search.MinChars < 1 || *search.MinChars > 5) {
+		return fmt.Errorf("pantalla %q: el campo %q tiene options_source.search.min_chars %d fuera de 1..5", screenKey, fieldKey, *search.MinChars)
+	}
+	if hasJSONValue(src.SelectedLabelKey) {
+		var key string
+		if err := json.Unmarshal(src.SelectedLabelKey, &key); err != nil || strings.TrimSpace(key) == "" {
+			return fmt.Errorf("pantalla %q: el campo %q tiene options_source.selected_label_key que no es un texto con algo", screenKey, fieldKey)
 		}
 	}
 	return nil

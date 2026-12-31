@@ -60,7 +60,7 @@ const membershipsListSlotData = `{
 // membershipsFormSlotData declara el formulario de un miembro: solo mueve de
 // unidad. El nombre y el rol se enseñan con `read_only` y nunca viajan; el
 // `PUT` acepta `role_key` e `is_active`, así que ninguno se declara aquí
-// (CA-04.5.rol).
+// (CA-04.5.rol). La unidad se elige buscando (AR-06.26).
 const membershipsFormSlotData = `{
   "rendering": "sdui",
   "title": "Miembro",
@@ -78,7 +78,9 @@ const membershipsFormSlotData = `{
     { "key": "academic_unit_id", "label": "Unidad", "type": "remote_select", "required": true,
       "options_source": { "api_prefix": "academic", "path": "` + UnitsAPIBasePath + `", "items_key": "units",
         "value_key": "id", "label_key": "display_name", "params": { "is_active": "true" },
-        "limit": 100, "total_key": "total" } }
+        "limit": 20, "total_key": "total",
+        "search": { "param": "search", "min_chars": 2 },
+        "selected_label_key": "academic_unit_name" } }
   ],
   "texts": {
     "loading": "Cargando el miembro…",

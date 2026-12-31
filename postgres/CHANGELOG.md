@@ -6,6 +6,20 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.71] - 2026-12-31
+
+AR-06.26 (MVP-06, fase 3): la unidad de un miembro se elige buscando. `seedVersion` de `seeds/next` pasa de 0.30.0 a **0.31.0**. Sin migraciones ni filas nuevas: `SchemaVersion` y `ComputeFilesHash()` no cambian.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`) y el cliente con la AR-06.26: el de antes ignora `search` y enseña solo las veinte primeras unidades.
+
+### Added
+
+- `seeds/next`: el validador de los formularios comprueba `options_source.search` y `selected_label_key`, con las reglas del cliente.
+
+### Changed
+
+- `memberships-form`: «Unidad» lleva `search` y `selected_label_key`, y su `limit` baja de 100 a 20.
+
 ## [0.900.70] - 2026-12-31
 
 AR-06.8 (MVP-06, fase 2): el docente publica y asigna sus evaluaciones a varias clases. `seedVersion` de `seeds/next` pasa de 0.29.0 a **0.30.0**. Sin migraciones: `SchemaVersion` y `ComputeFilesHash()` no cambian.
