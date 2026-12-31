@@ -21,11 +21,11 @@ import (
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
 // la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1, las
-// HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1, la HU-05.3, la AR-06.3 y la AR-06.7, ni una más.
+// HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1, la HU-05.3, la AR-06.3, la AR-06.7 y la AR-06.8, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             50,
-	"iam.role_grants":             54,
+	"iam.permissions":             52,
+	"iam.role_grants":             56,
 	"iam.resources":               22,
 	"academic.invitation_types":   4,
 	"ui_config.screen_templates":  9,
@@ -33,20 +33,20 @@ var lineRowCounts = map[string]int64{
 	"ui_config.resource_screens":  32,
 	"academic.schools":            2,
 	"academic.school_settings":    6,
-	"academic.academic_units":     4,
+	"academic.academic_units":     5,
 	"academic.academic_periods":   2,
-	"academic.subjects":           2,
-	"academic.subject_offerings":  2,
-	"auth.users":                  15,
-	"academic.memberships":        12,
-	"iam.user_roles":              16,
+	"academic.subjects":           3,
+	"academic.subject_offerings":  4,
+	"auth.users":                  16,
+	"academic.memberships":        13,
+	"iam.user_roles":              17,
 	"academic.announcements":      3,
 	"academic.guardian_relations": 4,
 	"academic.grades":             4,
 	"academic.attendance":         10,
 
 	"academic.school_invitation_roles":      8,
-	"academic.subject_offering_enrollments": 6,
+	"academic.subject_offering_enrollments": 7,
 	"content.materials":                     2,
 	"content.material_file":                 1,
 	"content.material_assignment":           1,
@@ -102,6 +102,7 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		next.ApplicantTeacherEmail:  next.ApplicantTeacherUserID,
 		next.ApplicantStudentEmail:  next.ApplicantStudentUserID,
 		next.ApplicantGuardianEmail: next.ApplicantGuardianUserID,
+		next.StudentEmiliaEmail:     next.StudentEmiliaUserID,
 	} {
 		expectInt(t, gdb, 1, `SELECT count(*) FROM auth.users WHERE email = ? AND id = ?`, email, id)
 	}

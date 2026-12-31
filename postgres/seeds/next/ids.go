@@ -90,6 +90,8 @@ const (
 	PermMyTeachingReadOwnID         = "5eed0003-0000-0000-0000-000000000048"
 	PermAssessmentsUpdateID         = "5eed0003-0000-0000-0000-000000000049"
 	PermAssessmentsDeleteID         = "5eed0003-0000-0000-0000-000000000050"
+	PermAssessmentsPublishID        = "5eed0003-0000-0000-0000-000000000051"
+	PermAssessmentsAssignID         = "5eed0003-0000-0000-0000-000000000052"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"
@@ -374,6 +376,17 @@ const (
 	MembershipTwoSchoolsAdminAcademyID = "bb000000-0000-0000-0000-000000000016"
 	UserRoleTwoSchoolsAdminIgnacioID   = "cc000000-0000-0000-0000-000000000003"
 	UserRoleTwoSchoolsAdminAcademyID   = "cc000000-0000-0000-0000-000000000004"
+
+	// Para asignar a varias clases (AR-06.8): 5to B con Matemáticas y su alumna, y Lenguaje
+	// en 5to A. Son ids libres también en playground_v2.
+	UnitFifthBID                   = "ac000000-0000-0000-0000-000000000015"
+	SubjectLanguageID              = "dd000000-0000-0000-0000-000000000008"
+	OfferingMathFifthBID           = "c5000000-0000-0000-0000-000000000005"
+	OfferingLanguageID             = "c5000000-0000-0000-0000-000000000006"
+	StudentEmiliaUserID            = "00000000-0000-0000-0000-000000000025"
+	StudentEmiliaEmail             = "est.emilia@edugo.test"
+	MembershipEmiliaFifthBID       = "bb000000-0000-0000-0000-000000000029"
+	UserRoleStudentEmiliaIgnacioID = "cc000000-0000-0000-0000-000000000028"
 )
 
 // id convierte un literal de este fichero a uuid.UUID. Un literal malformado

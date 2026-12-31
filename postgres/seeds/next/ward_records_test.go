@@ -368,8 +368,8 @@ func TestWardRecordsWorld(t *testing.T) {
 		t.Fatalf("English offering = %+v", engOffering)
 	}
 
-	if len(w.Enrollments) != 6 {
-		t.Fatalf("len(w.Enrollments) = %d, want 6", len(w.Enrollments))
+	if len(w.Enrollments) != 7 {
+		t.Fatalf("len(w.Enrollments) = %d, want 7", len(w.Enrollments))
 	}
 	if w.Enrollments[0].OfferingID.String() != OfferingMathID || w.Enrollments[0].StudentMembershipID.String() != MembershipStudentFifthAID {
 		t.Errorf("w.Enrollments[0] moved: %+v", w.Enrollments[0])
@@ -545,8 +545,8 @@ func TestValidateWardRecordsRedCases(t *testing.T) {
 // para mantener el límite de líneas) y el material sin asignar de la HU-03.4.
 func TestTheStudentMaterial(t *testing.T) {
 	w := BuildWorld()
-	if len(w.Materials) != 2 || len(w.MaterialFiles) != 1 || len(w.Assignments) != 1 || len(w.Enrollments) != 6 {
-		t.Fatalf("materials/files/assignments/enrollments = %d/%d/%d/%d, want 2/1/1/6",
+	if len(w.Materials) != 2 || len(w.MaterialFiles) != 1 || len(w.Assignments) != 1 || len(w.Enrollments) != 7 {
+		t.Fatalf("materials/files/assignments/enrollments = %d/%d/%d/%d, want 2/1/1/7",
 			len(w.Materials), len(w.MaterialFiles), len(w.Assignments), len(w.Enrollments))
 	}
 	m, f, a, e := w.Materials[0], w.MaterialFiles[0], w.Assignments[0], w.Enrollments[0]
