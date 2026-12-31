@@ -9,7 +9,7 @@ import (
 // Book representa la tabla 'content.books': un PDF que se sube una vez y del que salen
 // secciones (ADR 0056 §1). Es de una escuela y de la persona que lo subió.
 //
-// upload_status es `pending` o `confirmed`, y lo valida learning: la base no lleva CHECK.
+// upload_status es `pending` o `confirmed`, y lo valida la API (AR-06.11): la base no lleva CHECK.
 // file_name y file_size_bytes son nulos hasta que se pide la subida, y page_count, hasta
 // que alguien lo sabe. Las claves foráneas y el disparador de updated_at están en post_gorm.sql.
 type Book struct {

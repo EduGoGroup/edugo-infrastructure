@@ -7,7 +7,7 @@ import (
 )
 
 // BookSection representa la tabla 'content.book_sections': un tramo de páginas de un libro,
-// con nombre y autor (ADR 0056 §1.1). Que las páginas sean válidas lo mira learning: la base
+// con nombre y autor (ADR 0056 §1.1). Que las páginas sean válidas lo mira la API (AR-06.12): la base
 // no lleva CHECK. Las claves foráneas y el disparador de updated_at están en post_gorm.sql.
 type BookSection struct {
 	ID              uuid.UUID `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`

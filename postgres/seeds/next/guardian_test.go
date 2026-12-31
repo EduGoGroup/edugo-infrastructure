@@ -10,7 +10,7 @@ import (
 
 // TestGuardianContractRoleAndGrant fija el rol `guardian` de la AR-03.1:
 // «Apoderado», alcance `unit`, landing `dashboard-guardian` (HU-03.5), al final de
-// c.Roles para no mover los doce grants existentes, y con sus seis grants:
+// c.Roles para no mover los doce grants existentes, y con sus siete grants:
 // `academic.announcements.read` (ordinal 13, AR-03.1),
 // `academic.my_wards_grades.read:own` (14, HU-03.3),
 // `academic.my_wards_attendance.read:own` (15, HU-03.3),
