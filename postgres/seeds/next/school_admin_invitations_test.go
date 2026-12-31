@@ -42,9 +42,9 @@ func TestInvitationScreensContract(t *testing.T) {
 		t.Errorf("invitations resource_screens = %+v", byType)
 	}
 
-	// Eran 45/51 con esta historia; los otros 5 y 3 son de la AR-06.3 y la AR-06.7.
-	if len(c.Permissions) != 50 || len(c.Grants) != 54 {
-		t.Errorf("permissions/grants = %d/%d, want 50/54: this story adds none (the last 5 and 3 are from AR-06.3 and AR-06.7)", len(c.Permissions), len(c.Grants))
+	// Eran 45/51 con esta historia; los otros 7 y 5 son de la AR-06.3, la AR-06.7 y la AR-06.8.
+	if len(c.Permissions) != 52 || len(c.Grants) != 56 {
+		t.Errorf("permissions/grants = %d/%d, want 52/56: this story adds none (the last 7 and 5 are from AR-06.3, AR-06.7 and AR-06.8)", len(c.Permissions), len(c.Grants))
 	}
 	for _, g := range c.Grants {
 		if strings.HasPrefix(g.Pattern, "academic.invitations.") && g.RoleID.String() != RoleSchoolAdminID {

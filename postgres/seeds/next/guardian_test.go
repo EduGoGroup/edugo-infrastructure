@@ -65,8 +65,8 @@ func TestGuardianContractRoleAndGrant(t *testing.T) {
 		"student content.assessments_student.read",
 		"student content.assessments_student.attempt",
 	}
-	if len(c.Grants) != len(wantFirst)+7+35 {
-		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+7+35)
+	if len(c.Grants) != len(wantFirst)+7+37 {
+		t.Fatalf("len(c.Grants) = %d, want %d", len(c.Grants), len(wantFirst)+7+37)
 	}
 
 	var guardianGrants []entities.RoleGrant
@@ -141,8 +141,8 @@ func TestGuardianWorldAccountsMembershipsRolesAndLinks(t *testing.T) {
 		}
 	}
 
-	if len(w.Memberships) != 12 || len(w.UserRoles) != 16 {
-		t.Errorf("memberships = %d, user_roles = %d, want 12 and 16", len(w.Memberships), len(w.UserRoles))
+	if len(w.Memberships) != 13 || len(w.UserRoles) != 17 {
+		t.Errorf("memberships = %d, user_roles = %d, want 13 and 17", len(w.Memberships), len(w.UserRoles))
 	}
 
 	membershipsByID := map[string]entities.Membership{}
