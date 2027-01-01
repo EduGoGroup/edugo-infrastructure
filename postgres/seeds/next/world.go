@@ -31,6 +31,7 @@ type World struct {
 	MaterialFiles     []entities.MaterialFile
 	Assignments       []entities.MaterialAssignment
 	Books             []entities.Book // books.go
+	BookSections      []entities.BookSection
 
 	// Las evaluaciones del estudiante (HU-02.2): las arma y las valida
 	// student_assessments.go.
@@ -305,6 +306,9 @@ func (w World) worldIDs() map[string][]uuid.UUID {
 	for _, r := range w.Books {
 		out["book"] = append(out["book"], r.ID)
 	}
+	for _, r := range w.BookSections {
+		out["book_section"] = append(out["book_section"], r.ID)
+	}
 	w.studentAssessmentIDs(out)
 	for _, r := range w.Grades {
 		out["grade"] = append(out["grade"], r.ID)
@@ -340,6 +344,7 @@ func writeWorld(tx *gorm.DB, w World) error {
 		{"archivos de material", func() error { return insert(tx, w.MaterialFiles) }},
 		{"asignaciones de material", func() error { return insert(tx, w.Assignments) }},
 		{"libros", func() error { return insert(tx, w.Books) }},
+		{"secciones de libros", func() error { return insert(tx, w.BookSections) }},
 		{"evaluaciones del estudiante", func() error { return writeStudentAssessments(tx, w) }},
 		{"notas", func() error { return insert(tx, w.Grades) }},
 		{"asistencia", func() error { return insert(tx, w.Attendance) }},
