@@ -119,7 +119,7 @@ func buildWardRecords(w *World) {
 	w.Materials = append(w.Materials, entities.Material{
 		ID: id(MaterialUnassignedFractionsID), SchoolID: sanIgnacio,
 		UploadedByUserID: id(TeacherUserID),
-		SubjectID:        ptr(mathID), AcademicUnitID: &fifthA,
+		SubjectID:        mathID, AcademicUnitID: &fifthA,
 		Title:       "Repaso de fracciones",
 		Description: ptr("Material de práctica de fracciones sin asignar al aula: mide la deuda 105."),
 		Status:      "ready",

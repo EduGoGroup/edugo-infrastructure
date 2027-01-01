@@ -550,8 +550,8 @@ func TestTheStudentMaterial(t *testing.T) {
 			len(w.Materials), len(w.MaterialFiles), len(w.Assignments), len(w.Enrollments))
 	}
 	m, f, a, e := w.Materials[0], w.MaterialFiles[0], w.Assignments[0], w.Enrollments[0]
-	if m.Status != "ready" || m.SubjectID == nil || m.SubjectID.String() != SubjectMathID {
-		t.Errorf("material[0] status/subject = %s/%v", m.Status, m.SubjectID)
+	if m.Status != "ready" || m.SubjectID.String() != SubjectMathID {
+		t.Errorf("material[0] status/subject = %s/%s", m.Status, m.SubjectID)
 	}
 	if f.FileURL != "materials/"+MaterialFractionsID+"/files/"+MaterialFractionsFileID {
 		t.Errorf("file key = %q", f.FileURL)
@@ -569,8 +569,7 @@ func TestTheStudentMaterial(t *testing.T) {
 	unassigned := w.Materials[1]
 	if unassigned.ID.String() != MaterialUnassignedFractionsID || unassigned.Status != "ready" ||
 		unassigned.SchoolID.String() != SchoolSanIgnacioID || unassigned.AcademicUnitID == nil ||
-		unassigned.AcademicUnitID.String() != UnitFifthAID || unassigned.SubjectID == nil ||
-		unassigned.SubjectID.String() != SubjectMathID || unassigned.Title != "Repaso de fracciones" {
+		unassigned.AcademicUnitID.String() != UnitFifthAID || unassigned.SubjectID.String() != SubjectMathID || unassigned.Title != "Repaso de fracciones" {
 		t.Errorf("unassigned material = %+v", unassigned)
 	}
 	for _, ann := range w.Announcements {

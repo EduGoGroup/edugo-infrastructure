@@ -268,10 +268,20 @@ func TestIntegration(t *testing.T) {
 		// viven en content.material_file (N por tema). El tema ya no lleva
 		// file_url/file_type/file_size_bytes inline pero sí el `summary` (markdown).
 		summary := "## Resumen\nNotas del docente."
+		subject := entities.Subject{ID: uuid.New(), SchoolID: seedSchoolID, Name: "Materia Integración", IsActive: true}
+		if err := gdb.Create(&subject).Error; err != nil {
+			t.Fatalf("Error creando la materia del tema: %v", err)
+		}
+		defer func() {
+			if err := gdb.Unscoped().Delete(&subject).Error; err != nil {
+				t.Errorf("Error borrando la materia del tema: %v", err)
+			}
+		}()
 		material := entities.Material{
 			ID:               uuid.New(),
 			SchoolID:         seedSchoolID,
 			UploadedByUserID: seedTeacherUserID,
+			SubjectID:        subject.ID,
 			AcademicUnitID:   &seedUnitID,
 			Title:            "Material Integración",
 			Summary:          &summary,

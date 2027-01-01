@@ -399,7 +399,7 @@ END $$;
 -- Idempotente.
 -- ============================================================
 
--- content.materials → schools (CASCADE) / subjects (SET NULL, nullable) /
+-- content.materials → schools (CASCADE) / subjects (RESTRICT) /
 -- academic_units (SET NULL, nullable) / persona autora (RESTRICT)
 DO $$ BEGIN
     ALTER TABLE content.materials
@@ -411,7 +411,7 @@ END $$;
 DO $$ BEGIN
     ALTER TABLE content.materials
         ADD CONSTRAINT materials_subject_fkey
-            FOREIGN KEY (subject_id) REFERENCES academic.subjects(id) ON DELETE SET NULL;
+            FOREIGN KEY (subject_id) REFERENCES academic.subjects(id) ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 

@@ -18,9 +18,8 @@ import (
 // valores los valida learning; la base no lleva CHECK (AR-06.4).
 //
 // Cambio vs N4:
-//   - subject_id (→academic.subjects SET NULL, nullable): tema general de la
-//     escuela o atado a asignatura; la guia de una evaluacion valida subject en
-//     la capa de aplicacion (decision F1).
+//   - subject_id (→academic.subjects RESTRICT, NOT NULL): todo tema lleva materia, y
+//     una materia con temas no se borra (ADR 0056 §2, AR-06.13b).
 //   - uploaded_by_user_id (→auth.users RESTRICT): el autor es la persona, dentro de
 //     su escuela, no su membresía en un aula (ADR 0056 §5, AR-06.4).
 //
@@ -32,7 +31,7 @@ type Material struct {
 	ID                    uuid.UUID      `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`
 	SchoolID              uuid.UUID      `db:"school_id" gorm:"type:uuid;index;not null;constraint:materials_school_fkey,OnDelete:CASCADE" validate:"required,uuid"`
 	UploadedByUserID      uuid.UUID      `db:"uploaded_by_user_id" gorm:"type:uuid;index;not null;constraint:materials_uploaded_by_fkey,OnDelete:RESTRICT" validate:"required,uuid"`
-	SubjectID             *uuid.UUID     `db:"subject_id" gorm:"type:uuid;index;constraint:materials_subject_fkey,OnDelete:SET NULL" validate:"omitempty,uuid"`
+	SubjectID             uuid.UUID      `db:"subject_id" gorm:"type:uuid;index;not null;constraint:materials_subject_fkey,OnDelete:RESTRICT" validate:"required,uuid"`
 	AcademicUnitID        *uuid.UUID     `db:"academic_unit_id" gorm:"type:uuid;index;constraint:materials_unit_fkey,OnDelete:SET NULL" validate:"omitempty,uuid"`
 	Title                 string         `db:"title" gorm:"not null;size:255" validate:"required,min=2,max=255"`
 	Description           *string        `db:"description" gorm:"default:null" validate:"omitempty"`
