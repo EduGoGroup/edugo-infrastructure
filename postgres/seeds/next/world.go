@@ -32,6 +32,7 @@ type World struct {
 	Assignments       []entities.MaterialAssignment
 	Books             []entities.Book // books.go
 	BookSections      []entities.BookSection
+	MaterialSections  []entities.MaterialSection // teacher_topics.go
 
 	// Las evaluaciones del estudiante (HU-02.2): las arma y las valida
 	// student_assessments.go.
@@ -217,7 +218,7 @@ func BuildWorld() World {
 		{
 			ID: id(MaterialFractionsID), SchoolID: sanIgnacio,
 			UploadedByUserID: teacher,
-			SubjectID:        ptr(id(SubjectMathID)), AcademicUnitID: &fifthA,
+			SubjectID:        id(SubjectMathID), AcademicUnitID: &fifthA,
 			Title:       MaterialFractionsTitle,
 			Description: ptr("Guía de fracciones equivalentes para el primer semestre: cómo reconocerlas y simplificarlas."),
 			Status:      "ready",
@@ -250,6 +251,7 @@ func BuildWorld() World {
 	buildAdmissionsWorld(&w)
 	buildSchoolSettingsWorld(&w)
 	buildTeacherAssignWorld(&w)
+	buildTeacherTopicsWorld(&w)
 	return w
 }
 
@@ -345,6 +347,7 @@ func writeWorld(tx *gorm.DB, w World) error {
 		{"asignaciones de material", func() error { return insert(tx, w.Assignments) }},
 		{"libros", func() error { return insert(tx, w.Books) }},
 		{"secciones de libros", func() error { return insert(tx, w.BookSections) }},
+		{"secciones de los temas", func() error { return insertOn(tx, w.MaterialSections, "material_id", "section_id") }},
 		{"evaluaciones del estudiante", func() error { return writeStudentAssessments(tx, w) }},
 		{"notas", func() error { return insert(tx, w.Grades) }},
 		{"asistencia", func() error { return insert(tx, w.Attendance) }},

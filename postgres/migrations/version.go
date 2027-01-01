@@ -1268,7 +1268,11 @@ import (
 //     assessment.assessment.show_correct_answers pasa de la etiqueta de la
 //     entidad a post_gorm.sql → ComputeFilesHash() cambia. Las columnas quedan
 //     iguales y ningún dato cambia: no hace falta recrear la base.
-const SchemaVersion = "3.123.0"
+//   - 3.124.0 (MVP-06, AR-06.13b — todo tema lleva materia):
+//     content.materials.subject_id pasa a NOT NULL y materials_subject_fkey, de
+//     SET NULL a RESTRICT (ADR 0056 §2). No convierte datos → ComputeFilesHash()
+//     cambia. Llega al recrear la base.
+const SchemaVersion = "3.124.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).
