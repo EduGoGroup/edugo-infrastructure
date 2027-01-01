@@ -22,8 +22,10 @@ type Question struct {
 	QuestionType  string         `db:"question_type" gorm:"not null;type:varchar(20);check:question_type_check,question_type IN ('multiple_choice','multiple_select','true_false','short_answer','open_ended')" validate:"required,oneof=multiple_choice multiple_select true_false short_answer open_ended"`
 	CorrectAnswer *string        `db:"correct_answer" gorm:"default:null" validate:"omitempty"`
 	Explanation   *string        `db:"explanation" gorm:"default:null" validate:"omitempty"`
-	Points        int            `db:"points" gorm:"not null;default:1"`
-	Difficulty    *string        `db:"difficulty" gorm:"type:varchar(20);default:null" validate:"omitempty"`
+	// Points: 0 es un valor. Su valor por defecto en la base, 1, lo pone post_gorm.sql: en la
+	// etiqueta, GORM lo escribiría en lugar del 0 (AR-06.7c).
+	Points     int     `db:"points" gorm:"not null"`
+	Difficulty *string `db:"difficulty" gorm:"type:varchar(20);default:null" validate:"omitempty"`
 	Tags          pq.StringArray `db:"tags" gorm:"type:text[]" validate:"-"`
 	// LLMPrep es el artefacto de preparacion para el LLM (contrato versionado v1,
 	// plan 042 D-042.2). JSONB aditivo NULL; solo lo consume el carril LLM, no SQL.

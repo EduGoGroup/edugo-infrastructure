@@ -48,7 +48,9 @@ type Assessment struct {
 	// Distingue disponibilidad/catalogo vs distribucion por grupos (subject_offering).
 	IsPublic           bool       `db:"is_public" gorm:"not null;default:false"`
 	ShuffleQuestions   bool       `db:"shuffle_questions" gorm:"not null;default:false"`
-	ShowCorrectAnswers bool       `db:"show_correct_answers" gorm:"not null;default:true"`
+	// ShowCorrectAnswers: false es un valor. Su valor por defecto en la base, true, lo pone
+	// post_gorm.sql: en la etiqueta, GORM lo escribiría en lugar del false (AR-06.7c).
+	ShowCorrectAnswers bool       `db:"show_correct_answers" gorm:"not null"`
 	AvailableFrom      *time.Time `db:"available_from" gorm:"default:null"`
 	AvailableUntil     *time.Time `db:"available_until" gorm:"default:null"`
 	CreatedAt          time.Time  `db:"created_at" gorm:"not null;autoCreateTime" validate:"-"`

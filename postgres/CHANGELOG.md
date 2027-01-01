@@ -6,6 +6,18 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+AR-06.7c (MVP-06, fase 2): una pregunta de 0 puntos y una evaluación que no enseña las correctas se guardan tal cual. `SchemaVersion` pasa de 3.122.0 a **3.123.0**. `ComputeFilesHash()` cambia; las semillas, no.
+
+> **Nota de despliegue:** no pide recrear la base: las columnas quedan iguales, con su valor por defecto. El migrador dará por desactualizada la que ya existe, porque cambia su huella.
+
+### Changed
+
+- `entities.Question.Points` y `entities.Assessment.ShowCorrectAnswers` salen sin `default:` en la etiqueta, y su valor por defecto en la base (1 y `true`) lo pone `post_gorm.sql`. Con él en la etiqueta, GORM escribía 1 y `true` en lugar de un 0 o un `false`, sin avisar. **Quien inserte con la entidad sin poner el valor guarda ahora 0 o `false`**; un `INSERT` en SQL sin la columna sigue recibiendo 1 y `true`.
+
+### Added
+
+- `entities/zero_default_test.go`: falla si un número o un booleano nuevo declara en su etiqueta un valor por defecto que no es cero. Los 20 que ya lo hacían van en una lista con nombre.
+
 ## [0.900.73] - 2026-12-31
 
 AR-06.11b (MVP-06, fase 2): el primer libro sembrado. `seedVersion` de `seeds/next` pasa de 0.32.0 a **0.33.0**. Sin migraciones: `SchemaVersion` y `ComputeFilesHash()` no cambian.
