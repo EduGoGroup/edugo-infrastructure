@@ -21,9 +21,8 @@ const (
 	PermAnnouncementsUpdate = "academic.announcements.update"
 	PermAnnouncementsDelete = "academic.announcements.delete"
 
-	// Las dos de los temas del docente. Nadie las lleva desde la AR-06.3: el
-	// alumno tiene las suyas (student_topics.go) y al docente se las da la
-	// AR-06.13b.
+	// Las dos primeras de los temas del docente: las otras tres, y sus grants, en
+	// teacher_topics.go. El alumno tiene las suyas (student_topics.go).
 	PermMaterialsRead     = "content.materials.read"
 	PermMaterialsDownload = "content.materials.download"
 

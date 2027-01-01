@@ -19,8 +19,8 @@ const (
 // nombre, el icono y el orden que ya tenía en el menú; el recurso «Mis clases»
 // del docente, fuera del menú porque no tiene pantalla; sus tres permisos y el
 // grant del docente. Los dos grants del alumno están en roleGrants, en el hueco
-// de los que sustituyen. El recurso `materials` se queda con sus permisos, sin
-// grants ni pantallas: es del docente y lo recoge la AR-06.13b.
+// de los que sustituyen. El recurso `materials` es del docente, sin pantallas: sus
+// permisos y sus grants, en teacher_topics.go.
 func appendStudentTopicsContract(c *Contract) {
 	c.Resources = append(c.Resources,
 		entities.Resource{
