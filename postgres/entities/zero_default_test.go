@@ -21,7 +21,7 @@ var knownNonZeroDefaults = []string{
 	"ServiceClient.IsActive", "Subject.IsActive", "SubjectOffering.IsActive", "Unit.IsActive", "User.IsActive", "UserRole.IsActive",
 }
 
-var defaultValue = regexp.MustCompile(`default:([^;]+)`)
+var defaultValue = regexp.MustCompile(`(?i)default:([^;]+)`)
 
 // TestNumbersAndBooleansDefaultToZero (AR-06.7c): al insertar, GORM cambia un 0 o un false por el valor por
 // defecto de la etiqueta, y lo que se quiso guardar se pierde en silencio. El valor por defecto de la base va en
