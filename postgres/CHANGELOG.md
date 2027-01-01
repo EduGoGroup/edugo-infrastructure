@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.75] - 2027-01-01
+
 AR-06.12 (MVP-06, fase 2): las secciones del libro sembrado. `seedVersion` de `seeds/next` pasa de 0.33.0 a **0.34.0**. Sin migraciones: `SchemaVersion` y `ComputeFilesHash()` no cambian.
 
 > **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`). El PDF es el que ya había.
