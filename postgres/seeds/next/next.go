@@ -161,7 +161,8 @@ import (
 // Validate conoce `search` y `selected_label_key`. Sin filas nuevas.
 // 0.32.0 (2026-12-31, AR-06.10): los diez permisos de libros y secciones, del docente (books.go).
 // 0.33.0 (2026-12-31, AR-06.11b): el primer libro, de prof.martinez y compartido (books.go).
-const seedVersion = "0.33.0"
+// 0.34.0 (2027-01-01, AR-06.12): las dos secciones de ese libro, una de cada docente (books.go).
+const seedVersion = "0.34.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
@@ -262,7 +263,9 @@ var requiredSlotKeys = map[string][]string{
 //   - cada nota y cada asistencia es de una membresía inscrita en la oferta de
 //     esa materia en su aula (validateWardRecords);
 //   - cada libro es de una escuela y de una persona del mundo, y su PDF es uno
-//     de los que hay (validateBooks).
+//     de los que hay (validateBooks);
+//   - cada sección es de un libro confirmado, no pasa de su última página, y
+//     quien la hizo enseña en la escuela del libro (validateBookSections).
 func Validate(c Contract, w World) error {
 	permissions := map[string]bool{}
 	for _, p := range c.Permissions {
@@ -430,6 +433,9 @@ func Validate(c Contract, w World) error {
 		return err
 	}
 	if err := validateBooks(w); err != nil {
+		return err
+	}
+	if err := validateBookSections(w); err != nil {
 		return err
 	}
 	if err := validateSchoolSettings(w); err != nil {

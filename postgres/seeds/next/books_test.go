@@ -1,6 +1,7 @@
 package next
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -94,6 +95,49 @@ func TestBooksWorld(t *testing.T) {
 	} {
 		w := BuildWorld()
 		c.mutate(&w.Books[0])
+		if err := Validate(BuildContract(), w); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s changed: Validate() = %v, want %q", name, err, c.want)
+		}
+	}
+}
+
+// TestBookSectionsWorld: el libro lleva dos secciones, de dos docentes de su escuela; y Validate se
+// queja si algo no cuadra.
+func TestBookSectionsWorld(t *testing.T) {
+	w := BuildWorld()
+	type section struct {
+		id, author, name string
+		from, to         int
+	}
+	got := []section{}
+	for _, s := range w.BookSections {
+		if s.BookID.String() != BookFractionsID {
+			t.Errorf("section %s is not from the seeded book", s.Name)
+		}
+		got = append(got, section{s.ID.String(), s.CreatedByUserID.String(), s.Name, s.PageFrom, s.PageTo})
+	}
+	want := []section{
+		{BookSectionFractionsID, TeacherUserID, "Fracciones equivalentes", 1, 2},
+		{BookSectionExercisesID, NonOwnerTeacherUserID, "Tabla y ejercicios", 2, 2},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("sections = %+v, want %+v", got, want)
+	}
+
+	for name, c := range map[string]struct {
+		mutate func(*World)
+		want   string
+	}{
+		"book":         {func(w *World) { w.BookSections[0].BookID = uuid.New() }, "su libro no está"},
+		"pending book": {func(w *World) { w.Books[0].UploadStatus = "pending" }, "su libro no está"},
+		"no pages":     {func(w *World) { w.Books[0].PageCount = nil }, "su libro no está"},
+		"page zero":    {func(w *World) { w.BookSections[0].PageFrom = 0 }, "de la 0 a la 2"},
+		"backwards":    {func(w *World) { w.BookSections[1].PageTo = 1 }, "de la 2 a la 1"},
+		"past the end": {func(w *World) { w.BookSections[0].PageTo = 3 }, "de la 1 a la 3"},
+		"author":       {func(w *World) { w.BookSections[0].CreatedByUserID = id(SuperUserID) }, "no es de la escuela"},
+	} {
+		w := BuildWorld()
+		c.mutate(&w)
 		if err := Validate(BuildContract(), w); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s changed: Validate() = %v, want %q", name, err, c.want)
 		}
