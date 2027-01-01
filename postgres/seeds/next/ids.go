@@ -281,6 +281,10 @@ const (
 	// El libro de prof.martinez en San Ignacio (AR-06.11b). Su PDF lo suben los mismos guiones.
 	BookFractionsID = "b0000000-0000-0000-0000-000000000001"
 
+	// Sus dos secciones, una de cada docente (AR-06.12).
+	BookSectionFractionsID = "b2000000-0000-0000-0000-000000000001"
+	BookSectionExercisesID = "b2000000-0000-0000-0000-000000000002"
+
 	// Las cinco evaluaciones de Matemáticas de 5to A (HU-02.2, decisión 6), su
 	// asignación a la oferta y los dos intentos ya entregados de sofia. Nacen
 	// con la línea. Las preguntas, las opciones y las respuestas llevan ids

@@ -8,9 +8,8 @@ import (
 	"github.com/google/uuid"
 )
 
-// Los permisos de los libros y de sus secciones (AR-06.10, ADR 0056 §1). Se siembran antes que
-// sus rutas: las traen la AR-06.11, la AR-06.11b y la AR-06.12. Sobre qué libro o qué sección, lo
-// dice la regla de autoría de learning.
+// Los permisos de los libros y de sus secciones (AR-06.10, ADR 0056 §1). Sobre qué libro
+// o qué sección, lo dice la regla de autoría de learning.
 const (
 	PermBooksRead     = "content.books.read"
 	PermBooksCreate   = "content.books.create"
@@ -70,6 +69,8 @@ func appendBooksContract(c *Contract) {
 const (
 	BookFractionsTitle = "Fracciones equivalentes (libro)"
 	bookFractionsPages = 2
+
+	bookConfirmed = "confirmed"
 )
 
 // seedPDFs son los PDF que hay en _demo/materials/ del raíz, con su tamaño: los guiones que los
@@ -80,15 +81,27 @@ var seedPDFs = map[string]int64{MaterialFractionsFileName: MaterialFractionsFile
 func BookObjectKey(bookID string) string { return "books/" + bookID + "/original.pdf" }
 
 // buildBooksWorld suma un libro de prof.martinez en San Ignacio, confirmado y compartido: así
-// prof.gonzalez también lo ve.
+// prof.gonzalez también lo ve, y tiene en él una sección suya. La de prof.martinez abarca las dos
+// páginas a propósito: el worker toma por escaneado un tramo con pocas palabras, y una página sola
+// queda demasiado cerca de ese límite para generar desde ella.
 func buildBooksWorld(w *World) {
 	at := utc(2026, time.March, 9, 9)
 	w.Books = []entities.Book{{
 		ID: id(BookFractionsID), SchoolID: id(SchoolSanIgnacioID), UploadedByUserID: id(TeacherUserID),
 		Title: BookFractionsTitle, FileName: ptr(MaterialFractionsFileName), FileSizeBytes: ptr(MaterialFractionsFileSize),
 		ObjectKey: BookObjectKey(BookFractionsID), PageCount: ptr(bookFractionsPages),
-		IsShared: true, UploadStatus: "confirmed", CreatedAt: at, UpdatedAt: at,
+		IsShared: true, UploadStatus: bookConfirmed, CreatedAt: at, UpdatedAt: at,
 	}}
+	w.BookSections = []entities.BookSection{
+		{
+			ID: id(BookSectionFractionsID), BookID: id(BookFractionsID), CreatedByUserID: id(TeacherUserID),
+			Name: "Fracciones equivalentes", PageFrom: 1, PageTo: bookFractionsPages, CreatedAt: at, UpdatedAt: at,
+		},
+		{
+			ID: id(BookSectionExercisesID), BookID: id(BookFractionsID), CreatedByUserID: id(NonOwnerTeacherUserID),
+			Name: "Tabla y ejercicios", PageFrom: 2, PageTo: bookFractionsPages, CreatedAt: at, UpdatedAt: at,
+		},
+	}
 }
 
 // validateBooks cruza cada libro con su mundo, con la clave que firma learning y con su PDF.
@@ -109,6 +122,33 @@ func validateBooks(w World) error {
 		}
 		if b.FileName == nil || b.FileSizeBytes == nil || seedPDFs[*b.FileName] != *b.FileSizeBytes {
 			return fmt.Errorf("libro %q: su nombre y su tamaño no son los de un PDF de _demo/materials/", b.Title)
+		}
+	}
+	return nil
+}
+
+// validateBookSections cruza cada sección con su libro y con quien la hizo, que tiene que estar en
+// la escuela del libro. Las páginas, con las reglas de learning; no mira el rol ni si quien la hizo
+// ve el libro.
+func validateBookSections(w World) error {
+	books := map[uuid.UUID]entities.Book{}
+	for _, b := range w.Books {
+		books[b.ID] = b
+	}
+	type member struct{ school, user uuid.UUID }
+	members := map[member]bool{}
+	for _, m := range w.Memberships {
+		members[member{m.SchoolID, m.UserID}] = true
+	}
+	for _, s := range w.BookSections {
+		book, ok := books[s.BookID]
+		switch {
+		case !ok || book.UploadStatus != bookConfirmed || book.PageCount == nil:
+			return fmt.Errorf("sección %q: su libro no está en el mundo, confirmado y con sus páginas contadas", s.Name)
+		case s.PageFrom < 1 || s.PageTo < s.PageFrom || s.PageTo > *book.PageCount:
+			return fmt.Errorf("sección %q: de la %d a la %d no es un tramo de las %d páginas de su libro", s.Name, s.PageFrom, s.PageTo, *book.PageCount)
+		case !members[member{book.SchoolID, s.CreatedByUserID}]:
+			return fmt.Errorf("sección %q: quien la hizo no es de la escuela del libro", s.Name)
 		}
 	}
 	return nil
