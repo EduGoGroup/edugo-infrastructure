@@ -24,8 +24,8 @@ import (
 // HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1, la HU-05.3, la AR-06.3, la AR-06.7, la AR-06.8, la AR-06.10, la AR-06.11b, la AR-06.12 y la AR-06.13b, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             65,
-	"iam.role_grants":             71,
+	"iam.permissions":             66,
+	"iam.role_grants":             72,
 	"iam.resources":               24,
 	"academic.invitation_types":   4,
 	"ui_config.screen_templates":  9,
@@ -140,11 +140,11 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE c.key = 'announcements' AND p.key = 'academic' AND c.is_menu_visible AND p.is_menu_visible`)
 	expectInt(t, gdb, 3, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'announcements' AND is_active`)
 
-	// Los temas son del docente, con sus cinco permisos y nadie más (AR-06.13b). Su entrada del
+	// Los temas son del docente, con sus seis permisos y nadie más (AR-06.13b y AR-06.14). Su entrada del
 	// menú sigue sin pantallas hasta la AR-06.31.
-	expectInt(t, gdb, 5, `SELECT count(*) FROM iam.role_grants g JOIN iam.permissions p ON p.name = g.pattern
+	expectInt(t, gdb, 6, `SELECT count(*) FROM iam.role_grants g JOIN iam.permissions p ON p.name = g.pattern
 		WHERE g.role_id = ? AND p.name LIKE 'content.materials.%'`, next.RoleTeacherID)
-	expectInt(t, gdb, 5, `SELECT count(*) FROM iam.role_grants WHERE pattern LIKE 'content.materials.%'`)
+	expectInt(t, gdb, 6, `SELECT count(*) FROM iam.role_grants WHERE pattern LIKE 'content.materials.%'`)
 	expectInt(t, gdb, 2, `SELECT count(*) FROM content.material_section ms JOIN content.book_sections s ON s.id = ms.section_id
 		WHERE ms.material_id = ? AND (ms.sort_order, s.created_by_user_id::text) IN ((1, ?), (2, ?))`,
 		next.MaterialFractionsID, next.TeacherUserID, next.NonOwnerTeacherUserID)

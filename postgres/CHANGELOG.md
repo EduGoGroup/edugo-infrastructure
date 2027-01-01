@@ -6,6 +6,14 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+AR-06.14 (MVP-06, fase 2): el docente asigna sus temas. `seedVersion` de `seeds/next` pasa de 0.35.0 a **0.36.0**. Sin migraciones: `SchemaVersion` y `ComputeFilesHash()` no cambian.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`). Recrearla da al docente las tres rutas de las clases de un tema, así que va **después** de publicar learning con la AR-06.14.
+
+### Added
+
+- `seeds/next/teacher_topic_assign.go`: el permiso `content.materials.assign`, solo para el docente.
+
 ## [0.900.76] - 2027-01-01
 
 AR-06.13b (MVP-06, fase 2): todo tema lleva materia, y el docente, sus permisos de temas. `SchemaVersion` pasa de 3.123.0 a **3.124.0** y `ComputeFilesHash()` cambia. `seedVersion` de `seeds/next` pasa de 0.34.0 a **0.35.0**.

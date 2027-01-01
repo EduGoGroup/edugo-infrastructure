@@ -42,6 +42,7 @@ func TestContractPermissionKeys(t *testing.T) {
 		"content.books.read",
 		"content.books.share",
 		"content.books.update",
+		"content.materials.assign",
 		"content.materials.create",
 		"content.materials.delete",
 		"content.materials.download",

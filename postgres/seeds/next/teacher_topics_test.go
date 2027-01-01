@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 )
 
-// TestTeacherTopicsContract: los cinco permisos de temas son del docente y de nadie más, detrás de
-// todos los grants que ya había; y el alumno no lleva ninguno.
+// TestTeacherTopicsContract: los permisos de temas son del docente y de nadie más, detrás de
+// todos los grants que ya había, el de asignar el último (AR-06.14); y el alumno no lleva ninguno.
 func TestTeacherTopicsContract(t *testing.T) {
 	c := BuildContract()
 	if err := Validate(c, BuildWorld()); err != nil {
@@ -17,7 +17,7 @@ func TestTeacherTopicsContract(t *testing.T) {
 	}
 
 	const first = 66
-	want := []string{"read", "create", "update", "delete", "download"}
+	want := []string{"read", "create", "update", "delete", "download", "assign"}
 	var got []string
 	for i, g := range c.Grants {
 		action, ok := strings.CutPrefix(g.Pattern, "content.materials.")

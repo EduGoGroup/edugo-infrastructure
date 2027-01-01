@@ -312,6 +312,7 @@ func BuildContract() Contract {
 	appendTeacherAssignContract(&c)
 	appendBooksContract(&c)
 	appendTeacherTopicsContract(&c)
+	appendTeacherTopicAssignContract(&c)
 	return c
 }
 
