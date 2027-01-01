@@ -135,6 +135,13 @@ func TestBookSectionsWorld(t *testing.T) {
 		"backwards":    {func(w *World) { w.BookSections[1].PageTo = 1 }, "de la 2 a la 1"},
 		"past the end": {func(w *World) { w.BookSections[0].PageTo = 3 }, "de la 1 a la 3"},
 		"author":       {func(w *World) { w.BookSections[0].CreatedByUserID = id(SuperUserID) }, "no es de la escuela"},
+		"author from another school": {func(w *World) {
+			for i, m := range w.Memberships {
+				if m.UserID.String() == NonOwnerTeacherUserID {
+					w.Memberships[i].SchoolID = id(SchoolAcademyID)
+				}
+			}
+		}, "no es de la escuela"},
 	} {
 		w := BuildWorld()
 		c.mutate(&w)

@@ -265,7 +265,7 @@ var requiredSlotKeys = map[string][]string{
 //   - cada libro es de una escuela y de una persona del mundo, y su PDF es uno
 //     de los que hay (validateBooks);
 //   - cada sección es de un libro confirmado, no pasa de su última página, y
-//     quien la hizo enseña en la escuela del libro (validateBookSections).
+//     quien la hizo es de la escuela del libro (validateBookSections).
 func Validate(c Contract, w World) error {
 	permissions := map[string]bool{}
 	for _, p := range c.Permissions {

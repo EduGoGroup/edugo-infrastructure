@@ -128,7 +128,8 @@ func validateBooks(w World) error {
 }
 
 // validateBookSections cruza cada sección con su libro y con quien la hizo, que tiene que estar en
-// la escuela del libro. Son las reglas de learning al crearla.
+// la escuela del libro. Las páginas, con las reglas de learning; no mira el rol ni si quien la hizo
+// ve el libro.
 func validateBookSections(w World) error {
 	books := map[uuid.UUID]entities.Book{}
 	for _, b := range w.Books {
