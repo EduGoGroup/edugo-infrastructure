@@ -1263,7 +1263,12 @@ import (
 //     foráneas, cuatro índices y dos disparadores, sin CHECK. Una sección que
 //     usa un tema no se borra, y su libro tampoco (ADR 0056).
 //     ComputeFilesHash() cambia. Llega al recrear la base.
-const SchemaVersion = "3.122.0"
+//   - 3.123.0 (MVP-06, AR-06.7c — un 0 y un false se guardan): el valor por
+//     defecto de assessment.question.points y de
+//     assessment.assessment.show_correct_answers pasa de la etiqueta de la
+//     entidad a post_gorm.sql → ComputeFilesHash() cambia. Las columnas quedan
+//     iguales y ningún dato cambia: no hace falta recrear la base.
+const SchemaVersion = "3.123.0"
 
 // ComputeFilesHash calcula un SHA256 de los archivos SQL embebidos
 // en el paquete migrations (pre_gorm.sql y post_gorm.sql).
