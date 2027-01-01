@@ -14,6 +14,9 @@ import (
 // Pregunta de una evaluacion. Sin cambio estructural respecto al viejo (el
 // modelo era valido): la opcion correcta se referencia en correct_answer
 // (NO hay columna is_correct en la opcion). FK assessment_id en post_gorm.sql.
+//
+// Points se guarda tal cual, también un 0. Su valor por defecto en la base, 1, lo pone
+// post_gorm.sql: en la etiqueta, GORM lo escribiría en lugar del 0 (AR-06.7c).
 type Question struct {
 	ID            uuid.UUID      `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`
 	AssessmentID  uuid.UUID      `db:"assessment_id" gorm:"type:uuid;not null;constraint:question_assessment_fkey,OnDelete:CASCADE;index:idx_question_assessment_order,priority:1" validate:"required,uuid"`
@@ -22,7 +25,7 @@ type Question struct {
 	QuestionType  string         `db:"question_type" gorm:"not null;type:varchar(20);check:question_type_check,question_type IN ('multiple_choice','multiple_select','true_false','short_answer','open_ended')" validate:"required,oneof=multiple_choice multiple_select true_false short_answer open_ended"`
 	CorrectAnswer *string        `db:"correct_answer" gorm:"default:null" validate:"omitempty"`
 	Explanation   *string        `db:"explanation" gorm:"default:null" validate:"omitempty"`
-	Points        int            `db:"points" gorm:"not null;default:1"`
+	Points        int            `db:"points" gorm:"not null"`
 	Difficulty    *string        `db:"difficulty" gorm:"type:varchar(20);default:null" validate:"omitempty"`
 	Tags          pq.StringArray `db:"tags" gorm:"type:text[]" validate:"-"`
 	// LLMPrep es el artefacto de preparacion para el LLM (contrato versionado v1,

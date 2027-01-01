@@ -3,7 +3,7 @@
 ## OBLIGATORIO al cambiar cualquier archivo aqui
 
 1. **Incrementar `SchemaVersion`** en `version.go` (mismo directorio). Sin excepcion.
-2. **NUNCA usar ALTER TABLE.** Modifica la struct entity correspondiente en `../entities/*.go` (GORM AutoMigrate aplica el delta).
+2. **NUNCA usar ALTER TABLE.** Modifica la struct entity correspondiente en `../entities/*.go` (GORM AutoMigrate aplica el delta). Única excepción: el valor por defecto de un número o un booleano que no sea cero va en `sql/post_gorm.sql`, con `ALTER COLUMN … SET DEFAULT`; en la etiqueta, GORM lo escribiría en lugar de un 0 o un `false` (AR-06.7c).
 3. **NUNCA crear archivos de migracion incremental** (ej: `090_alter_users_add_column.sql`). Edita el entity o el archivo SQL maestro.
 4. **Pre/post SQL**: lo que GORM no puede expresar (CHECK constraints con regex, indices parciales con WHERE, funciones plpgsql, vistas, triggers, FKs cross-schema) va en `sql/post_gorm.sql`. Schemas, extensiones, ENUMs y funciones compartidas van en `sql/pre_gorm.sql`.
 

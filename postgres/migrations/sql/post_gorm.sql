@@ -15,6 +15,13 @@
 -- ============================================================
 
 -- ============================================================
+-- Valores por defecto que no van en la etiqueta de la entidad (AR-06.7c): con
+-- `default:` GORM los escribe en lugar de un 0 o un false al insertar.
+-- ============================================================
+ALTER TABLE assessment.assessment ALTER COLUMN show_correct_answers SET DEFAULT true;
+ALTER TABLE assessment.question ALTER COLUMN points SET DEFAULT 1;
+
+-- ============================================================
 -- Extra FK that GORM cannot express (cross-schema, non-entity-annotated)
 -- ============================================================
 
