@@ -272,6 +272,11 @@ func TestIntegration(t *testing.T) {
 		if err := gdb.Create(&subject).Error; err != nil {
 			t.Fatalf("Error creando la materia del tema: %v", err)
 		}
+		defer func() {
+			if err := gdb.Unscoped().Delete(&subject).Error; err != nil {
+				t.Errorf("Error borrando la materia del tema: %v", err)
+			}
+		}()
 		material := entities.Material{
 			ID:               uuid.New(),
 			SchoolID:         seedSchoolID,

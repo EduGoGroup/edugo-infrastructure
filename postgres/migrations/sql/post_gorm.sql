@@ -399,7 +399,7 @@ END $$;
 -- Idempotente.
 -- ============================================================
 
--- content.materials → schools (CASCADE) / subjects (SET NULL, nullable) /
+-- content.materials → schools (CASCADE) / subjects (RESTRICT) /
 -- academic_units (SET NULL, nullable) / persona autora (RESTRICT)
 DO $$ BEGIN
     ALTER TABLE content.materials

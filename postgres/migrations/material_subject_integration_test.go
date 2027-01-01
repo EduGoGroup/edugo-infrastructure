@@ -49,4 +49,14 @@ func TestMaterialSubject(t *testing.T) {
 		_, err := db.Exec(`DELETE FROM academic.subjects WHERE id = $1`, free)
 		noError(t, err)
 	})
+
+	t.Run("a school is deleted with its subjects and topics", func(t *testing.T) {
+		_, err := db.Exec(`DELETE FROM academic.schools WHERE id = $1`, school)
+		noError(t, err)
+		var left int
+		noError(t, db.QueryRow(`SELECT (SELECT count(*) FROM content.materials WHERE id = $1) + (SELECT count(*) FROM academic.subjects WHERE id = $2)`, topic, used).Scan(&left))
+		if left != 0 {
+			t.Errorf("rows left = %d, want 0", left)
+		}
+	})
 }
