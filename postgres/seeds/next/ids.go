@@ -104,6 +104,9 @@ const (
 	PermBookSectionsCreateID        = "5eed0003-0000-0000-0000-000000000060"
 	PermBookSectionsUpdateID        = "5eed0003-0000-0000-0000-000000000061"
 	PermBookSectionsDeleteID        = "5eed0003-0000-0000-0000-000000000062"
+	PermMaterialsCreateID           = "5eed0003-0000-0000-0000-000000000063"
+	PermMaterialsUpdateID           = "5eed0003-0000-0000-0000-000000000064"
+	PermMaterialsDeleteID           = "5eed0003-0000-0000-0000-000000000065"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"

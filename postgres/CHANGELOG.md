@@ -6,6 +6,18 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+AR-06.13b (MVP-06, fase 2): todo tema lleva materia, y el docente, sus permisos de temas. `SchemaVersion` pasa de 3.123.0 a **3.124.0** y `ComputeFilesHash()` cambia. `seedVersion` de `seeds/next` pasa de 0.34.0 a **0.35.0**.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`), y no convierte datos: un tema sin materia haría fallar la migración. Recrearla da al docente las rutas de temas, así que va **después** de publicar learning con la AR-06.13b.
+
+### Changed
+
+- `content.materials.subject_id` es `NOT NULL`, y `materials_subject_fkey` pasa de `SET NULL` a `RESTRICT`: una materia con temas no se borra de la base (ADR 0056 §2). `entities.Material.SubjectID` deja de ser puntero.
+
+### Added
+
+- `seeds/next/teacher_topics.go`: los permisos `content.materials.create`, `.update` y `.delete`, y los cinco de temas para el docente; y las dos secciones del libro sembrado en «Fracciones equivalentes».
+
 ## [0.900.75] - 2027-01-01
 
 AR-06.12 (MVP-06, fase 2): las secciones del libro sembrado. `seedVersion` de `seeds/next` pasa de 0.33.0 a **0.34.0**. Sin migraciones: `SchemaVersion` y `ComputeFilesHash()` no cambian.

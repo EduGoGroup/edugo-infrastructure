@@ -29,7 +29,8 @@ func newBookFixture(t *testing.T, db *sql.DB, name string) bookFixture {
 		return insert(`INSERT INTO content.book_sections (book_id, name, page_from, page_to, created_by_user_id, created_at, updated_at) VALUES ($1, $2, 1, 4, $3, now(), now())`, f.book, title, f.author)
 	}
 	f.usedSection, f.freeSection = section("En uso"), section("Libre")
-	f.topic = insert(`INSERT INTO content.materials (school_id, uploaded_by_user_id, title, created_at, updated_at) VALUES ($1, $2, 'Tema', now(), now())`, f.school, person("topic"))
+	subject := insert(`INSERT INTO academic.subjects (school_id, name, created_at, updated_at) VALUES ($1, 'Materia', now(), now())`, f.school)
+	f.topic = insert(`INSERT INTO content.materials (school_id, uploaded_by_user_id, subject_id, title, created_at, updated_at) VALUES ($1, $2, $3, 'Tema', now(), now())`, f.school, person("topic"), subject)
 	noError(t, linkSection(db, f.topic, f.usedSection))
 	return f
 }

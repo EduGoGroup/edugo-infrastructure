@@ -21,11 +21,11 @@ import (
 // lineRowCounts es el número exacto de filas que la línea deja en cada tabla
 // que toca: las dos tablas del §2 de la ficha AR-02.2 y lo que suman la HU-02.1,
 // la HU-02.2, la HU-02.5, la AR-03.1, las HU-03.3 a HU-03.6, la AR-04.1, las
-// HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1, la HU-05.3, la AR-06.3, la AR-06.7, la AR-06.8, la AR-06.10, la AR-06.11b y la AR-06.12, ni una más.
+// HU-04.2 a HU-04.6, la AR-05.1, la HU-05.1, la HU-05.3, la AR-06.3, la AR-06.7, la AR-06.8, la AR-06.10, la AR-06.11b, la AR-06.12 y la AR-06.13b, ni una más.
 var lineRowCounts = map[string]int64{
 	"iam.roles":                   5,
-	"iam.permissions":             62,
-	"iam.role_grants":             66,
+	"iam.permissions":             65,
+	"iam.role_grants":             71,
 	"iam.resources":               24,
 	"academic.invitation_types":   4,
 	"ui_config.screen_templates":  9,
@@ -52,7 +52,7 @@ var lineRowCounts = map[string]int64{
 	"content.material_assignment":           1,
 	"content.books":                         1,
 	"content.book_sections":                 2,
-	"content.material_section":              0,
+	"content.material_section":              2,
 
 	"assessment.assessment":                6,
 	"assessment.question":                  22,
@@ -140,8 +140,14 @@ func TestApplyLeavesExactlyTheLine(t *testing.T) {
 		WHERE c.key = 'announcements' AND p.key = 'academic' AND c.is_menu_visible AND p.is_menu_visible`)
 	expectInt(t, gdb, 3, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'announcements' AND is_active`)
 
-	// El recurso `materials` es del docente y todavía no abre nada (AR-06.3).
-	expectInt(t, gdb, 0, `SELECT count(*) FROM iam.role_grants WHERE pattern LIKE 'content.materials.%'`)
+	// Los temas son del docente, con sus cinco permisos y nadie más (AR-06.13b). Su entrada del
+	// menú sigue sin pantallas hasta la AR-06.31.
+	expectInt(t, gdb, 5, `SELECT count(*) FROM iam.role_grants g JOIN iam.permissions p ON p.name = g.pattern
+		WHERE g.role_id = ? AND p.name LIKE 'content.materials.%'`, next.RoleTeacherID)
+	expectInt(t, gdb, 5, `SELECT count(*) FROM iam.role_grants WHERE pattern LIKE 'content.materials.%'`)
+	expectInt(t, gdb, 2, `SELECT count(*) FROM content.material_section ms JOIN content.book_sections s ON s.id = ms.section_id
+		WHERE ms.material_id = ? AND (ms.sort_order, s.created_by_user_id::text) IN ((1, ?), (2, ?))`,
+		next.MaterialFractionsID, next.TeacherUserID, next.NonOwnerTeacherUserID)
 	expectInt(t, gdb, 0, `SELECT count(*) FROM ui_config.resource_screens WHERE resource_key = 'materials'`)
 	expectInt(t, gdb, 1, `SELECT count(*) FROM iam.resources WHERE key = 'my_teaching' AND NOT is_menu_visible`)
 
