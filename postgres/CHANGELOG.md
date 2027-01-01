@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.74] - 2027-01-01
+
 AR-06.7c (MVP-06, fase 2): una pregunta de 0 puntos y una evaluación que no enseña las correctas se guardan tal cual. `SchemaVersion` pasa de 3.122.0 a **3.123.0**. `ComputeFilesHash()` cambia; las semillas, no.
 
 > **Nota de despliegue:** no pide recrear la base: las columnas quedan iguales, con su valor por defecto. El migrador dará por desactualizada la que ya existe, porque cambia su huella, y un escenario encima (`make docker-on-top`) pide recrearla antes.
