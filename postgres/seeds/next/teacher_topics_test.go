@@ -25,6 +25,7 @@ func TestTeacherTopicsContract(t *testing.T) {
 			continue
 		}
 		got = append(got, action)
+		// Ni el alumno, ni el representante, ni el directivo (school_admin, el administrador de la escuela).
 		if g.RoleID.String() != RoleTeacherID || g.Effect != "allow" || i < first || g.ID != derivedID(domRoleGrant, i+1) {
 			t.Errorf("grant %d = %+v, want the teacher's, after the first %d", i+1, g, first)
 		}

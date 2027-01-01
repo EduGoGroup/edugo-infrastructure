@@ -264,7 +264,7 @@ func TestHistoryBlocksDelete(t *testing.T) {
 			// Sin membresía: la única clave que puede frenar el borrado es la de su autoría.
 			case "content.materials":
 				parents["auth.users"] = newUser("-author")
-				history = insert(`INSERT INTO content.materials (school_id, uploaded_by_user_id, title, created_at, updated_at) VALUES ($1, $2, 'Tema', now(), now())`, school, parents["auth.users"])
+				history = insert(`INSERT INTO content.materials (school_id, uploaded_by_user_id, subject_id, title, created_at, updated_at) VALUES ($1, $2, $3, 'Tema', now(), now())`, school, parents["auth.users"], subject)
 			case "assessment.assessment":
 				parents["auth.users"] = newUser("-author")
 				history = insert(`INSERT INTO assessment.assessment (school_id, created_by_user_id, subject_id, title, pass_threshold, created_at, updated_at) VALUES ($1, $2, $3, 'Examen', 60, now(), now())`, school, parents["auth.users"], subject)

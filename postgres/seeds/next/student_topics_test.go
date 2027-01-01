@@ -1,7 +1,6 @@
 package next
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/EduGoGroup/edugo-infrastructure/postgres/entities"
@@ -66,11 +65,11 @@ func TestStudentTopicsContract(t *testing.T) {
 
 // TestStudentTopicsMoveNoGrant: el contrato sin la AR-06.3 tenía 51 grants. Los
 // 51 conservan su id y solo dos cambian de patrón, los del alumno; el 52 es el
-// del docente. Los siguientes son de la AR-06.7, la AR-06.8 y la AR-06.10.
+// del docente. Los siguientes son de la AR-06.7, la AR-06.8, la AR-06.10 y la AR-06.13b.
 func TestStudentTopicsMoveNoGrant(t *testing.T) {
 	c := BuildContract()
-	if len(c.Grants) != 66 {
-		t.Fatalf("grants = %d, want 66", len(c.Grants))
+	if len(c.Grants) != 71 {
+		t.Fatalf("grants = %d, want 71", len(c.Grants))
 	}
 	for i, g := range c.Grants {
 		if g.ID != derivedID(domRoleGrant, i+1) {
@@ -88,16 +87,6 @@ func TestStudentTopicsMoveNoGrant(t *testing.T) {
 		g := c.Grants[ordinal-1]
 		if g.RoleID.String() != want[0] || g.Pattern != want[1] || g.Effect != "allow" {
 			t.Errorf("grant %d = %+v, want %v", ordinal, g, want)
-		}
-	}
-}
-
-// TestNobodyHasTheTeacherTopicsYet: ningún permiso se siembra antes de cerrar la
-// ruta que abre. Los de `content.materials` los da la AR-06.13b, al docente.
-func TestNobodyHasTheTeacherTopicsYet(t *testing.T) {
-	for _, g := range BuildContract().Grants {
-		if strings.HasPrefix(g.Pattern, "content.materials.") {
-			t.Errorf("role %s has %q: its routes are not closed yet", g.RoleID, g.Pattern)
 		}
 	}
 }

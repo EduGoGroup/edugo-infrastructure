@@ -51,7 +51,8 @@ func TestContractRolesAndGrants(t *testing.T) {
 		"academic.my_teaching.read:own," +
 		"content.assessments.assign,content.assessments.create,content.assessments.delete,content.assessments.publish,content.assessments.read,content.assessments.review,content.assessments.update," +
 		"content.book_sections.create,content.book_sections.delete,content.book_sections.read,content.book_sections.update," +
-		"content.books.create,content.books.delete,content.books.download,content.books.read,content.books.share,content.books.update"
+		"content.books.create,content.books.delete,content.books.download,content.books.read,content.books.share,content.books.update," +
+		"content.materials.create,content.materials.delete,content.materials.download,content.materials.read,content.materials.update"
 	if strings.Join(got[RoleTeacher], ",") != wantTeacher {
 		t.Errorf("teacher grants = %v", got[RoleTeacher])
 	}
