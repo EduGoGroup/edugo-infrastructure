@@ -21,6 +21,8 @@ import (
 // `constraint:` sin campo de relacion).
 // Los valores de source_type, status y purpose los fija o valida learning: la base no
 // lleva CHECK (AR-06.4).
+// ShowCorrectAnswers se guarda tal cual, también un false. Su valor por defecto en la base, true, lo
+// pone post_gorm.sql: en la etiqueta, GORM lo escribiría en lugar del false (AR-06.7c).
 type Assessment struct {
 	ID              uuid.UUID `db:"id" gorm:"type:uuid;primaryKey;default:gen_random_uuid()" validate:"required,uuid"`
 	SchoolID        uuid.UUID `db:"school_id" gorm:"type:uuid;not null;index;constraint:assessment_school_fkey,OnDelete:CASCADE" validate:"required,uuid"`
@@ -48,8 +50,6 @@ type Assessment struct {
 	// Distingue disponibilidad/catalogo vs distribucion por grupos (subject_offering).
 	IsPublic           bool       `db:"is_public" gorm:"not null;default:false"`
 	ShuffleQuestions   bool       `db:"shuffle_questions" gorm:"not null;default:false"`
-	// ShowCorrectAnswers: false es un valor. Su valor por defecto en la base, true, lo pone
-	// post_gorm.sql: en la etiqueta, GORM lo escribiría en lugar del false (AR-06.7c).
 	ShowCorrectAnswers bool       `db:"show_correct_answers" gorm:"not null"`
 	AvailableFrom      *time.Time `db:"available_from" gorm:"default:null"`
 	AvailableUntil     *time.Time `db:"available_until" gorm:"default:null"`
