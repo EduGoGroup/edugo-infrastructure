@@ -282,8 +282,8 @@ const (
 	BookFractionsID = "b0000000-0000-0000-0000-000000000001"
 
 	// Sus dos secciones, una de cada docente (AR-06.12).
-	BookSectionFractionsID = "b1000000-0000-0000-0000-000000000001"
-	BookSectionExercisesID = "b1000000-0000-0000-0000-000000000002"
+	BookSectionFractionsID = "b0010000-0000-0000-0000-000000000001"
+	BookSectionExercisesID = "b0010000-0000-0000-0000-000000000002"
 
 	// Las cinco evaluaciones de Matemáticas de 5to A (HU-02.2, decisión 6), su
 	// asignación a la oferta y los dos intentos ya entregados de sofia. Nacen
