@@ -64,7 +64,8 @@ Una base lleva **una línea o la otra**, nunca las dos:
 | `student_topics.go` | Los temas del alumno, aparte de los del docente (AR-06.3): recursos `materials_student` (en el menú) y `my_teaching` (fuera), sus tres permisos y el grant del docente. Los dos grants del alumno van en `roleGrants()`, en el hueco de los que sustituyen: **es la única excepción a «los grants nuevos van al final»**. El recurso `materials` es del docente (`teacher_topics.go`) |
 | `school_settings.go` | Los ajustes de cada escuela (AR-06.3): generar y corregir con IA, encendidos, y la nota de corte (60 y 70, distintas a propósito); `validateSchoolSettings` los cruza con el catálogo de `entities` |
 | `books.go` | Los libros y sus secciones (AR-06.10 a AR-06.12): recursos `books` y `book_sections` (bajo «Contenido», fuera del menú), sus diez permisos, todos del docente, un libro compartido y sus dos secciones, con `validateBooks` y `validateBookSections` |
-| `teacher_topics.go` | Los temas del docente (AR-06.13b): los permisos de crear, editar y borrar, los cinco grants de `content.materials.*`, solo suyos, y las dos secciones de «Fracciones equivalentes». El recurso `materials` sigue sin pantallas hasta la AR-06.31 |
+| `teacher_topics.go` | Los temas del docente (AR-06.13b): los permisos de crear, editar y borrar, cinco de los seis grants de `content.materials.*`, solo suyos (el sexto, en `teacher_topic_assign.go`), y las dos secciones de «Fracciones equivalentes». El recurso `materials` sigue sin pantallas hasta la AR-06.31 |
+| `teacher_topic_assign.go` | Asignar un tema (AR-06.14): el permiso `content.materials.assign` y su grant, solo del docente, el último de la lista. El directivo no lo lleva |
 
 **Cómo crece**: cada fila entra con la ficha (HU o arranque) que la usa. Nada «por si acaso»: un rol, un
 permiso o una pantalla que ninguna ruta de la tabla de la ficha use no se copia. Al añadir filas:

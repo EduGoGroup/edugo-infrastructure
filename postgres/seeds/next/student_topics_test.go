@@ -65,11 +65,11 @@ func TestStudentTopicsContract(t *testing.T) {
 
 // TestStudentTopicsMoveNoGrant: el contrato sin la AR-06.3 tenía 51 grants. Los
 // 51 conservan su id y solo dos cambian de patrón, los del alumno; el 52 es el
-// del docente. Los siguientes son de la AR-06.7, la AR-06.8, la AR-06.10 y la AR-06.13b.
+// del docente. Los siguientes son de la AR-06.7, la AR-06.8, la AR-06.10, la AR-06.13b y la AR-06.14.
 func TestStudentTopicsMoveNoGrant(t *testing.T) {
 	c := BuildContract()
-	if len(c.Grants) != 71 {
-		t.Fatalf("grants = %d, want 71", len(c.Grants))
+	if len(c.Grants) != 72 {
+		t.Fatalf("grants = %d, want 72", len(c.Grants))
 	}
 	for i, g := range c.Grants {
 		if g.ID != derivedID(domRoleGrant, i+1) {

@@ -107,6 +107,7 @@ const (
 	PermMaterialsCreateID           = "5eed0003-0000-0000-0000-000000000063"
 	PermMaterialsUpdateID           = "5eed0003-0000-0000-0000-000000000064"
 	PermMaterialsDeleteID           = "5eed0003-0000-0000-0000-000000000065"
+	PermMaterialsAssignID           = "5eed0003-0000-0000-0000-000000000066"
 
 	TemplateListBasicID = "5eed0005-0000-0000-0000-000000000001"
 	TemplateFormBasicID = "5eed0005-0000-0000-0000-000000000002"

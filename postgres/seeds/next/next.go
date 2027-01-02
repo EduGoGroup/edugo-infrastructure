@@ -163,7 +163,8 @@ import (
 // 0.33.0 (2026-12-31, AR-06.11b): el primer libro, de prof.martinez y compartido (books.go).
 // 0.34.0 (2027-01-01, AR-06.12): las dos secciones de ese libro, una de cada docente (books.go).
 // 0.35.0 (2027-01-01, AR-06.13b): los cinco permisos de temas del docente y las dos secciones de su tema (teacher_topics.go).
-const seedVersion = "0.35.0"
+// 0.36.0 (2027-01-01, AR-06.14): el docente asigna sus temas (teacher_topic_assign.go).
+const seedVersion = "0.36.0"
 
 // SeedVersion devuelve la versión de la línea seguida de la huella de sus
 // filas ("0.1.0+a4af3634a354"). Es lo que entra en el hash de la fila de
