@@ -6,6 +6,8 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+## [0.900.77] - 2027-01-01
+
 AR-06.14 (MVP-06, fase 2): el docente asigna sus temas. `seedVersion` de `seeds/next` pasa de 0.35.0 a **0.36.0**. Sin migraciones: `SchemaVersion` y `ComputeFilesHash()` no cambian.
 
 > **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`). Recrearla da al docente las tres rutas de las clases de un tema, así que va **después** de publicar learning con la AR-06.14.
