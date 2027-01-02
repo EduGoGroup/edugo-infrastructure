@@ -14,8 +14,9 @@ const (
 	PermMaterialsDelete = "content.materials.delete"
 )
 
-// appendTeacherTopicsContract suma esos tres permisos y le da los cinco al docente. Va el último,
-// para no mover el id de ningún otro grant. El alumno no lleva ninguno: los suyos son
+// appendTeacherTopicsContract suma esos tres permisos y le da al docente los cinco de esta ficha; el de
+// asignar está en teacher_topic_assign.go. Va detrás de los que ya había, para no mover el id de ningún
+// otro grant. El alumno no lleva ninguno: los suyos son
 // content.materials_student.*.
 func appendTeacherTopicsContract(c *Contract) {
 	for _, p := range []struct{ id, name, displayName, action string }{
