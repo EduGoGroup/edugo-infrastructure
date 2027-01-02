@@ -102,7 +102,8 @@ const wardAssessmentsListSlotData = `{
 }`
 
 // wardMaterialsListSlotData es la lista de materiales asignados al hijo (SDUI total):
-// paginada (`page`/`limit` de 20) y sin `file_count` (deuda 377).
+// paginada (`page`/`limit` de 20) y sin contar secciones (deuda 377). La sirve
+// learning desde la AR-06.15; antes, academic.
 const wardMaterialsListSlotData = `{
   "rendering": "sdui",
   "title": "Materiales",
@@ -114,7 +115,7 @@ const wardMaterialsListSlotData = `{
   ],
   "empty_state_title": "Sin materiales",
   "empty_state_description": "Todavía no hay materiales asignados en esta aula.",
-  "api_prefix": "academic",
+  "api_prefix": "learning",
   "api_base_path": "` + WardMaterialsAPIBasePath + `",
   "pagination": { "page_param": "page", "size_param": "limit", "size": 20 },
   "items_key": "materials",
@@ -242,13 +243,16 @@ const wardMaterialDetailSlotData = `{
     { "key": "description", "label": "Descripción" }
   ],
   "files": {
-    "label": "Archivos",
-    "items_key": "files",
+    "label": "Secciones",
+    "items_key": "sections",
     "id_key": "id",
-    "name_key": "file_name",
+    "name_key": "name",
     "size_key": "file_size_bytes",
-    "type_key": "file_type",
-    "download_path": "/{id}/files/{file_id}/download-url"
+    "type_key": "media_type",
+    "page_from_key": "page_from",
+    "page_to_key": "page_to",
+    "author_key": "author_name",
+    "download_path": "/{id}/sections/{file_id}/download-url"
   }
 }`
 

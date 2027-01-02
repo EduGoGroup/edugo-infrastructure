@@ -6,6 +6,15 @@ Los tags historicos del modulo siguen existiendo en Git. El ultimo tag observado
 
 ## [Unreleased]
 
+AR-06.15 (MVP-06, fase 2): el alumno y el representante leen las secciones de sus temas. `seedVersion` de `seeds/next` pasa de 0.36.0 a **0.37.0**. Sin migraciones ni filas nuevas: `SchemaVersion` y `ComputeFilesHash()` no cambian.
+
+> **Nota de despliegue:** pide **recrear la base** (`make -C migrator docker-recreate-next`). Va **después** de publicar learning con la AR-06.15: la lista de temas del acudido pasa a pedirse a learning, y los dos detalles piden `sections` y su ruta de descarga, que antes no existen.
+
+### Changed
+
+- `seeds/next/screens_guardian.go`: `ward-materials-list` va con `"api_prefix": "learning"` (antes `academic`).
+- `seeds/next/screens.go` y `screens_guardian.go`: el bloque `files` de `material-detail` y de `ward-material-detail` lista `sections`, con `name`, `media_type`, `page_from`, `page_to` y `author_name`, y abre por `/{id}/sections/{file_id}/download-url`. El bloque conserva su nombre, y su rótulo pasa de «Archivos» a «Secciones».
+
 ## [0.900.77] - 2027-01-01
 
 AR-06.14 (MVP-06, fase 2): el docente asigna sus temas. `seedVersion` de `seeds/next` pasa de 0.35.0 a **0.36.0**. Sin migraciones: `SchemaVersion` y `ComputeFilesHash()` no cambian.

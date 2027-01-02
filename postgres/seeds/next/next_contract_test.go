@@ -223,8 +223,9 @@ func TestScreensCarryWhatTheClientNeeds(t *testing.T) {
 	}
 	files, _ := detail["files"].(map[string]any)
 	for key, want := range map[string]string{
-		"items_key": "files", "id_key": "id", "name_key": "file_name", "size_key": "file_size_bytes",
-		"type_key": "file_type", "download_path": "/{id}/files/{file_id}/download-url",
+		"label": "Secciones", "items_key": "sections", "id_key": "id", "name_key": "name", "size_key": "file_size_bytes",
+		"type_key": "media_type", "page_from_key": "page_from", "page_to_key": "page_to", "author_key": "author_name",
+		"download_path": "/{id}/sections/{file_id}/download-url",
 	} {
 		if files[key] != want {
 			t.Errorf("material-detail files.%s = %v, want %q", key, files[key], want)

@@ -235,8 +235,10 @@ const myMaterialsListSlotData = `{
 }`
 
 // materialDetailSlotData es el detalle de un material, entero en el seed
-// (propuesta 1): el título, las secciones en su orden y la sección de
-// archivos con sus claves y la ruta de la URL firmada.
+// (propuesta 1): el título, los campos en su orden y el bloque `files` con sus
+// claves y la ruta de la URL firmada. El bloque conserva el nombre con que lo lee
+// el cliente, pero lo que lista son las secciones del tema (AR-06.15); `{file_id}`
+// es el hueco que él rellena con el id de la sección.
 const materialDetailSlotData = `{
   "rendering": "sdui",
   "title": "Material",
@@ -250,13 +252,16 @@ const materialDetailSlotData = `{
     { "key": "description", "label": "Descripción" }
   ],
   "files": {
-    "label": "Archivos",
-    "items_key": "files",
+    "label": "Secciones",
+    "items_key": "sections",
     "id_key": "id",
-    "name_key": "file_name",
+    "name_key": "name",
     "size_key": "file_size_bytes",
-    "type_key": "file_type",
-    "download_path": "/{id}/files/{file_id}/download-url"
+    "type_key": "media_type",
+    "page_from_key": "page_from",
+    "page_to_key": "page_to",
+    "author_key": "author_name",
+    "download_path": "/{id}/sections/{file_id}/download-url"
   }
 }`
 

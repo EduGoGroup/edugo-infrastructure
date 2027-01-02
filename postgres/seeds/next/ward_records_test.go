@@ -171,7 +171,7 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 		t.Errorf("ward-materials-list = %+v", matScreen)
 	}
 	assertWardListSlotData(t, matScreen.SlotData, wantWardSlot{
-		title: "Materiales", apiPrefix: "academic", apiBasePath: "/api/v1/me/wards/materials", itemsKey: "materials",
+		title: "Materiales", apiPrefix: "learning", apiBasePath: "/api/v1/me/wards/materials", itemsKey: "materials",
 		emptyTitle: "Sin materiales", emptyDesc: "Todavía no hay materiales asignados en esta aula.",
 		columns: [][2]string{
 			{"title", "Título"},
@@ -195,7 +195,7 @@ func TestGuardianWardMenuAndScreens(t *testing.T) {
 		t.Fatalf("ward-material-detail = %+v (ok=%v)", matDetail, ok)
 	}
 	matSlot := string(matDetail.SlotData)
-	for _, wantText := range []string{`"rendering": "sdui"`, WardMaterialsAPIBasePath, `"item_path": "/{id}"`, `"download_path": "/{id}/files/{file_id}/download-url"`} {
+	for _, wantText := range []string{`"rendering": "sdui"`, WardMaterialsAPIBasePath, `"item_path": "/{id}"`, `"items_key": "sections"`, `"author_key": "author_name"`, `"download_path": "/{id}/sections/{file_id}/download-url"`} {
 		if !strings.Contains(matSlot, wantText) {
 			t.Errorf("ward-material-detail slot_data missing %s", wantText)
 		}
